@@ -12,6 +12,8 @@ import {
   MapMarker,
 } from "@/shared/ui";
 
+import { cn } from "@/shared/lib/cn";
+
 import type { VesselMapPoint } from "./types";
 
 export interface VesselMapCardProps {
@@ -19,9 +21,10 @@ export interface VesselMapCardProps {
   total: number;
   image: { src: string; alt: string };
   overlay?: ReactNode;
+  notice?: ReactNode;
 }
 
-export function VesselMapCard({ points, total, image, overlay }: VesselMapCardProps) {
+export function VesselMapCard({ points, total, image, overlay, notice }: VesselMapCardProps) {
   return (
     <Card variant="outlined" className="flex-1 gap-4">
       <div className="flex items-center gap-3">
@@ -46,7 +49,11 @@ export function VesselMapCard({ points, total, image, overlay }: VesselMapCardPr
           <MapMarker
             key={point.id}
             status={point.status}
-            className="absolute -translate-x-1/2 -translate-y-1/2"
+            title={`MMSI ${point.id}`}
+            className={cn(
+              "absolute -translate-x-1/2 -translate-y-1/2",
+              point.highlighted && "z-10 scale-150 rounded-full ring-2 ring-brand",
+            )}
             style={{ left: `${point.x}%`, top: `${point.y}%` }}
           />
         ))}
@@ -56,6 +63,8 @@ export function VesselMapCard({ points, total, image, overlay }: VesselMapCardPr
           </div>
         )}
       </div>
+
+      {notice}
 
       <div className="flex gap-5">
         {MAP_MARKER_STATUSES.map((status) => (

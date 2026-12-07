@@ -1,7 +1,12 @@
 import type { MarineResponse } from "@/app/(admin)/admin/_api/marine";
-import type { MvpAlert, MvpKpis, MvpVessel } from "@/app/(admin)/admin/_api/mvp";
-import { EMPTY_VALUE as EMPTY, formatKstTime } from "@/app/(admin)/admin/_lib/format";
-import { MAP_STATE_LABELS, REASON_LABELS } from "@/app/(admin)/admin/_lib/reliability";
+import type { MvpKpis, MvpVessel } from "@/app/(admin)/admin/_api/mvp";
+import {
+  EMPTY_VALUE as EMPTY,
+  formatKstTime,
+  formatKstTimeFrom,
+} from "@/app/(admin)/admin/_lib/format";
+import { MAP_STATE_LABELS } from "@/app/(admin)/admin/_lib/reliability";
+import type { ReviewItem } from "@/app/(admin)/admin/_lib/review";
 import type { DashboardAlert, DashboardKpi, SeaState, VesselMapPoint } from "./types";
 
 function formatHours(hours: number) {
@@ -12,7 +17,7 @@ function formatHours(hours: number) {
 // 백엔드 ARRIVAL_RADIUS_NM
 const ARRIVAL_RADIUS_NM = 30;
 
-export function toDashboardKpis(kpis: MvpKpis): DashboardKpi[] {
+export function toDashboardKpis(kpis: MvpKpis, aiAlertCount: number | null): DashboardKpi[] {
   return [
     {
       id: "approaching",
@@ -56,8 +61,11 @@ export function toDashboardKpis(kpis: MvpKpis): DashboardKpi[] {
       label: "확인 필요",
       value: String(kpis.alert_count),
       unit: "건",
-      sub: "신뢰도 40점 미만 · 항적 이상",
-      alert: kpis.alert_count > 0,
+      sub:
+        aiAlertCount === null
+          ? "신뢰도 40점 미만 · 항적 이상"
+          : `신뢰도 40점 미만 · AI 경고 ${aiAlertCount}척 별도`,
+      alert: kpis.alert_count > 0 || (aiAlertCount ?? 0) > 0,
     },
   ];
 }
@@ -105,13 +113,13 @@ export function toSeaState(marine: MarineResponse): SeaState | null {
   };
 }
 
-export function toDashboardAlert(alert: MvpAlert): DashboardAlert {
-  const [main] = alert.reasons;
+export function toDashboardAlert(item: ReviewItem, referenceIso: string): DashboardAlert {
   return {
-    id: String(alert.mmsi),
-    severity: alert.severity === "high" ? "error" : "warning",
-    title: main ? REASON_LABELS[main.code] : "신뢰도 기준 미달",
-    meta: `MMSI ${alert.mmsi} · 신뢰도 ${alert.score}`,
-    time: formatKstTime(alert.received_at_utc),
+    id: String(item.mmsi),
+    href: `/admin/reliability?mmsi=${item.mmsi}`,
+    severity: item.severity,
+    title: item.title,
+    meta: item.meta,
+    time: formatKstTimeFrom(item.latestAt, referenceIso),
   };
 }

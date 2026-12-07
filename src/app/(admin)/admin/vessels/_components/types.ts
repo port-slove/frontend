@@ -16,6 +16,7 @@ export interface VesselRow {
   distance: string;
   sogCog: string;
   trust: LabeledTone;
+  ai: LabeledTone;
   lastReceived: LabeledTone;
 }
 
@@ -27,5 +28,6 @@ export interface VesselDetail {
   trust: { value: string; progress: number; tone: "brand" | "error" | "warning" | "success" };
   sog: { value: string; progress: number };
   specs: { label: string; value: string }[];
+  ai?: { label: string; tone: ChipTone; reason: string; computedAt: string };
   tags: LabeledTone[];
 }

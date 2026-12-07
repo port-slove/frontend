@@ -25,13 +25,14 @@ export function AlertsCard({ alerts, total, message }: AlertsCardProps) {
     <Card variant="outlined" className="flex-1 gap-2">
       <CardHeader title="확인 필요" badge={<Chip>{total}건</Chip>} />
       {message ??
-        alerts.map(({ id, severity, ...alert }) => (
-          <AlertItem
-            key={id}
-            severity={severity}
-            icon={severity === "error" ? <AlertIcon /> : <WarningIcon />}
-            {...alert}
-          />
+        alerts.map(({ id, href, severity, ...alert }) => (
+          <Link key={id} href={href} className="-mx-2 rounded-md px-2 hover:bg-page">
+            <AlertItem
+              severity={severity}
+              icon={severity === "error" ? <AlertIcon /> : <WarningIcon />}
+              {...alert}
+            />
+          </Link>
         ))}
       <Link
         href="/admin/reliability"

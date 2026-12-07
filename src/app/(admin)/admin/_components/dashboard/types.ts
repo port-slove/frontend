@@ -19,6 +19,7 @@ export interface VesselMapPoint {
   x: number;
   /** 지도 영역 기준 세로 위치 (0~100 %) */
   y: number;
+  highlighted?: boolean;
 }
 
 export interface SeaState {
@@ -28,6 +29,7 @@ export interface SeaState {
 
 export interface DashboardAlert {
   id: string;
+  href: string;
   severity: "error" | "warning";
   title: string;
   meta: string;
