@@ -7,12 +7,14 @@ import { Button, PageTitle, RefreshIcon } from "@/shared/ui";
 import { formatKstTime } from "@/app/(admin)/admin/_lib/format";
 import { arrivalOrderQueries } from "../_api/arrival-order";
 import { jitQueries } from "../_api/jit";
+import { realVesselQueries } from "../_api/live-vessel-jit";
 import { recommendationRecordQueries } from "../_api/recommendation-record";
 
 const OPTIMIZATION_KEYS = [
   jitQueries.all(),
   arrivalOrderQueries.all(),
   recommendationRecordQueries.all(),
+  realVesselQueries.all(),
 ];
 
 export function OptimizationTitle() {
