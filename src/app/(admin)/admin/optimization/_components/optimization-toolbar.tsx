@@ -39,7 +39,7 @@ export function ReoptimizeButton() {
 
   return (
     <Button
-      variant="outline"
+      variant="tonal"
       size="sm"
       disabled={fetching > 0}
       onClick={() =>

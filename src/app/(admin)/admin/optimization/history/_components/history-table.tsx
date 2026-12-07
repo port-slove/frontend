@@ -21,13 +21,13 @@ export function HistoryTable() {
     <>
       <table className="w-full table-fixed">
         <thead>
-          <tr className="border-b border-default bg-surface-muted">
+          <tr>
             {COLUMNS.map((column) => (
               <th
                 key={column.label}
                 scope="col"
                 className={cn(
-                  "h-9 text-left text-caption-md whitespace-nowrap text-tertiary",
+                  "h-10 bg-page text-left text-label-sm whitespace-nowrap text-secondary first:rounded-l-md last:rounded-r-md",
                   column.className,
                 )}
               >

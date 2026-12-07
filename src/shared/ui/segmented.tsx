@@ -12,7 +12,7 @@ export interface SegmentedProps<T extends string> extends Omit<ComponentProps<"d
   renderLabel?: (option: T) => ReactNode;
 }
 
-/** 단일 선택 컨트롤 (회색 트랙 위 흰 칩) */
+/** 단일 선택 버튼 묶음. 선택 항목은 브랜드 테두리 + 연한 배경으로 표시합니다. */
 export function Segmented<T extends string>({
   options,
   value,
@@ -25,7 +25,7 @@ export function Segmented<T extends string>({
     <div
       role="radiogroup"
       className={cn(
-        "inline-flex items-center gap-0.5 rounded-md bg-surface-muted p-0.5",
+        "inline-flex items-stretch divide-x divide-default overflow-hidden rounded-md border border-default bg-surface",
         className,
       )}
       {...props}
@@ -40,8 +40,10 @@ export function Segmented<T extends string>({
             aria-checked={active}
             onClick={() => onValueChange?.(option)}
             className={cn(
-              "rounded-sm px-2.5 py-1.5 text-label-md whitespace-nowrap transition-colors",
-              active ? "bg-surface text-primary shadow-xs" : "text-secondary hover:text-primary",
+              "relative h-8.5 px-3 text-label-md whitespace-nowrap",
+              active
+                ? "z-10 bg-brand-subtle text-brand outline outline-1 -outline-offset-1 outline-brand"
+                : "text-secondary hover:bg-page hover:text-primary",
             )}
           >
             {renderLabel ? renderLabel(option) : option}

@@ -34,7 +34,7 @@ function SpeedCell({
     <div
       className={cn(
         "flex min-w-0 flex-1 flex-col items-start gap-1 border-b border-default p-4",
-        !recommended && "border-r",
+        recommended ? "bg-brand-subtle" : "border-r",
       )}
     >
       <div className="flex items-center gap-1.5 whitespace-nowrap">
@@ -76,7 +76,7 @@ export function JitCompareTable({ current, recommended, className }: JitCompareT
             <span className="flex-1" />
             <p className="text-body-sm text-primary">{current[key]}</p>
           </div>
-          <div className="flex min-w-0 flex-1 justify-end px-4 py-2.5">
+          <div className="flex min-w-0 flex-1 justify-end bg-brand-subtle px-4 py-2.5">
             <p className="text-label-md text-primary">{recommended[key]}</p>
           </div>
         </div>

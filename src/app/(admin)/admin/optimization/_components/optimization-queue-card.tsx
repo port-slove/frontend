@@ -158,13 +158,13 @@ export function OptimizationQueueCard() {
       {rows.length > 0 && (
         <table className="w-full table-fixed">
           <thead>
-            <tr className="border-b border-default">
+            <tr>
               {COLUMNS.map((column, index) => (
                 <th
                   key={column.key}
                   scope="col"
                   className={cn(
-                    "h-9 text-left text-caption-md whitespace-nowrap text-tertiary",
+                    "h-10 bg-page text-left text-label-sm whitespace-nowrap text-secondary first:rounded-l-md last:rounded-r-md",
                     column.className,
                     index === 0 && "box-content pl-2",
                     index === COLUMNS.length - 1 && "box-content pr-2",

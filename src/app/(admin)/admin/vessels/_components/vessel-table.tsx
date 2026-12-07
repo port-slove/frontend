@@ -48,7 +48,7 @@ export function VesselTable({
             <col className="w-18" />
             <col className="w-24" />
           </colgroup>
-          <thead className="sticky top-0 z-10 bg-surface">
+          <thead className="sticky top-0 z-10">
             <tr>
               <TableHeaderCell className="pl-4">선택</TableHeaderCell>
               <TableHeaderCell>선박</TableHeaderCell>

@@ -30,7 +30,7 @@ export function VesselMapCard({
       <div className="flex items-center gap-2">
         <h2 className="text-h4 whitespace-nowrap text-primary">실시간 선박 지도</h2>
         <p className="flex-1 text-body-sm whitespace-nowrap text-tertiary">{total}척</p>
-        <Link href={controlHref} className={buttonClassName({ variant: "outline", size: "sm" })}>
+        <Link href={controlHref} className={buttonClassName({ variant: "tonal", size: "sm" })}>
           지도 관제
         </Link>
       </div>

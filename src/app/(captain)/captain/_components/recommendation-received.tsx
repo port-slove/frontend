@@ -73,7 +73,7 @@ function RecommendationPanel({ recommendation }: { recommendation: Recommendatio
         }
       />
 
-      <div className="flex items-end gap-4 whitespace-nowrap">
+      <div className="flex items-end gap-4 rounded-md bg-brand-subtle px-5 py-4 whitespace-nowrap">
         <p className="flex items-end gap-1 pb-1.5 text-tertiary">
           <span className="text-h1">{recommendation.currentSpeedKn}</span>
           <span className="text-body-sm">kn</span>
@@ -87,13 +87,13 @@ function RecommendationPanel({ recommendation }: { recommendation: Recommendatio
 
       <p className="text-body-sm text-secondary">{recommendation.summary}</p>
 
-      <table className="w-full table-fixed border-y border-default">
+      <table className="w-full table-fixed border-b border-default">
         <thead>
-          <tr className="h-9 border-b border-default text-caption-md text-tertiary">
-            <th className="px-4 text-left">항목</th>
+          <tr className="h-10 text-label-sm text-secondary [&>th]:bg-page">
+            <th className="rounded-l-md px-4 text-left">항목</th>
             <th className="px-4 text-right">현재 속도 유지</th>
             <th className="px-4 text-right">권고 수용 시</th>
-            <th className="px-4 text-right">차이</th>
+            <th className="rounded-r-md px-4 text-right">차이</th>
           </tr>
         </thead>
         <tbody>

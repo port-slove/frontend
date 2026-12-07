@@ -21,7 +21,7 @@ export function TableHeaderCell({
   return (
     <th
       className={cn(
-        "h-9 border-b border-default px-2 text-caption-md whitespace-nowrap text-tertiary",
+        "h-10 bg-page px-2 text-label-sm whitespace-nowrap text-secondary first:rounded-l-md last:rounded-r-md",
         alignClass[align],
         className,
       )}

@@ -5,6 +5,7 @@ import { cn } from "@/shared/lib/cn";
 const variantClass = {
   primary: "bg-brand text-on-brand hover:bg-brand-pressed active:bg-brand-pressed",
   secondary: "bg-surface-muted text-primary hover:bg-gray-200 active:bg-gray-200",
+  tonal: "bg-blue-100 text-brand hover:bg-blue-200 active:bg-blue-200",
   outline: "border border-default bg-surface text-primary hover:bg-page active:bg-surface-muted",
   ghost: "text-secondary hover:bg-page active:bg-surface-muted",
   danger: "bg-error text-on-brand hover:bg-red-700 active:bg-red-700",
