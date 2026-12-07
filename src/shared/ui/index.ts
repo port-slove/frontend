@@ -85,6 +85,7 @@ export {
   type IconProps,
   LogoIcon,
   MapIcon,
+  PopoMark,
   RefreshIcon,
   SearchIcon,
   ShieldCheckIcon,

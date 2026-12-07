@@ -4,7 +4,7 @@ import Link from "next/link";
 import { type ComponentProps, type ReactNode, useRef } from "react";
 
 import { cn } from "@/shared/lib/cn";
-import { ChevronLeftIcon, LogoIcon, SearchIcon } from "./icons";
+import { ChevronLeftIcon, PopoMark, SearchIcon } from "./icons";
 
 export interface SidebarItem {
   label: string;
@@ -74,10 +74,8 @@ export function Sidebar({
       {...props}
     >
       <div className={cn("flex items-center gap-2.5 pb-1", collapsed ? "flex-col gap-3" : "pl-2")}>
-        <span className="flex size-7 shrink-0 items-center justify-center rounded-sm bg-brand text-on-brand [&_svg]:size-4">
-          <LogoIcon />
-        </span>
-        {!collapsed && <p className="flex-1 text-label-lg text-primary">POPO</p>}
+        <PopoMark className="size-5.5 shrink-0 text-primary" />
+        <p className={collapsed ? "sr-only" : "flex-1 text-h4 tracking-tight text-primary"}>POPO</p>
         {onCollapsedChange && (
           <button
             type="button"
