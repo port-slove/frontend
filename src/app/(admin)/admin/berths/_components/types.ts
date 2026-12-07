@@ -68,5 +68,7 @@ export interface ScheduleToast {
   title: string;
   description: string;
   actionLabel: string;
+  /** 액션을 눌렀을 때 이동할 화면 */
+  href: string;
   time: string;
 }

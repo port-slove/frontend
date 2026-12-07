@@ -15,6 +15,7 @@ import {
   TargetIcon,
   TextField,
   Toast,
+  ToastStack,
 } from "@/shared/ui";
 import { ApiError } from "@/shared/api/client";
 import { cn } from "@/shared/lib/cn";
@@ -292,22 +293,23 @@ export function VesselActionPanel({
       </Card>
 
       {pendingReview && showToast && (
-        <Toast
-          variant="plain"
-          tone="error"
-          icon={<AlertIcon />}
-          closeIcon={<CloseIcon />}
-          title={`${name} 권고·선석 배정 보류 중`}
-          description="조치를 기록하기 전까지 이 선박의 JIT 권고와 선석 배정이 보류됩니다"
-          actionLabel="조치하기"
-          time={formatKstTime(item.latestAt)}
-          onAction={() => {
-            setShowToast(false);
-            memoRef.current?.focus();
-          }}
-          onClose={() => setShowToast(false)}
-          className="fixed bottom-2 left-70 z-20"
-        />
+        <ToastStack>
+          <Toast
+            variant="plain"
+            tone="error"
+            icon={<AlertIcon />}
+            closeIcon={<CloseIcon />}
+            title={`${name} 권고·선석 배정 보류 중`}
+            description="조치를 기록하기 전까지 이 선박의 JIT 권고와 선석 배정이 보류됩니다"
+            actionLabel="조치하기"
+            time={formatKstTime(item.latestAt)}
+            onAction={() => {
+              setShowToast(false);
+              memoRef.current?.focus();
+            }}
+            onClose={() => setShowToast(false)}
+          />
+        </ToastStack>
       )}
     </div>
   );

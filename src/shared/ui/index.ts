@@ -65,7 +65,7 @@ export { TableVesselCell, type TableVesselCellProps } from "./table-vessel-cell"
 export { TextField, type TextFieldProps } from "./text-field";
 export { TimelineBar, type TimelineBarProps, type TimelineBarStatus } from "./timeline-bar";
 export { TimeSlider, type TimeSliderProps } from "./time-slider";
-export { Toast, type ToastProps, type ToastTone, type ToastVariant } from "./toast";
+export { Toast, type ToastProps, ToastStack, type ToastTone, type ToastVariant } from "./toast";
 export { Toggle, type ToggleProps } from "./toggle";
 export { Tooltip, type TooltipProps } from "./tooltip";
 export { TooltipRow, type TooltipRowProps } from "./tooltip-row";

@@ -1,9 +1,20 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import { Button, Card, PageTitle, Toggle } from "@/shared/ui";
+import {
+  AlertIcon,
+  Button,
+  Card,
+  CloseIcon,
+  PageTitle,
+  Toast,
+  ToastStack,
+  Toggle,
+  WarningIcon,
+} from "@/shared/ui";
 
 import { CardMessage } from "@/app/(admin)/admin/_components/card-message";
 import { berthQueries } from "../_api/berth-simulation";
@@ -21,7 +32,6 @@ import {
   toStatusLabels,
 } from "./mappers";
 import { ScheduleFilters } from "./schedule-filters";
-import { AlertToast } from "./alert-toast";
 import type {
   AppliedFilter,
   BerthStatusFilter,
@@ -51,6 +61,7 @@ export function BerthSchedule({
   const [status, setStatus] = useState<BerthStatusFilter>("전체");
   const [filters, setFilters] = useState(initialFilters);
   const [drawerOpen, setDrawerOpen] = useState(true);
+  const router = useRouter();
   const [toasts, setToasts] = useState(initialToasts);
 
   const addSearchFilter = (query: string) => {
@@ -131,20 +142,23 @@ export function BerthSchedule({
           )}
 
           {toasts.length > 0 && (
-            <div aria-live="polite" className="absolute right-4 bottom-0 z-10 flex flex-col gap-3">
+            <ToastStack>
               {toasts.map((toast) => (
-                <AlertToast
+                <Toast
                   key={toast.id}
+                  variant="plain"
                   tone={toast.tone}
+                  icon={toast.tone === "warning" ? <WarningIcon /> : <AlertIcon />}
+                  closeIcon={<CloseIcon />}
                   title={toast.title}
                   description={toast.description}
                   time={toast.time}
                   actionLabel={toast.actionLabel}
-                  // TODO: 영향 권고 / 위치 검증 화면이 생기면 onAction 연결
+                  onAction={() => router.push(toast.href)}
                   onClose={() => setToasts((prev) => prev.filter((t) => t.id !== toast.id))}
                 />
               ))}
-            </div>
+            </ToastStack>
           )}
         </div>
         {drawerOpen &&

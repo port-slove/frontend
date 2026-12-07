@@ -197,6 +197,15 @@
   --shadow-lg: 0 16px 40px 0 rgb(45 123 243 / 0.14);
   --shadow-xl: 0 24px 64px 0 rgb(45 123 243 / 0.18);
 
+  /* ── Motion (animate-*) ──────────────────────────── */
+  --animate-toast-in: toast-in 180ms ease-out;
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
   /* ── Glass (backdrop-blur-glass) ─────────────────── */
   --blur-glass: 24px;
 }
