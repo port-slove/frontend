@@ -4,6 +4,8 @@ import { usePathname, useRouter } from "next/navigation";
 
 import { BellIcon, Header, type HeaderTab, LogoIcon, SearchIcon, UserIcon } from "@/shared/ui";
 
+import { useDismiss, useNotificationMenu } from "./notification-menu";
+
 const TAB_ROUTES: Record<HeaderTab, string> = {
   "운영 현황": "/admin",
   "선박 모니터링": "/admin/vessels",
@@ -27,16 +29,30 @@ export interface AdminHeaderProps {
 export function AdminHeader({ userName }: AdminHeaderProps) {
   const router = useRouter();
   const pathname = usePathname();
+  const notifications = useNotificationMenu();
+  const { open, toggle, close } = notifications;
+  const containerRef = useDismiss(open, close);
 
   return (
-    <Header
-      active={activeTabFromPathname(pathname)}
-      onNavigate={(tab) => router.push(TAB_ROUTES[tab as HeaderTab])}
-      logoIcon={<LogoIcon />}
-      searchIcon={<SearchIcon />}
-      notificationsIcon={<BellIcon />}
-      avatarIcon={<UserIcon className="text-brand" />}
-      userName={userName}
-    />
+    <div ref={containerRef} className="relative">
+      <Header
+        active={activeTabFromPathname(pathname)}
+        onNavigate={(tab) => router.push(TAB_ROUTES[tab as HeaderTab])}
+        logoIcon={<LogoIcon />}
+        searchIcon={<SearchIcon />}
+        onSearchSubmit={(query) =>
+          router.push(query ? `/admin/vessels?q=${encodeURIComponent(query)}` : "/admin/vessels")
+        }
+        notificationsIcon={<BellIcon />}
+        onNotificationsClick={toggle}
+        unreadNotifications={notifications.unreadCount}
+        notificationsExpanded={open}
+        avatarIcon={<UserIcon className="text-brand" />}
+        userName={userName}
+      />
+      {notifications.panel && (
+        <div className="absolute top-full right-5 z-40 mt-2">{notifications.panel}</div>
+      )}
+    </div>
   );
 }

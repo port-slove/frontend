@@ -26,11 +26,32 @@ export function NotificationItem({
   description,
   time,
   className,
+  onClick,
   ...props
 }: NotificationItemProps) {
+  const interactive = onClick !== undefined;
   return (
     <div
-      className={cn("flex w-full gap-2.5 px-4 py-2.5", unread && "bg-brand-subtle", className)}
+      role={interactive ? "button" : undefined}
+      tabIndex={interactive ? 0 : undefined}
+      onClick={onClick}
+      onKeyDown={
+        interactive
+          ? (e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                e.currentTarget.click();
+              }
+            }
+          : undefined
+      }
+      className={cn(
+        "flex w-full gap-2.5 px-4 py-2.5 text-left",
+        unread && "bg-brand-subtle",
+        interactive &&
+          "cursor-pointer hover:bg-page focus-visible:bg-page focus-visible:outline-none",
+        className,
+      )}
       {...props}
     >
       <span className={cn("mt-1.5 size-1.5 shrink-0 rounded-full", dotClass[tone])} />

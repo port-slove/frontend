@@ -23,9 +23,12 @@ export interface HeaderProps extends Omit<ComponentProps<"header">, "onChange"> 
   showSearch?: boolean;
   searchValue?: string;
   onSearchChange?: (value: string) => void;
+  onSearchSubmit?: (value: string) => void;
   searchIcon?: ReactNode;
   onNotificationsClick?: () => void;
   notificationsIcon?: ReactNode;
+  unreadNotifications?: number;
+  notificationsExpanded?: boolean;
   avatarIcon?: ReactNode;
   userName: string;
   userRole?: string;
@@ -39,9 +42,12 @@ export function Header({
   showSearch = true,
   searchValue,
   onSearchChange,
+  onSearchSubmit,
   searchIcon,
   onNotificationsClick,
   notificationsIcon,
+  unreadNotifications = 0,
+  notificationsExpanded,
   avatarIcon,
   userName,
   userRole,
@@ -81,26 +87,41 @@ export function Header({
 
       <div className="flex items-center justify-end gap-3">
         {showSearch && (
-          <label className="flex items-center gap-2 rounded-md bg-page px-4 py-2.5">
+          <form
+            role="search"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const value = new FormData(e.currentTarget).get("q");
+              onSearchSubmit?.(typeof value === "string" ? value.trim() : "");
+            }}
+            className="flex items-center gap-2 rounded-md bg-page px-4 py-2.5"
+          >
             <span className="flex size-4.5 shrink-0 items-center justify-center text-tertiary">
               {searchIcon}
             </span>
             <input
               type="search"
+              name="q"
+              aria-label="선박명 검색"
               value={searchValue}
               onChange={(e: ChangeEvent<HTMLInputElement>) => onSearchChange?.(e.target.value)}
               placeholder="선박명 검색"
               className="w-36 bg-transparent text-body-sm text-primary placeholder:text-tertiary focus:outline-none"
             />
-          </label>
+          </form>
         )}
         <button
           type="button"
-          aria-label="알림"
+          aria-label={unreadNotifications > 0 ? `알림 ${unreadNotifications}건 읽지 않음` : "알림"}
           onClick={onNotificationsClick}
-          className="flex size-6 shrink-0 items-center justify-center rounded-lg [&_svg]:size-5 [&_svg]:text-primary"
+          aria-haspopup="dialog"
+          aria-expanded={notificationsExpanded}
+          className="relative flex size-6 shrink-0 items-center justify-center rounded-lg [&_svg]:size-5 [&_svg]:text-primary"
         >
           {notificationsIcon}
+          {unreadNotifications > 0 && (
+            <span className="border-surface absolute -top-0.5 -right-0.5 size-2 rounded-full border bg-error" />
+          )}
         </button>
         <Avatar icon={avatarIcon} />
         <div className="flex flex-col items-start">
