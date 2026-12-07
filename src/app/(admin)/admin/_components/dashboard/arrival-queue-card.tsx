@@ -1,6 +1,8 @@
+import Link from "next/link";
+
 import {
   ArrowRightIcon,
-  Button,
+  buttonClassName,
   Card,
   CardHeader,
   Chip,
@@ -16,11 +18,13 @@ export function ArrivalQueueCard({ items, total }: { items: ArrivalQueueItem[]; 
     <Card variant="outlined" className="flex-1 gap-1">
       <div className="flex items-center gap-3">
         <CardHeader title="입항 순서" badge={<Chip>{total}건</Chip>} className="flex-1" />
-        {/* TODO: 입항 최적화 화면이 생기면 링크로 연결 */}
-        <Button variant="ghost" size="md">
+        <Link
+          href="/admin/optimization"
+          className={buttonClassName({ variant: "ghost", size: "md" })}
+        >
           입항 최적화
           <ArrowRightIcon />
-        </Button>
+        </Link>
       </div>
 
       <table className="w-full table-fixed border-separate border-spacing-0">

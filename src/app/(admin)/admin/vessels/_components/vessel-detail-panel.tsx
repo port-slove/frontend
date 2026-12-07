@@ -4,7 +4,6 @@ import {
   AlertIcon,
   ArrowRightIcon,
   Banner,
-  Button,
   buttonClassName,
   Card,
   Chip,
@@ -19,9 +18,10 @@ import type { VesselDetail } from "./types";
 export interface VesselDetailPanelProps {
   detail: VesselDetail;
   onClose: () => void;
+  onShowOnMap: () => void;
 }
 
-export function VesselDetailPanel({ detail, onClose }: VesselDetailPanelProps) {
+export function VesselDetailPanel({ detail, onClose, onShowOnMap }: VesselDetailPanelProps) {
   return (
     <Card variant="outlined" className="w-100 shrink-0 gap-5">
       <div className="flex items-center justify-between gap-2">
@@ -73,6 +73,21 @@ export function VesselDetailPanel({ detail, onClose }: VesselDetailPanelProps) {
         ))}
       </section>
 
+      <section className="flex flex-col gap-2.5">
+        <div className="flex items-center justify-between">
+          <h4 className="text-h4 text-primary">AI 항적 판정</h4>
+          {detail.ai && <Chip tone={detail.ai.tone}>{detail.ai.label}</Chip>}
+        </div>
+        {detail.ai ? (
+          <>
+            <p className="text-body-sm text-secondary">{detail.ai.reason}</p>
+            <PropertyRow label="판정 시각" value={detail.ai.computedAt} />
+          </>
+        ) : (
+          <p className="text-body-sm text-tertiary">AI 판정 결과가 아직 없어요.</p>
+        )}
+      </section>
+
       <div className="flex gap-2">
         {detail.tags.map((tag) => (
           <Chip key={tag.label} tone={tag.tone}>
@@ -82,13 +97,16 @@ export function VesselDetailPanel({ detail, onClose }: VesselDetailPanelProps) {
       </div>
 
       <div className="flex gap-2">
-        {/* TODO: 지도 관제 화면이 생기면 링크로 연결 */}
-        <Button variant="outline" size="md" className="flex-1">
+        <button
+          type="button"
+          onClick={onShowOnMap}
+          className={buttonClassName({ variant: "outline", size: "md", className: "flex-1" })}
+        >
           지도에서 보기
           <MapIcon />
-        </Button>
+        </button>
         <Link
-          href="/admin/reliability"
+          href={`/admin/reliability?mmsi=${detail.id}`}
           className={buttonClassName({ size: "md", className: "flex-1 shadow-none" })}
         >
           신뢰도 검사

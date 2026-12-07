@@ -21,14 +21,22 @@ export interface VesselTableProps {
   selectedId: string | null;
   onSelect: (id: string | null) => void;
   message?: ReactNode;
+  onExport?: () => void;
 }
 
-export function VesselTable({ vessels, total, selectedId, onSelect, message }: VesselTableProps) {
+export function VesselTable({
+  vessels,
+  total,
+  selectedId,
+  onSelect,
+  message,
+  onExport,
+}: VesselTableProps) {
   return (
     <Card variant="outlined" className="flex-1 gap-1">
       <div className="flex items-center gap-3">
         <CardHeader title="선박 목록" badge={<Chip>{total}건</Chip>} className="flex-1" />
-        <Button variant="ghost" size="md">
+        <Button variant="ghost" size="md" onClick={onExport} disabled={vessels.length === 0}>
           내보내기
           <ExportIcon />
         </Button>
@@ -38,10 +46,11 @@ export function VesselTable({ vessels, total, selectedId, onSelect, message }: V
         <table className="w-full table-fixed border-separate border-spacing-0">
           <colgroup>
             <col className="w-14" />
-            <col className="w-55" />
+            <col className="w-50" />
             <col className="w-27.5" />
             <col className="w-27.5" />
             <col className="w-35" />
+            <col className="w-21" />
             <col className="w-21" />
             <col className="w-25" />
           </colgroup>
@@ -53,6 +62,7 @@ export function VesselTable({ vessels, total, selectedId, onSelect, message }: V
               <TableHeaderCell>항만까지</TableHeaderCell>
               <TableHeaderCell>SOG · COG</TableHeaderCell>
               <TableHeaderCell align="center">신뢰도</TableHeaderCell>
+              <TableHeaderCell align="center">AI 판정</TableHeaderCell>
               <TableHeaderCell align="center">마지막 수신</TableHeaderCell>
             </tr>
           </thead>
@@ -86,6 +96,9 @@ export function VesselTable({ vessels, total, selectedId, onSelect, message }: V
                   <TableCell>{vessel.sogCog}</TableCell>
                   <TableCell align="center">
                     <Chip tone={vessel.trust.tone}>{vessel.trust.label}</Chip>
+                  </TableCell>
+                  <TableCell align="center">
+                    <Chip tone={vessel.ai.tone}>{vessel.ai.label}</Chip>
                   </TableCell>
                   <TableCell align="center">
                     <Chip tone={vessel.lastReceived.tone}>{vessel.lastReceived.label}</Chip>

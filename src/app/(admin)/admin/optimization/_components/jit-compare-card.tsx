@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
@@ -89,6 +90,7 @@ function formatMinutes(hours: number | null) {
 export function JitCompareCard() {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [showHoldToast, setShowHoldToast] = useState(true);
+  const router = useRouter();
   const { data, isPending, error } = useQuery(jitQueries.recommendation());
 
   const current =
@@ -224,6 +226,7 @@ export function JitCompareCard() {
             description="신뢰도 32점 · 위치 검증 후 Target ETA의 권고 속도를 다시 계산합니다."
             actionLabel="위치 검증하기"
             time="방금"
+            onAction={() => router.push("/admin/reliability")}
             onClose={() => setShowHoldToast(false)}
           />
         </div>

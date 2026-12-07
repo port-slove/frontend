@@ -1,5 +1,11 @@
+import {
+  AI_LEVEL_LABELS,
+  type AiAnalysis,
+  aiLevelTone,
+  aiReasonLabel,
+} from "@/app/(admin)/admin/_api/ai-analysis";
 import type { MvpVessel } from "@/app/(admin)/admin/_api/mvp";
-import { formatKstTimeFrom } from "@/app/(admin)/admin/_lib/format";
+import { EMPTY_VALUE, formatKstTimeFrom } from "@/app/(admin)/admin/_lib/format";
 import { MAP_STATE_LABELS, REASON_LABELS, trustTone } from "@/app/(admin)/admin/_lib/reliability";
 import type { VesselDetail, VesselRow } from "./types";
 
@@ -12,10 +18,17 @@ function formatCog(deg: number) {
   return `${String(Math.round(deg) % 360).padStart(3, "0")}°`;
 }
 
+function aiLabel(analysis: AiAnalysis | undefined) {
+  if (!analysis) return { label: EMPTY_VALUE, tone: "neutral" as const };
+  if (!analysis.alert_level) return { label: "판정 제외", tone: "neutral" as const };
+  return { label: AI_LEVEL_LABELS[analysis.alert_level], tone: aiLevelTone(analysis.alert_level) };
+}
+
 export function toVesselRow(
   vessel: MvpVessel,
   names: Map<number, string>,
   evaluatedAt: string,
+  analysis?: AiAnalysis,
 ): VesselRow {
   const { score } = vessel.reliability;
   return {
@@ -26,6 +39,7 @@ export function toVesselRow(
     distance: `${vessel.distance_to_port_nm.toFixed(1)} NM`,
     sogCog: `${vessel.sog_kn.toFixed(1)}kn · ${formatCog(vessel.cog_deg)}`,
     trust: { label: String(score), tone: trustTone(score) },
+    ai: aiLabel(analysis),
     lastReceived: {
       label: formatKstTimeFrom(vessel.received_at_utc, evaluatedAt),
       tone: vessel.freshness === "fresh" ? "neutral" : "warning",
@@ -37,6 +51,7 @@ export function toVesselDetail(
   vessel: MvpVessel,
   names: Map<number, string>,
   evaluatedAt: string,
+  analysis?: AiAnalysis,
 ): VesselDetail {
   const { reliability } = vessel;
   const { latitude, longitude } = vessel.position;
@@ -63,6 +78,13 @@ export function toVesselDetail(
       value: vessel.sog_kn.toFixed(1),
       progress: Math.min(100, (vessel.sog_kn / SOG_SCALE_KN) * 100),
     },
+    ai: analysis
+      ? {
+          ...aiLabel(analysis),
+          reason: analysis.reason_ko ?? aiReasonLabel(analysis.status, analysis.reason),
+          computedAt: formatKstTimeFrom(analysis.computed_at, evaluatedAt),
+        }
+      : undefined,
     specs: [
       { label: "위치", value: `${latitude.toFixed(4)}°N · ${longitude.toFixed(4)}°E` },
       { label: "침로 (COG)", value: formatCog(vessel.cog_deg) },

@@ -1,10 +1,13 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 
-import { Button, Card, ChevronDownIcon, PageTitle, Segmented } from "@/shared/ui";
+import { Button, Card, ChevronDownIcon, CloseIcon, PageTitle, Segmented } from "@/shared/ui";
+import { downloadCsv } from "@/shared/lib/csv";
 
+import { aiAnalysisQueries, toAiAnalysisMap } from "@/app/(admin)/admin/_api/ai-analysis";
 import { aisQueries, toShipNameMap } from "@/app/(admin)/admin/_api/ais";
 import { mvpQueries } from "@/app/(admin)/admin/_api/mvp";
 import { formatKstTime } from "@/app/(admin)/admin/_lib/format";
@@ -15,25 +18,71 @@ import { VesselDetailPanel } from "./vessel-detail-panel";
 import { VesselTable } from "./vessel-table";
 
 export function VesselMonitor() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const query = searchParams.get("q")?.trim() ?? "";
+
   const vesselsQuery = useQuery(mvpQueries.vessels());
-  // 선명은 보조 정보라 실패해도 목록은 MMSI 로 보여 줍니다.
   const { data: ais } = useQuery(aisQueries.positions());
+  const { data: aiData } = useQuery(aiAnalysisQueries.latest());
 
   const [zone, setZone] = useState<VesselZoneFilter>("전체");
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const names = useMemo(() => (ais ? toShipNameMap(ais) : new Map<number, string>()), [ais]);
+  const analyses = useMemo(() => toAiAnalysisMap(aiData), [aiData]);
   const data = vesselsQuery.data;
   const rows = useMemo(
-    () => (data ? data.vessels.map((v) => toVesselRow(v, names, data.evaluated_at_utc)) : []),
-    [data, names],
+    () =>
+      data
+        ? data.vessels.map((v) =>
+            toVesselRow(v, names, data.evaluated_at_utc, analyses.get(v.mmsi)),
+          )
+        : [],
+    [data, names, analyses],
   );
-  const visibleRows = zone === "전체" ? rows : rows.filter((row) => row.zone === zone);
+  const needle = query.toLowerCase();
+  const visibleRows = rows.filter(
+    (row) =>
+      (zone === "전체" || row.zone === zone) &&
+      (!needle || row.name.toLowerCase().includes(needle) || row.id.includes(needle)),
+  );
 
-  const selectedVessel = data?.vessels.find((vessel) => String(vessel.mmsi) === selectedId);
+  const clearQuery = () => {
+    const params = new URLSearchParams(searchParams);
+    params.delete("q");
+    const qs = params.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  };
+
+  const exportRows = () =>
+    downloadCsv(
+      `vessels-${data?.evaluated_at_utc.slice(0, 10) ?? "export"}.csv`,
+      ["MMSI", "선박", "구역", "항만까지", "SOG · COG", "신뢰도", "AI 판정", "마지막 수신"],
+      visibleRows.map((row) => [
+        row.id,
+        row.name,
+        row.zone,
+        row.distance,
+        row.sogCog,
+        row.trust.label,
+        row.ai.label,
+        row.lastReceived.label,
+      ]),
+    );
+
+  const selectedVessel = visibleRows.some((row) => row.id === selectedId)
+    ? data?.vessels.find((vessel) => String(vessel.mmsi) === selectedId)
+    : undefined;
   const detail =
     data && selectedVessel
-      ? toVesselDetail(selectedVessel, names, data.evaluated_at_utc)
+      ? toVesselDetail(
+          selectedVessel,
+          names,
+          data.evaluated_at_utc,
+          analyses.get(selectedVessel.mmsi),
+        )
       : undefined;
 
   let summary = "불러오는 중";
@@ -57,6 +106,12 @@ export function VesselMonitor() {
       <div className="flex items-center justify-between">
         <PageTitle title="선박 모니터링" subtitle={summary} />
         <div className="flex items-center gap-3">
+          {query && (
+            <Button variant="secondary" size="md" onClick={clearQuery}>
+              검색: {query}
+              <CloseIcon />
+            </Button>
+          )}
           <Segmented
             options={VESSEL_ZONE_FILTERS}
             value={zone}
@@ -65,7 +120,6 @@ export function VesselMonitor() {
               setSelectedId(null);
             }}
           />
-          {/* TODO: 선종 데이터가 API 에 생기면 필터로 연결 */}
           <Button variant="outline" size="md">
             선종 전체
             <ChevronDownIcon />
@@ -80,9 +134,14 @@ export function VesselMonitor() {
           selectedId={selectedId}
           onSelect={setSelectedId}
           message={message}
+          onExport={exportRows}
         />
         {detail ? (
-          <VesselDetailPanel detail={detail} onClose={() => setSelectedId(null)} />
+          <VesselDetailPanel
+            detail={detail}
+            onClose={() => setSelectedId(null)}
+            onShowOnMap={() => router.push(`/admin?vessel=${detail.id}`)}
+          />
         ) : (
           <Card
             variant="outlined"

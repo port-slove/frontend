@@ -1,9 +1,12 @@
-import { Button, ChevronDownIcon, ExportIcon } from "@/shared/ui";
+import { Suspense } from "react";
+
+import { Button, ChevronDownIcon } from "@/shared/ui";
 
 import { ArrivalQueueCard } from "./_components/dashboard/arrival-queue-card";
 import { BerthStatusCard } from "./_components/dashboard/berth-status-card";
 import {
   AlertsSection,
+  DashboardExportButton,
   DashboardTitle,
   KpiSection,
   SeaStateSection,
@@ -21,17 +24,16 @@ export default function Page() {
             오늘
             <ChevronDownIcon />
           </Button>
-          <Button variant="outline" size="md">
-            내보내기
-            <ExportIcon />
-          </Button>
+          <DashboardExportButton />
         </div>
       </div>
 
       <KpiSection />
 
       <div className="flex gap-4">
-        <VesselMapSection />
+        <Suspense fallback={<div className="flex-1" />}>
+          <VesselMapSection />
+        </Suspense>
         <div className="flex w-128 shrink-0 flex-col gap-4">
           <SeaStateSection />
           <AlertsSection />

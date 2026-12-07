@@ -1,12 +1,19 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { useSearchParams } from "next/navigation";
+import { useMemo } from "react";
 
-import { PageTitle } from "@/shared/ui";
+import { Button, ExportIcon, PageTitle } from "@/shared/ui";
+import { downloadCsv } from "@/shared/lib/csv";
+import { useNow } from "@/shared/lib/use-now";
 
+import { aiAnalysisQueries, isAiAlert } from "@/app/(admin)/admin/_api/ai-analysis";
 import { marineQueries } from "@/app/(admin)/admin/_api/marine";
 import { mvpQueries } from "@/app/(admin)/admin/_api/mvp";
 import { formatKstTime } from "@/app/(admin)/admin/_lib/format";
+import { resolvingRecord, useReviewActions } from "@/app/(admin)/admin/_lib/review-actions";
+import { useReviewItems } from "@/app/(admin)/admin/_lib/use-review-items";
 import { AlertsCard } from "./alerts-card";
 import { CardMessage } from "@/app/(admin)/admin/_components/card-message";
 import { KpiRow } from "./kpi-row";
@@ -31,6 +38,35 @@ export function DashboardTitle() {
   return <PageTitle title="항만 운항 현황" subtitle={`${updatedAt} · 5분마다 자동 갱신`} />;
 }
 
+export function DashboardExportButton() {
+  const { data } = useQuery(mvpQueries.kpis());
+  const { data: ai } = useQuery(aiAnalysisQueries.latest());
+  const aiAlertCount = ai ? ai.analyses.filter(isAiAlert).length : null;
+
+  return (
+    <Button
+      variant="outline"
+      size="md"
+      disabled={!data}
+      onClick={() => {
+        if (!data) return;
+        downloadCsv(
+          `dashboard-${data.evaluated_at_utc.slice(0, 10)}.csv`,
+          ["항목", "값", "비고"],
+          toDashboardKpis(data, aiAlertCount).map((kpi) => [
+            kpi.label,
+            `${kpi.value}${kpi.unit ?? ""}`,
+            kpi.sub,
+          ]),
+        );
+      }}
+    >
+      내보내기
+      <ExportIcon />
+    </Button>
+  );
+}
+
 const KPI_PLACEHOLDER: DashboardKpi[] = [
   "접근 선박",
   "묘박 대기",
@@ -41,7 +77,9 @@ const KPI_PLACEHOLDER: DashboardKpi[] = [
 
 export function KpiSection() {
   const { data } = useQuery(mvpQueries.kpis());
-  return <KpiRow items={data ? toDashboardKpis(data) : KPI_PLACEHOLDER} />;
+  const { data: ai } = useQuery(aiAnalysisQueries.latest());
+  const aiAlertCount = ai ? ai.analyses.filter(isAiAlert).length : null;
+  return <KpiRow items={data ? toDashboardKpis(data, aiAlertCount) : KPI_PLACEHOLDER} />;
 }
 
 // TODO: 부산항 이미지입니다. bounds 범위(888×412 비율)의 인천항 지도로 교체해야 합니다.
@@ -52,7 +90,13 @@ const PORT_MAP = {
 
 export function VesselMapSection() {
   const { data, isPending, refetch } = useQuery(mvpQueries.vessels());
-  const points = data ? toMapPoints(data.vessels, PORT_MAP.bounds) : [];
+  const highlightId = useSearchParams().get("vessel");
+  const points = (data ? toMapPoints(data.vessels, PORT_MAP.bounds) : []).map((point) => ({
+    ...point,
+    highlighted: point.id === highlightId,
+  }));
+  const highlightMissing =
+    highlightId !== null && data !== undefined && !points.some((point) => point.highlighted);
 
   let overlay = null;
   if (isPending) overlay = <CardMessage message="선박 위치를 불러오는 중" />;
@@ -66,6 +110,13 @@ export function VesselMapSection() {
       total={data?.vessels.length ?? 0}
       image={PORT_MAP.image}
       overlay={overlay}
+      notice={
+        highlightMissing ? (
+          <p className="text-caption-md text-warning">
+            MMSI {highlightId} 선박은 지도 범위 밖이거나 위치가 없어요.
+          </p>
+        ) : null
+      }
     />
   );
 }
@@ -85,18 +136,24 @@ export function SeaStateSection() {
 const VISIBLE_ALERTS = 3;
 
 export function AlertsSection() {
-  const { data, isPending, refetch } = useQuery(mvpQueries.alerts());
-  const alerts = data?.alerts ?? [];
+  const { items, isPending, isError, refetch } = useReviewItems();
+  const { records } = useReviewActions();
+  const now = useNow();
+  const pending = useMemo(
+    () => items.filter((item) => !resolvingRecord(item, records)),
+    [items, records],
+  );
 
   let message = null;
   if (isPending) message = <CardMessage message="알림을 불러오는 중" />;
-  else if (!data) message = <CardMessage message={LOAD_ERROR} onRetry={() => refetch()} />;
-  else if (alerts.length === 0) message = <CardMessage message="확인이 필요한 선박이 없어요" />;
+  else if (isError) message = <CardMessage message={LOAD_ERROR} onRetry={() => refetch()} />;
+  else if (pending.length === 0) message = <CardMessage message="확인이 필요한 선박이 없어요" />;
 
+  const reference = now === null ? undefined : new Date(now).toISOString();
   return (
     <AlertsCard
-      alerts={alerts.slice(0, VISIBLE_ALERTS).map(toDashboardAlert)}
-      total={alerts.length}
+      alerts={pending.slice(0, VISIBLE_ALERTS).map((item) => toDashboardAlert(item, reference))}
+      total={pending.length}
       message={message}
     />
   );

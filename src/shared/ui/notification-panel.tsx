@@ -19,6 +19,7 @@ export interface NotificationPanelProps extends ComponentProps<"div"> {
   groups: NotificationGroup[];
   onSettingsClick?: () => void;
   onViewAllClick?: () => void;
+  emptyMessage?: string;
 }
 
 export function NotificationPanel({
@@ -30,6 +31,7 @@ export function NotificationPanel({
   groups,
   onSettingsClick,
   onViewAllClick,
+  emptyMessage = "새 알림이 없어요",
   className,
   ...props
 }: NotificationPanelProps) {
@@ -71,7 +73,10 @@ export function NotificationPanel({
           </button>
         ))}
       </div>
-      <div className="flex w-full flex-col items-start">
+      <div className="flex max-h-120 w-full flex-col items-start overflow-y-auto">
+        {groups.length === 0 && (
+          <p className="w-full px-4 py-8 text-center text-body-sm text-tertiary">{emptyMessage}</p>
+        )}
         {groups.map((group) => (
           <div key={group.label} className="flex w-full flex-col items-start">
             <p className="w-full px-4 pt-3 pb-1 text-caption-md whitespace-nowrap text-tertiary">
@@ -84,13 +89,17 @@ export function NotificationPanel({
         ))}
       </div>
       <div className="flex w-full items-center justify-between border-t border-default px-4 py-3">
-        <button
-          type="button"
-          onClick={onSettingsClick}
-          className="text-label-sm whitespace-nowrap text-secondary"
-        >
-          알림 설정
-        </button>
+        {onSettingsClick ? (
+          <button
+            type="button"
+            onClick={onSettingsClick}
+            className="text-label-sm whitespace-nowrap text-secondary"
+          >
+            알림 설정
+          </button>
+        ) : (
+          <span />
+        )}
         <button
           type="button"
           onClick={onViewAllClick}

@@ -33,7 +33,9 @@ export interface LiveAisResponse {
     | "dependency_missing"
     | "connecting"
     | "subscribed"
-    | "disconnected";
+    | "disconnected"
+    | "storage_unavailable"
+    | "redis_unavailable";
   freshness?: "not_assessed";
   positions?: LivePosition[];
 }
