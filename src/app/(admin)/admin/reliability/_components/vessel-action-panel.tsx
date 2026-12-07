@@ -235,7 +235,6 @@ export function VesselActionPanel({
           variant="primary"
           size="sm"
           fullWidth
-          className="shadow-none"
           disabled={mutation.isPending}
           onClick={() => {
             setJustRecorded(null);

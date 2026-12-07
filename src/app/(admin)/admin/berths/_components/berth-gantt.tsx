@@ -39,7 +39,7 @@ export function BerthGantt({ range, piers, items, detailEnabled }: BerthGanttPro
   let rowIndex = 0;
 
   return (
-    <Card variant="flat" className="min-w-0 flex-1 gap-0 overflow-hidden p-0 shadow-xs">
+    <Card variant="flat" className="min-w-0 flex-1 gap-0 overflow-hidden p-0">
       <div className="flex">
         {/* 부두 · 선석 라벨 열 */}
         <div className="flex w-32 shrink-0 flex-col border-r border-default">
@@ -219,7 +219,7 @@ function tooltipRows(pierName: string, item: ScheduleItem) {
   if (item.advisory) {
     rows.push({
       label: "권고 속도",
-      value: item.advisory.split(" · ").map((part) => <span key={part}>{part}</span>),
+      value: item.advisory.map((part) => <span key={part}>{part}</span>),
     });
   }
   return rows;

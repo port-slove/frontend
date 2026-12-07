@@ -11,7 +11,7 @@ import type {
 
 export const captainUserFixture: CaptainUser = {
   vesselName: "HANBIT PIONEER",
-  role: "선교 · 당직 항해사",
+  role: "당직 항해사",
 };
 
 export const recommendationFixture: Recommendation = {
@@ -66,7 +66,7 @@ export const receiveHistoryFixture: readonly ReceiveHistoryItem[] = [
 export const responseResultFixture: ResponseResult = {
   sentAt: "14:31",
   now: "14:33",
-  title: "권고를 수용했습니다 · 11.6 kn",
+  title: "11.6 kn 권고를 수용했습니다",
   description:
     "관제가 확인하면 16:30 3부두 B2 접안이 확정됩니다. 확정 전까지는 응답을 바꿀 수 있어요.",
   steps: [

@@ -38,7 +38,7 @@ function matchesTab(item: ReviewItem, tab: NotificationTab) {
 
 function describe(item: ReviewItem) {
   const parts: string[] = [];
-  if (item.rule) parts.push(`${ruleSummary(item.rule)} · 신뢰도 ${item.rule.score}점`);
+  if (item.rule) parts.push(`${ruleSummary(item.rule)} (신뢰도 ${item.rule.score}점)`);
   if (item.ai) parts.push(aiSummary(item.ai));
   return parts;
 }

@@ -13,7 +13,7 @@ export const toneTextClass: Record<Tone, string> = {
 
 /** 선박 화면 공통 패널: 흰 카드 + 제목 줄 */
 export function Panel({ className, ...props }: CardProps) {
-  return <Card variant="flat" className={cn("shadow-xs", className)} {...props} />;
+  return <Card variant="flat" className={className} {...props} />;
 }
 
 export interface PanelHeaderProps {

@@ -37,7 +37,7 @@ function Stat({
 
 export function VesselDetailPanel({ detail, onClose, onShowOnMap }: VesselDetailPanelProps) {
   return (
-    <Card variant="flat" className="w-95 shrink-0 gap-0 shadow-xs">
+    <Card variant="flat" className="w-95 shrink-0 gap-0">
       <div className="flex items-start justify-between gap-2 px-5 pt-5 pb-4">
         <div className="flex min-w-0 flex-col gap-1">
           <p className="truncate text-h3 text-primary">{detail.name}</p>
@@ -114,7 +114,7 @@ export function VesselDetailPanel({ detail, onClose, onShowOnMap }: VesselDetail
         </Button>
         <Link
           href={`/admin/reliability?mmsi=${detail.id}`}
-          className={buttonClassName({ size: "sm", className: "flex-1 shadow-none" })}
+          className={buttonClassName({ size: "sm", className: "flex-1" })}
         >
           신뢰도 검사
         </Link>

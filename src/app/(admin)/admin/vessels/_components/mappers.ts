@@ -63,7 +63,7 @@ export function toVesselDetail(
       ? {
           titles: ["위치 검증 필요", "권고 자동 보류"],
           description:
-            reliability.reasons.map((r) => `${REASON_LABELS[r.code]} -${r.points}`).join(" · ") ||
+            reliability.reasons.map((r) => `${REASON_LABELS[r.code]} -${r.points}`).join(", ") ||
             "신뢰도 기준 미달",
         }
       : undefined,
@@ -77,7 +77,7 @@ export function toVesselDetail(
         }
       : undefined,
     specs: [
-      { label: "위치", value: `${latitude.toFixed(4)}°N · ${longitude.toFixed(4)}°E` },
+      { label: "위치", value: `${latitude.toFixed(4)}°N, ${longitude.toFixed(4)}°E` },
       { label: "침로 (COG)", value: formatCog(vessel.cog_deg) },
       { label: "항만까지", value: `${vessel.distance_to_port_nm.toFixed(1)} NM` },
       { label: "마지막 수신", value: formatKstTimeFrom(vessel.received_at_utc, evaluatedAt) },

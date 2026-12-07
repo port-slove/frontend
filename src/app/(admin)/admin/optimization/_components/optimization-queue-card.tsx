@@ -70,7 +70,7 @@ const COLUMNS = [
   { key: "vessel", label: "선박", className: "" },
   { key: "eta", label: "ETA", className: "w-14" },
   { key: "target", label: "Target ETA", className: "w-20" },
-  { key: "speed", label: "현재 속도 · 선석", className: "w-40" },
+  { key: "speed", label: "현재 속도/선석", className: "w-40" },
   { key: "vsr", label: "VSR", className: "w-20" },
   { key: "acceptance", label: "수용 상태", className: "w-20" },
 ] as const;
@@ -198,7 +198,7 @@ export function OptimizationQueueCard() {
                       {row.berth && (
                         <p className="text-caption-md text-tertiary">
                           {row.berth}
-                          {row.wait ? ` · 대기 ${row.wait}` : ""}
+                          {row.wait ? `, 대기 ${row.wait}` : ""}
                         </p>
                       )}
                     </div>

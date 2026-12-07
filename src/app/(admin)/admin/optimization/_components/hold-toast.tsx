@@ -23,7 +23,7 @@ export function HoldToast() {
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <p className="text-label-md text-error">SEOHAE STAR 권고 자동 보류</p>
         <p className="text-caption-md text-secondary">
-          신뢰도 32점 · 위치 검증 후 Target ETA와 권고 속도를 다시 계산합니다
+          신뢰도 32점. 위치를 검증한 뒤 Target ETA와 권고 속도를 다시 계산합니다
         </p>
         <div className="flex items-center gap-3 pt-1.5">
           <button

@@ -139,8 +139,8 @@ function AiSection({
         />
       )}
       <PropertyRow
-        label="모델 · 응답"
-        value={`${analysis.model} · ${analysis.latency_ms === null ? EMPTY_VALUE : `${Math.round(analysis.latency_ms)} ms`}`}
+        label="모델/응답 시간"
+        value={`${analysis.model}, ${analysis.latency_ms === null ? EMPTY_VALUE : `${Math.round(analysis.latency_ms)} ms`}`}
       />
       <p className="pt-1.5 text-caption-md text-tertiary">
         AI 판정은 참고 신호이며, 위치 검증 전까지 권고·배정은 보류됩니다.
@@ -169,7 +169,7 @@ function AiHistorySection({ mmsi }: { mmsi: number }) {
         return (
           <DeductionRow
             key={row.computed_at_utc}
-            reason={`${row.alert_level ? AI_LEVEL_LABELS[row.alert_level] : "판정 없음"} · ${aiReasonLabel(row.status, row.reason)}`}
+            reason={`${row.alert_level ? AI_LEVEL_LABELS[row.alert_level] : "판정 없음"}: ${aiReasonLabel(row.status, row.reason)}`}
             detail={[
               formatKstTime(row.computed_at_utc),
               row.latency_ms === null ? null : `${Math.round(row.latency_ms)} ms`,
@@ -192,7 +192,7 @@ function elapsedSince(iso: string, now: number | null) {
 }
 
 function formatPosition({ lat, lon }: { lat: number; lon: number }) {
-  return `${lat.toFixed(4)}°N · ${lon.toFixed(4)}°E`;
+  return `${lat.toFixed(4)}°N, ${lon.toFixed(4)}°E`;
 }
 
 export interface VesselEvidenceCardProps {

@@ -60,7 +60,7 @@ export function ScheduleFilters({
   };
 
   return (
-    <Card variant="flat" className="gap-3 shadow-xs">
+    <Card variant="flat" className="gap-3">
       <form role="search" onSubmit={handleSubmit} className="flex items-center gap-2">
         {/* TODO: 검색 대상(선명/항차) 드롭다운 */}
         <SelectField value={values.searchField} />

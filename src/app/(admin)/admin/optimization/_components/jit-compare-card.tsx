@@ -167,7 +167,7 @@ export function JitCompareCard() {
         </Button>
         <Button
           size="sm"
-          className="flex-1 shadow-none"
+          className="flex-1"
           disabled={!recommended}
           onClick={() => setConfirmOpen(true)}
         >

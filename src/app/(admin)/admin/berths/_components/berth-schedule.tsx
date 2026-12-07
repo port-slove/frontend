@@ -118,7 +118,7 @@ export function BerthSchedule({
               detailEnabled={detailEnabled}
             />
           ) : (
-            <Card variant="flat" className="min-h-120 min-w-0 flex-1 shadow-xs">
+            <Card variant="flat" className="min-h-120 min-w-0 flex-1">
               {timeline.isError ? (
                 <CardMessage
                   message="스케줄을 불러오지 못했어요"
@@ -155,7 +155,7 @@ export function BerthSchedule({
               onClose={() => setDrawerOpen(false)}
             />
           ) : (
-            <Card variant="flat" className="w-84 shrink-0 shadow-xs">
+            <Card variant="flat" className="w-84 shrink-0">
               {recommendation.isError ? (
                 <CardMessage
                   message="배정 추천을 불러오지 못했어요"

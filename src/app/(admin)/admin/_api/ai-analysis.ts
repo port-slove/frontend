@@ -95,7 +95,7 @@ export function aiReasonLabel(status: AiAnalysisStatus, reason: string | null) {
     if (AI_STATUS_LABELS[status]) return AI_STATUS_LABELS[status];
     if (status.startsWith("not_judged_")) {
       const code = status.slice("not_judged_".length);
-      return `판정 제외 · ${AI_REASON_LABELS[code] ?? code}`;
+      return `판정 제외: ${AI_REASON_LABELS[code] ?? code}`;
     }
     return status;
   }

@@ -25,7 +25,7 @@ export function AssignmentDrawer({ draft, onClose }: AssignmentDrawerProps) {
       variant="flat"
       role="complementary"
       aria-label="선석 배정 추천"
-      className="w-84 shrink-0 gap-4 shadow-xs"
+      className="w-84 shrink-0 gap-4"
     >
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-h4 text-primary">선석 배정 추천</h2>
@@ -126,7 +126,7 @@ export function AssignmentDrawer({ draft, onClose }: AssignmentDrawerProps) {
         <Button variant="outline" size="sm" className="flex-1">
           기존 배정 유지
         </Button>
-        <Button size="sm" className="flex-1 shadow-none" disabled={!vesselSelected}>
+        <Button size="sm" className="flex-1" disabled={!vesselSelected}>
           재배정
         </Button>
       </div>

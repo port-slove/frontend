@@ -59,13 +59,13 @@ export function VesselMonitor() {
   const exportRows = () =>
     downloadCsv(
       `vessels-${data?.evaluated_at_utc.slice(0, 10) ?? "export"}.csv`,
-      ["MMSI", "선박", "구역", "항만까지", "SOG · COG", "신뢰도", "AI 판정", "마지막 수신"],
+      ["MMSI", "선박", "구역", "항만까지", "SOG/COG", "신뢰도", "AI 판정", "마지막 수신"],
       visibleRows.map((row) => [
         row.id,
         row.name,
         row.zone,
         row.distance,
-        `${row.sog} · ${row.cog}`,
+        `${row.sog} / ${row.cog}`,
         row.trust.label,
         row.ai.label,
         row.lastReceived.label,
@@ -159,7 +159,7 @@ export function VesselMonitor() {
         ) : (
           <Card
             variant="flat"
-            className="w-95 shrink-0 items-center justify-center text-body-sm text-tertiary shadow-xs"
+            className="w-95 shrink-0 items-center justify-center text-body-sm text-tertiary"
           >
             선박을 선택하면 상세 정보가 표시됩니다.
           </Card>

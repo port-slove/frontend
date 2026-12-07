@@ -3,7 +3,7 @@ import type { ComponentProps } from "react";
 import { cn } from "@/shared/lib/cn";
 
 const variantClass = {
-  primary: "bg-brand text-on-brand shadow-md hover:bg-brand-pressed active:bg-brand-pressed",
+  primary: "bg-brand text-on-brand hover:bg-brand-pressed active:bg-brand-pressed",
   secondary: "bg-surface-muted text-primary hover:bg-gray-200 active:bg-gray-200",
   outline: "border border-default bg-surface text-primary hover:bg-page active:bg-surface-muted",
   ghost: "text-secondary hover:bg-page active:bg-surface-muted",
@@ -43,7 +43,7 @@ export function buttonClassName({
   return cn(
     "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap transition-colors",
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
-    "disabled:pointer-events-none disabled:border-transparent disabled:bg-disabled disabled:text-disabled disabled:shadow-none",
+    "disabled:pointer-events-none disabled:border-transparent disabled:bg-disabled disabled:text-disabled",
     sizeClass[size],
     variantClass[variant],
     fullWidth && "w-full",

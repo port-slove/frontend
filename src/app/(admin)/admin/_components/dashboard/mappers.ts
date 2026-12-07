@@ -44,7 +44,7 @@ export function toDashboardKpis(kpis: MvpKpis, aiAlertCount: number | null): Das
       sub:
         kpis.advised_count === null
           ? "권고 전송 전"
-          : `권고 ${kpis.advised_count}건 · 보류 ${kpis.held_count ?? 0}건`,
+          : `권고 ${kpis.advised_count}건, 보류 ${kpis.held_count ?? 0}건`,
     },
     {
       id: "fuel",
@@ -63,8 +63,8 @@ export function toDashboardKpis(kpis: MvpKpis, aiAlertCount: number | null): Das
       unit: "건",
       sub:
         aiAlertCount === null
-          ? "신뢰도 40점 미만 · 항적 이상"
-          : `신뢰도 40점 미만 · AI 경고 ${aiAlertCount}척 별도`,
+          ? "신뢰도 40점 미만 또는 항적 이상"
+          : `신뢰도 40점 미만, AI 경고 ${aiAlertCount}척은 별도`,
       alert: kpis.alert_count > 0 || (aiAlertCount ?? 0) > 0,
     },
   ];
@@ -107,7 +107,7 @@ export function toSeaState(marine: MarineResponse): SeaState | null {
   return {
     source: ["기상청", `${formatKstTime(obs.observed_at)} 관측`],
     rows: [
-      { label: "풍향 · 풍속", value: wind },
+      { label: "풍향/풍속", value: wind },
       { label: "유의파고", value: wave },
     ],
   };

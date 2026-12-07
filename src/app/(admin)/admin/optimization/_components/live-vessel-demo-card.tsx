@@ -84,15 +84,17 @@ export function LiveVesselDemoCard() {
       )}
       {vesselsQuery.data && !vessel && (
         <p className="text-body-sm text-secondary">
-          지금 조건(운항 중 · 신선한 관측 · 3kn 이상)에 맞는 선박이 없어요.
+          운항 중이고 최근 관측이 있으며 3kn 이상인 선박이 없어요.
         </p>
       )}
 
       {vessel && (
         <>
-          <p className="text-body-sm text-secondary">
-            MMSI {vessel.mmsi} · 실제 거리 {vessel.distance_to_port_nm.toFixed(2)}nm · 실제 속도{" "}
-            {vessel.sog_kn.toFixed(1)}kn · 신뢰도 {vessel.reliability.score}점
+          <p className="flex flex-wrap gap-x-2.5 text-body-sm text-secondary">
+            <span>MMSI {vessel.mmsi}</span>
+            <span>항만까지 {vessel.distance_to_port_nm.toFixed(2)}nm</span>
+            <span>현재 속도 {vessel.sog_kn.toFixed(1)}kn</span>
+            <span>신뢰도 {vessel.reliability.score}점</span>
           </p>
 
           {jitQuery.isPending && <p className="text-body-sm text-secondary">권고 계산 중...</p>}
@@ -126,7 +128,7 @@ export function LiveVesselDemoCard() {
             ) : (
               <p className="text-body-sm text-secondary">
                 이 선박은 지금 조건으로는 권고를 계산할 수 없어요 (status: {jitQuery.data.status}
-                {jitQuery.data.reason ? ` · ${jitQuery.data.reason}` : ""})
+                {jitQuery.data.reason ? `: ${jitQuery.data.reason}` : ""})
               </p>
             ))}
         </>

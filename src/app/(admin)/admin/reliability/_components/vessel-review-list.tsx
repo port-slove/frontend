@@ -41,7 +41,7 @@ function scoreBadge(item: ReviewItem) {
 function itemSummary(item: ReviewItem) {
   return [item.rule ? ruleSummary(item.rule) : null, item.ai ? aiSummary(item.ai) : null]
     .filter(Boolean)
-    .join(" · ");
+    .join(", ");
 }
 
 function ListRow({
@@ -126,7 +126,7 @@ export function VesselReviewList({
   const resolvedLabel = tab === "검증 필요" ? "오늘 처리 완료" : "처리 완료";
 
   return (
-    <Card variant="flat" className="w-75 shrink-0 gap-1 shadow-xs">
+    <Card variant="flat" className="w-75 shrink-0 gap-1">
       <div className="flex items-center gap-2 px-2 pb-2">
         <h2 className="text-h4 whitespace-nowrap text-primary">{tab}</h2>
         <span className="text-body-sm text-tertiary">{count}척</span>

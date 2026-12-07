@@ -41,7 +41,7 @@ export function NotificationPanel({
   return (
     <div
       className={cn(
-        "flex w-100 flex-col items-start overflow-hidden rounded-3xl bg-surface shadow-lg",
+        "flex w-100 flex-col items-start overflow-hidden rounded-2xl border border-default bg-surface shadow-lg",
         className,
       )}
       {...props}

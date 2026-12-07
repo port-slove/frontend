@@ -62,7 +62,7 @@ export function ConfirmDialog({
           <Button variant="outline" size="sm" className="flex-1" onClick={onCancel}>
             {cancelLabel}
           </Button>
-          <Button size="sm" className="flex-1 shadow-none" onClick={onConfirm}>
+          <Button size="sm" className="flex-1" onClick={onConfirm}>
             {confirmLabel}
           </Button>
         </div>
@@ -81,7 +81,11 @@ export function ConfirmDialog({
       {icon && <IconCircle tone="brand" icon={icon} />}
       <div className="flex w-full flex-col items-start gap-2">
         <p className="text-h3 whitespace-nowrap text-primary">{title}</p>
-        <p className="text-body-sm text-secondary">{descriptionItems.join(" · ")}</p>
+        <p className="flex flex-wrap gap-x-3 text-body-sm text-secondary">
+          {descriptionItems.map((item) => (
+            <span key={item}>{item}</span>
+          ))}
+        </p>
       </div>
       <div className="flex w-full items-start justify-end gap-3">
         <Button variant="outline" className="h-10 px-5" onClick={onCancel}>

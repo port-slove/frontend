@@ -55,7 +55,7 @@ export function toScheduleItems(timeline: TimelineResult): ScheduleItem[] {
         status: scenario.status ?? KIND_STATUS[segment.kind],
         name: scenario.name,
         voyage: scenario.voyage,
-        meta: conflicted.has(segment.segment_id) ? `${scenario.meta} · 일정 겹침` : scenario.meta,
+        meta: conflicted.has(segment.segment_id) ? [...scenario.meta, "일정 겹침"] : scenario.meta,
         start: kstLocalFromIso(segment.starts_at),
         end: kstLocalFromIso(segment.ends_at),
         statusLabel: scenario.statusLabel,
@@ -80,7 +80,7 @@ export function toRecommendationItem(result: BerthResult): ScheduleItem | null {
     status: "추천",
     name: SCENARIO_ASSIGNMENT.name,
     voyage: SCENARIO_ASSIGNMENT.shipId,
-    meta: `추천 · 대기 ${minutesLabel(result.waiting_hours ?? 0)}`,
+    meta: ["추천", `대기 ${minutesLabel(result.waiting_hours ?? 0)}`],
     start: toKstLocal(startMs),
     end: toKstLocal(startMs + SCENARIO_ASSIGNMENT.serviceMin * 60_000),
   };

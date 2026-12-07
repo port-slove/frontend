@@ -46,7 +46,8 @@ export interface ScheduleBlockProps extends ComponentProps<"button"> {
   status?: ScheduleBlockStatus;
   time: string;
   name: string;
-  meta?: string;
+  /** 배열로 넘기면 항목 사이를 띄워서 나열합니다. */
+  meta?: string | readonly string[];
   /** 상세 툴팁이 열린 상태 */
   selected?: boolean;
 }
@@ -75,7 +76,13 @@ export function ScheduleBlock({
       {bar && <span aria-hidden className={cn("absolute inset-y-0 left-0 w-0.75", bar)} />}
       <span className="text-caption-sm text-tertiary">{time}</span>
       <span className={cn("text-caption-md", nameClass[status])}>{name}</span>
-      {meta && <span className="text-caption-sm text-tertiary">{meta}</span>}
+      {meta && meta.length > 0 && (
+        <span className="flex gap-1.5 text-caption-sm text-tertiary">
+          {(typeof meta === "string" ? [meta] : meta).map((item) => (
+            <span key={item}>{item}</span>
+          ))}
+        </span>
+      )}
     </button>
   );
 }

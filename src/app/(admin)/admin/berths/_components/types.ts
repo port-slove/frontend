@@ -16,12 +16,13 @@ export interface ScheduleItem {
   status: ScheduleBlockStatus;
   name: string;
   voyage?: string;
-  meta: string;
+  meta: readonly string[];
   start: string;
   end: string;
   /** 툴팁의 상태 문구가 블록 상태와 다를 때만 넣습니다. */
   statusLabel?: string;
-  advisory?: string;
+  /** 권고 속도와 선박 응답 (예: ["13.6 → 11.6 kn", "수용"]) */
+  advisory?: readonly string[];
 }
 
 export interface GanttRange {
@@ -49,7 +50,7 @@ export interface BerthOption {
   title: string;
   /** "추천", "기존 배정" 같은 꼬리표 */
   tags: string[];
-  /** 가용 시각 · 예상 대기 또는 배정 불가 사유 */
+  /** 가용 시각과 예상 대기, 또는 배정 불가 사유 */
   details: string[];
 }
 
