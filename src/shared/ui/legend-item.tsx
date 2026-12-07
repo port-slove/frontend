@@ -11,7 +11,7 @@ export interface LegendItemProps extends ComponentProps<"div"> {
 export function LegendItem({ status = "항해 중", label, className, ...props }: LegendItemProps) {
   return (
     <div className={cn("flex items-center gap-1.5", className)} {...props}>
-      <MapMarker status={status} />
+      <MapMarker status={status} size="xs" />
       <p className="text-caption-md whitespace-nowrap text-secondary">{label}</p>
     </div>
   );

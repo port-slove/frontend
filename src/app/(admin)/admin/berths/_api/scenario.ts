@@ -20,10 +20,10 @@ export interface ScenarioSegment {
   endMin: number;
   name: string;
   voyage?: string;
-  meta: string;
+  meta: readonly string[];
   status?: ScheduleBlockStatus;
   statusLabel?: string;
-  advisory?: string;
+  advisory?: readonly string[];
 }
 
 export const SCENARIO_SEGMENTS: ScenarioSegment[] = [
@@ -35,7 +35,7 @@ export const SCENARIO_SEGMENTS: ScenarioSegment[] = [
     endMin: 55,
     name: "KOREA STAR",
     voyage: "KST2610",
-    meta: "KST2610 · 컨테이너",
+    meta: ["KST2610", "컨테이너"],
   },
   {
     id: "seohae-star",
@@ -44,7 +44,7 @@ export const SCENARIO_SEGMENTS: ScenarioSegment[] = [
     startMin: 155,
     endMin: 925,
     name: "SEOHAE STAR",
-    meta: "배정 보류 · 신뢰도 32",
+    meta: ["배정 보류", "신뢰도 32"],
     status: "보류",
   },
   {
@@ -55,7 +55,7 @@ export const SCENARIO_SEGMENTS: ScenarioSegment[] = [
     endMin: 85,
     name: "PACIFIC LINK",
     voyage: "PCL2611",
-    meta: "PCL2611 · 컨테이너",
+    meta: ["PCL2611", "컨테이너"],
   },
   {
     id: "hbp2611",
@@ -65,10 +65,10 @@ export const SCENARIO_SEGMENTS: ScenarioSegment[] = [
     endMin: 1045,
     name: "HANBIT PIONEER",
     voyage: "HBP2611",
-    meta: "HBP2611 · 컨테이너",
+    meta: ["HBP2611", "컨테이너"],
     status: "지연",
     statusLabel: "접안 예정",
-    advisory: "13.6 → 11.6 kn · 수용",
+    advisory: ["13.6 → 11.6 kn", "수용"],
   },
   {
     id: "dbg2611",
@@ -78,7 +78,7 @@ export const SCENARIO_SEGMENTS: ScenarioSegment[] = [
     endMin: 2125,
     name: "DONGBANG 3",
     voyage: "DBG2611",
-    meta: "DBG2611 · RO-RO",
+    meta: ["DBG2611", "RO-RO"],
   },
   {
     id: "ocg2611",
@@ -88,7 +88,7 @@ export const SCENARIO_SEGMENTS: ScenarioSegment[] = [
     endMin: 245,
     name: "OCEAN GRACE",
     voyage: "OCG2611",
-    meta: "OCG2611 · 벌크",
+    meta: ["OCG2611", "벌크"],
   },
   {
     id: "nrt2611",
@@ -98,7 +98,7 @@ export const SCENARIO_SEGMENTS: ScenarioSegment[] = [
     endMin: 1165,
     name: "NURI TRADER",
     voyage: "NRT2611",
-    meta: "NRT2611 · 일반화물",
+    meta: ["NRT2611", "일반화물"],
   },
   {
     id: "snr2611",
@@ -108,7 +108,7 @@ export const SCENARIO_SEGMENTS: ScenarioSegment[] = [
     endMin: 235,
     name: "SUNRISE",
     voyage: "SNR2611",
-    meta: "SNR2611 · 탱커",
+    meta: ["SNR2611", "탱커"],
   },
   {
     id: "gj72611",
@@ -118,7 +118,7 @@ export const SCENARIO_SEGMENTS: ScenarioSegment[] = [
     endMin: 985,
     name: "GEUMJEONG 7",
     voyage: "GJ72611",
-    meta: "GJ72611 · 탱커",
+    meta: ["GJ72611", "탱커"],
   },
   {
     id: "blw2611",
@@ -128,7 +128,7 @@ export const SCENARIO_SEGMENTS: ScenarioSegment[] = [
     endMin: 165,
     name: "BLUE WAVE",
     voyage: "BLW2611",
-    meta: "BLW2611 · 컨테이너",
+    meta: ["BLW2611", "컨테이너"],
   },
   {
     id: "bdl2611",
@@ -138,7 +138,7 @@ export const SCENARIO_SEGMENTS: ScenarioSegment[] = [
     endMin: 1105,
     name: "BADA LINK",
     voyage: "BDL2611",
-    meta: "BDL2611 · 컨테이너",
+    meta: ["BDL2611", "컨테이너"],
   },
   {
     id: "hana-ocean",
@@ -147,7 +147,7 @@ export const SCENARIO_SEGMENTS: ScenarioSegment[] = [
     startMin: 1405,
     endMin: 2245,
     name: "HANA OCEAN",
-    meta: "묘박 대기 예상",
+    meta: ["묘박 대기 예상"],
   },
 ];
 

@@ -1,18 +1,10 @@
 import Link from "next/link";
 
-import {
-  AlertIcon,
-  ArrowRightIcon,
-  Banner,
-  buttonClassName,
-  Card,
-  Chip,
-  CollapseIcon,
-  MapIcon,
-  PropertyRow,
-  StatTile,
-} from "@/shared/ui";
+import { cn } from "@/shared/lib/cn";
+import { AlertIcon, Button, buttonClassName, Card, CollapseIcon, PropertyRow } from "@/shared/ui";
 
+import { StatusLabel } from "./status-label";
+import { scoreTextClass, toneTextClass } from "./tone";
 import type { VesselDetail } from "./types";
 
 export interface VesselDetailPanelProps {
@@ -21,62 +13,90 @@ export interface VesselDetailPanelProps {
   onShowOnMap: () => void;
 }
 
+function Stat({
+  label,
+  value,
+  unit,
+  valueClassName,
+}: {
+  label: string;
+  value: string;
+  unit: string;
+  valueClassName?: string;
+}) {
+  return (
+    <div className="flex flex-1 flex-col gap-0.5">
+      <p className="text-caption-md text-secondary">{label}</p>
+      <p className="flex items-end gap-1">
+        <span className={cn("text-h1 text-primary", valueClassName)}>{value}</span>
+        <span className="pb-1 text-body-sm text-secondary">{unit}</span>
+      </p>
+    </div>
+  );
+}
+
 export function VesselDetailPanel({ detail, onClose, onShowOnMap }: VesselDetailPanelProps) {
   return (
-    <Card variant="outlined" className="w-100 shrink-0 gap-5">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex flex-col gap-1 whitespace-nowrap">
-          <p className="text-h3 text-primary">{detail.name}</p>
-          <p className="text-caption-md text-secondary">{detail.identifiers}</p>
+    <Card variant="flat" className="w-95 shrink-0 gap-0">
+      <div className="flex items-start justify-between gap-2 px-5 pt-5 pb-4">
+        <div className="flex min-w-0 flex-col gap-1">
+          <p className="truncate text-h3 text-primary">{detail.name}</p>
+          <p className="text-caption-md text-tertiary">{detail.identifiers}</p>
         </div>
         <button
           type="button"
           aria-label="상세 닫기"
           onClick={onClose}
-          className="flex size-6 shrink-0 items-center justify-center rounded-lg text-primary"
+          className="flex size-6 shrink-0 items-center justify-center rounded-md text-tertiary hover:bg-page hover:text-primary [&_svg]:size-4"
         >
           <CollapseIcon />
         </button>
       </div>
 
       {detail.warning && (
-        <Banner
-          tone="error"
-          icon={<AlertIcon />}
-          title={detail.warning.title}
-          description={detail.warning.description}
-        />
+        <div className="px-5 pb-4">
+          <div className="flex gap-2.5 rounded-md bg-error-subtle p-3">
+            <AlertIcon className="mt-0.5 size-4 shrink-0 text-error" />
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <p className="flex flex-wrap gap-x-3 text-label-md text-error">
+                {detail.warning.titles.map((title) => (
+                  <span key={title}>{title}</span>
+                ))}
+              </p>
+              <p className="text-caption-md text-secondary">{detail.warning.description}</p>
+            </div>
+          </div>
+        </div>
       )}
 
-      <div className="flex gap-3">
-        <StatTile
+      <div className="flex gap-6 px-5 pb-5">
+        <Stat
           label="신뢰도"
           value={detail.trust.value}
           unit="점"
-          tone={detail.trust.tone}
-          progress={detail.trust.progress}
-          className="flex-1"
+          valueClassName={scoreTextClass(detail.trust.tone)}
         />
-        <StatTile
-          label="속도 (SOG)"
-          value={detail.sog.value}
-          unit="kn"
-          progress={detail.sog.progress}
-          className="flex-1"
-        />
+        <Stat label="속도 (SOG)" value={detail.sog.value} unit="kn" />
       </div>
 
-      <section className="flex flex-col gap-2.5">
-        <h4 className="text-h4 text-primary">제원</h4>
+      <section className="flex flex-col gap-1 border-t border-default px-5 pt-4 pb-2">
+        <h3 className="text-caption-md text-tertiary">제원</h3>
         {detail.specs.map((spec) => (
           <PropertyRow key={spec.label} label={spec.label} value={spec.value} />
         ))}
+        <div className="flex gap-1.5 pt-2">
+          {detail.tags.map((tag) => (
+            <span key={tag.label} className={cn("text-caption-md", toneTextClass[tag.tone])}>
+              {tag.label}
+            </span>
+          ))}
+        </div>
       </section>
 
-      <section className="flex flex-col gap-2.5">
+      <section className="flex flex-col gap-2 border-t border-default px-5 py-4">
         <div className="flex items-center justify-between">
-          <h4 className="text-h4 text-primary">AI 항적 판정</h4>
-          {detail.ai && <Chip tone={detail.ai.tone}>{detail.ai.label}</Chip>}
+          <h3 className="text-caption-md text-tertiary">AI 항적 판정</h3>
+          {detail.ai && <StatusLabel label={detail.ai.label} tone={detail.ai.tone} />}
         </div>
         {detail.ai ? (
           <>
@@ -88,29 +108,15 @@ export function VesselDetailPanel({ detail, onClose, onShowOnMap }: VesselDetail
         )}
       </section>
 
-      <div className="flex gap-2">
-        {detail.tags.map((tag) => (
-          <Chip key={tag.label} tone={tag.tone}>
-            {tag.label}
-          </Chip>
-        ))}
-      </div>
-
-      <div className="flex gap-2">
-        <button
-          type="button"
-          onClick={onShowOnMap}
-          className={buttonClassName({ variant: "outline", size: "md", className: "flex-1" })}
-        >
+      <div className="mt-auto flex gap-2 px-5 pb-5">
+        <Button variant="outline" size="sm" className="flex-1" onClick={onShowOnMap}>
           지도에서 보기
-          <MapIcon />
-        </button>
+        </Button>
         <Link
           href={`/admin/reliability?mmsi=${detail.id}`}
-          className={buttonClassName({ size: "md", className: "flex-1 shadow-none" })}
+          className={buttonClassName({ size: "sm", className: "flex-1" })}
         >
           신뢰도 검사
-          <ArrowRightIcon />
         </Link>
       </div>
     </Card>

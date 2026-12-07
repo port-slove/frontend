@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 
-import { Button, Card, ChevronDownIcon, CloseIcon, PageTitle, Segmented } from "@/shared/ui";
+import { Button, Card, ChevronDownIcon, CloseIcon, PageTitle, Tab } from "@/shared/ui";
 import { downloadCsv } from "@/shared/lib/csv";
 
 import { aiAnalysisQueries, toAiAnalysisMap } from "@/app/(admin)/admin/_api/ai-analysis";
@@ -59,13 +59,13 @@ export function VesselMonitor() {
   const exportRows = () =>
     downloadCsv(
       `vessels-${data?.evaluated_at_utc.slice(0, 10) ?? "export"}.csv`,
-      ["MMSI", "선박", "구역", "항만까지", "SOG · COG", "신뢰도", "AI 판정", "마지막 수신"],
+      ["MMSI", "선박", "구역", "항만까지", "SOG/COG", "신뢰도", "AI 판정", "마지막 수신"],
       visibleRows.map((row) => [
         row.id,
         row.name,
         row.zone,
         row.distance,
-        row.sogCog,
+        `${row.sog} / ${row.cog}`,
         row.trust.label,
         row.ai.label,
         row.lastReceived.label,
@@ -85,12 +85,16 @@ export function VesselMonitor() {
         )
       : undefined;
 
-  let summary = "불러오는 중";
+  let summary: string[] = ["불러오는 중"];
   if (vesselsQuery.data) {
     const fresh = vesselsQuery.data.vessels.filter((v) => v.freshness === "fresh").length;
-    summary = `총 ${rows.length}척 · 실시간 ${fresh}척 · 마지막 갱신 ${formatKstTime(vesselsQuery.data.evaluated_at_utc)}`;
+    summary = [
+      `총 ${rows.length}척`,
+      `실시간 수신 ${fresh}척`,
+      `마지막 갱신 ${formatKstTime(vesselsQuery.data.evaluated_at_utc)}`,
+    ];
   } else if (vesselsQuery.isError) {
-    summary = "갱신 실패";
+    summary = ["갱신 실패"];
   }
 
   let message = null;
@@ -102,35 +106,45 @@ export function VesselMonitor() {
   else if (visibleRows.length === 0) message = <CardMessage message="해당하는 선박이 없어요" />;
 
   return (
-    <>
-      <div className="flex items-center justify-between">
-        <PageTitle title="선박 모니터링" subtitle={summary} />
-        <div className="flex items-center gap-3">
+    <div className="flex flex-1 flex-col gap-5">
+      <PageTitle title="선박 모니터링" subtitle={summary} />
+
+      <div className="flex items-end gap-4">
+        <div role="tablist" className="flex flex-1 gap-6 border-b border-default">
+          {VESSEL_ZONE_FILTERS.map((option) => (
+            <Tab
+              key={option}
+              role="tab"
+              variant="underline"
+              active={zone === option}
+              aria-selected={zone === option}
+              onClick={() => {
+                setZone(option);
+                setSelectedId(null);
+              }}
+            >
+              {option}
+            </Tab>
+          ))}
+        </div>
+        <div className="flex items-center gap-2 pb-1.5">
           {query && (
-            <Button variant="secondary" size="md" onClick={clearQuery}>
+            <Button variant="secondary" size="sm" onClick={clearQuery}>
               검색: {query}
               <CloseIcon />
             </Button>
           )}
-          <Segmented
-            options={VESSEL_ZONE_FILTERS}
-            value={zone}
-            onValueChange={(next) => {
-              setZone(next);
-              setSelectedId(null);
-            }}
-          />
-          <Button variant="outline" size="md">
+          <Button variant="outline" size="sm" className="gap-1.5 pr-2.5 pl-3">
             선종 전체
             <ChevronDownIcon />
           </Button>
         </div>
       </div>
 
-      <div className="flex items-start gap-4">
+      <div className="flex flex-1 items-stretch gap-5">
         <VesselTable
           vessels={visibleRows}
-          total={visibleRows.length}
+          total={rows.length}
           selectedId={selectedId}
           onSelect={setSelectedId}
           message={message}
@@ -144,13 +158,13 @@ export function VesselMonitor() {
           />
         ) : (
           <Card
-            variant="outlined"
-            className="min-h-100 w-100 shrink-0 items-center justify-center text-body-sm text-tertiary"
+            variant="flat"
+            className="w-95 shrink-0 items-center justify-center text-body-sm text-tertiary"
           >
             선박을 선택하면 상세 정보가 표시됩니다.
           </Card>
         )}
       </div>
-    </>
+    </div>
   );
 }

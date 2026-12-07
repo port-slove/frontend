@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 
-import { CardHeader, Chip, TableCell, TableHeaderCell, TableVesselCell } from "@/shared/ui";
+import { Card, Chip, type ChipTone } from "@/shared/ui";
 import { cn } from "@/shared/lib/cn";
 import { ApiError } from "@/shared/api/client";
 import { aisQueries, toShipNameMap } from "@/app/(admin)/admin/_api/ais";
@@ -14,6 +14,8 @@ import {
   MAX_SIMULATED_VESSELS,
   type PlannedCall,
 } from "../_api/arrival-order";
+import { PanelHeader } from "./panel-header";
+import { VSR_LIMIT_KN } from "./vsr";
 
 const UNKNOWN_NAME = "선명 미수신";
 
@@ -35,20 +37,43 @@ function formatBerth(berthId: string) {
 }
 
 function formatWait(hours: number) {
-  if (hours <= 0) return "대기 없음";
+  if (hours <= 0) return null;
   const minutes = Math.round(hours * 60);
   return minutes < 60 ? `${minutes}분` : `${Math.floor(minutes / 60)}시간 ${minutes % 60}분`;
 }
 
+type Acceptance = "배정 완료" | "보류" | "배정 불가";
+
+const ACCEPTANCE_TONE: Record<Acceptance, ChipTone> = {
+  "배정 완료": "success",
+  보류: "error",
+  "배정 불가": "error",
+};
+
 interface Row {
   order: number;
+  mmsi: number;
   name: string;
-  imo: string;
   eta: string;
+  etaIso: string;
+  /** 선석 작업 시작 시각 = 대기 없이 도착해야 하는 목표 시각 */
+  targetEta: string | null;
   berth: string | null;
   wait: string | null;
-  acceptance: "배정 완료" | "보류" | "배정 불가";
+  /** 선박 목록에서 찾지 못하면 null (속도·VSR 표시 안 함) */
+  speedKn: number | null;
+  acceptance: Acceptance;
 }
+
+const COLUMNS = [
+  { key: "order", label: "순서", className: "w-10" },
+  { key: "vessel", label: "선박", className: "" },
+  { key: "eta", label: "ETA", className: "w-14" },
+  { key: "target", label: "Target ETA", className: "w-20" },
+  { key: "speed", label: "현재 속도/선석", className: "w-40" },
+  { key: "vsr", label: "VSR", className: "w-20" },
+  { key: "acceptance", label: "수용 상태", className: "w-20" },
+] as const;
 
 export function OptimizationQueueCard() {
   const vesselsQuery = useQuery(mvpQueries.vessels());
@@ -62,37 +87,43 @@ export function OptimizationQueueCard() {
   );
   const simulatedVessels = sortedVessels.slice(0, MAX_SIMULATED_VESSELS);
   const heldVessel = sortedVessels[MAX_SIMULATED_VESSELS];
+  const vesselByMmsi = new Map(sortedVessels.map((v) => [v.mmsi, v]));
 
   const { data, isPending, error } = useQuery(arrivalOrderQueries.plan(simulatedVessels));
-
-  function vesselLabel(mmsi: number) {
-    return { name: names.get(mmsi) ?? UNKNOWN_NAME, imo: `MMSI ${mmsi}` };
-  }
 
   const rows: Row[] = [];
   if (data) {
     for (const call of data.calls as PlannedCall[]) {
+      const mmsi = Number(call.ship_id);
       rows.push({
         order: 0,
-        ...vesselLabel(Number(call.ship_id)),
+        mmsi,
+        name: names.get(mmsi) ?? UNKNOWN_NAME,
         eta: formatTime(call.eta),
+        etaIso: call.eta,
+        targetEta: formatTime(call.starts_at),
         berth: formatBerth(call.berth_id),
         wait: formatWait(call.wait_hours),
+        speedKn: vesselByMmsi.get(mmsi)?.sog_kn ?? null,
         acceptance: data.incompatible_ship_ids.includes(call.ship_id) ? "배정 불가" : "배정 완료",
       });
     }
     if (heldVessel) {
-      const heldEta = new Date(new Date(data.computed_at).getTime() + 125 * 60_000);
+      const heldEta = new Date(new Date(data.computed_at).getTime() + 125 * 60_000).toISOString();
       rows.push({
         order: 0,
-        ...vesselLabel(heldVessel.mmsi),
-        eta: formatTime(heldEta.toISOString()),
+        mmsi: heldVessel.mmsi,
+        name: names.get(heldVessel.mmsi) ?? UNKNOWN_NAME,
+        eta: formatTime(heldEta),
+        etaIso: heldEta,
+        targetEta: null,
         berth: null,
         wait: null,
+        speedKn: heldVessel.sog_kn,
         acceptance: "보류",
       });
     }
-    rows.sort((a, b) => a.eta.localeCompare(b.eta));
+    rows.sort((a, b) => Date.parse(a.etaIso) - Date.parse(b.etaIso));
     rows.forEach((row, i) => {
       row.order = i + 1;
     });
@@ -102,18 +133,22 @@ export function OptimizationQueueCard() {
   const queryError = vesselsQuery.error ?? error;
 
   return (
-    <div className="flex w-full flex-col gap-1 rounded-2xl border border-default bg-surface p-4">
-      <div className="flex items-center gap-3">
-        <CardHeader
-          title="입항 순서"
-          badge={<span className="text-label-sm text-secondary">{rows.length || "—"}건</span>}
-          className="flex-1"
-        />
-      </div>
+    <Card variant="flat" className="gap-2">
+      <PanelHeader
+        title="입항 순서"
+        meta={
+          data && vesselsQuery.data ? `${sortedVessels.length}척 중 ${rows.length}척` : undefined
+        }
+        aside={
+          <p className="text-caption-md whitespace-nowrap text-tertiary">
+            VSR 기준 {VSR_LIMIT_KN} kn
+          </p>
+        }
+      />
 
-      {pending && <p className="text-body-sm text-secondary">배정 계산 중...</p>}
+      {pending && <p className="py-2 text-body-sm text-secondary">배정 계산 중...</p>}
       {queryError && (
-        <p className="text-body-sm text-error">
+        <p className="py-2 text-body-sm text-error">
           {queryError instanceof ApiError ? queryError.message : "입항 순서를 불러오지 못했습니다"}
         </p>
       )}
@@ -122,41 +157,74 @@ export function OptimizationQueueCard() {
       )}
 
       {rows.length > 0 && (
-        <table className="w-full">
+        <table className="w-full table-fixed">
           <thead>
-            <tr className="bg-page">
-              <TableHeaderCell align="center" className="w-12">
-                순서
-              </TableHeaderCell>
-              <TableHeaderCell className="w-47.5">선박</TableHeaderCell>
-              <TableHeaderCell className="w-22.5">ETA</TableHeaderCell>
-              <TableHeaderCell className="w-30">배정 선석</TableHeaderCell>
-              <TableHeaderCell className="w-30">대기</TableHeaderCell>
-              <TableHeaderCell align="center" className="w-30">
-                수용 상태
-              </TableHeaderCell>
+            <tr>
+              {COLUMNS.map((column, index) => (
+                <th
+                  key={column.key}
+                  scope="col"
+                  className={cn(
+                    "h-10 bg-page text-left text-label-sm whitespace-nowrap text-secondary first:rounded-l-md last:rounded-r-md",
+                    column.className,
+                    index === 0 && "box-content pl-2",
+                    index === COLUMNS.length - 1 && "box-content pr-2",
+                  )}
+                >
+                  {column.label}
+                </th>
+              ))}
             </tr>
           </thead>
           <tbody>
-            {rows.map((row) => (
-              <tr key={row.imo} className={cn(row.acceptance === "보류" && "bg-brand-subtle")}>
-                <TableCell align="center" type="muted">
-                  {row.order}
-                </TableCell>
-                <TableVesselCell name={row.name} imo={row.imo} />
-                <TableCell>{row.eta}</TableCell>
-                <TableCell type="strong">{row.berth ?? "—"}</TableCell>
-                <TableCell>{row.wait ?? "—"}</TableCell>
-                <TableCell align="center">
-                  <Chip tone={row.acceptance === "배정 완료" ? "success" : "error"}>
-                    {row.acceptance}
-                  </Chip>
-                </TableCell>
-              </tr>
-            ))}
+            {rows.map((row) => {
+              const vsrOk = row.speedKn !== null && row.speedKn <= VSR_LIMIT_KN;
+              return (
+                <tr key={row.mmsi} className="border-b border-default">
+                  <td className="h-14 pl-2 text-body-sm text-tertiary">{row.order}</td>
+                  <td className="h-14 pr-2">
+                    <div className="flex min-w-0 flex-col gap-0.5 whitespace-nowrap">
+                      <p className="truncate text-label-md text-primary">{row.name}</p>
+                      <p className="text-caption-md text-tertiary">MMSI {row.mmsi}</p>
+                    </div>
+                  </td>
+                  <td className="h-14 text-body-sm whitespace-nowrap text-secondary">{row.eta}</td>
+                  <td className="h-14 text-label-md whitespace-nowrap text-primary">
+                    {row.targetEta ?? "—"}
+                  </td>
+                  <td className="h-14 whitespace-nowrap">
+                    <div className="flex flex-col gap-0.5">
+                      <p className="text-body-sm text-primary">
+                        {row.speedKn === null ? "—" : `${row.speedKn.toFixed(1)} kn`}
+                      </p>
+                      {row.berth && (
+                        <p className="text-caption-md text-tertiary">
+                          {row.berth}
+                          {row.wait ? `, 대기 ${row.wait}` : ""}
+                        </p>
+                      )}
+                    </div>
+                  </td>
+                  <td className="h-14">
+                    {row.acceptance === "보류" || row.speedKn === null ? (
+                      <span className="text-body-sm text-tertiary">—</span>
+                    ) : (
+                      <Chip variant="status" tone={vsrOk ? "success" : "warning"}>
+                        {vsrOk ? "준수" : "감속 필요"}
+                      </Chip>
+                    )}
+                  </td>
+                  <td className="h-14 pr-2">
+                    <Chip variant="status" tone={ACCEPTANCE_TONE[row.acceptance]}>
+                      {row.acceptance}
+                    </Chip>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       )}
-    </div>
+    </Card>
   );
 }

@@ -2,17 +2,43 @@ import type { ComponentProps } from "react";
 
 import { cn } from "@/shared/lib/cn";
 
+const variantClass = {
+  // 채워진 pill 탭
+  pill: {
+    base: "rounded-md px-5 py-2.5",
+    active: "bg-brand text-on-brand",
+    inactive: "text-secondary",
+  },
+  // 밑줄 탭. 부모에 border-b border-default 를 둡니다.
+  underline: {
+    base: "-mb-px border-b-2 pt-2 pb-2.5",
+    active: "border-brand text-primary",
+    inactive: "border-transparent text-tertiary hover:text-secondary",
+  },
+} as const;
+
+export type TabVariant = keyof typeof variantClass;
+
 export interface TabProps extends ComponentProps<"button"> {
   active?: boolean;
+  variant?: TabVariant;
 }
 
-export function Tab({ active = false, type = "button", className, ...props }: TabProps) {
+export function Tab({
+  active = false,
+  variant = "pill",
+  type = "button",
+  className,
+  ...props
+}: TabProps) {
+  const styles = variantClass[variant];
   return (
     <button
       type={type}
       className={cn(
-        "rounded-md px-5 py-2.5 text-label-md whitespace-nowrap",
-        active ? "bg-brand text-on-brand" : "text-secondary",
+        "text-label-md whitespace-nowrap",
+        styles.base,
+        active ? styles.active : styles.inactive,
         className,
       )}
       {...props}

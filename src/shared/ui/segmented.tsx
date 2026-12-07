@@ -3,7 +3,6 @@
 import type { ComponentProps, ReactNode } from "react";
 
 import { cn } from "@/shared/lib/cn";
-import { Tab } from "./tab";
 
 export interface SegmentedProps<T extends string> extends Omit<ComponentProps<"div">, "onChange"> {
   options: readonly T[];
@@ -13,7 +12,7 @@ export interface SegmentedProps<T extends string> extends Omit<ComponentProps<"d
   renderLabel?: (option: T) => ReactNode;
 }
 
-/** 탭 여러 개를 묶은 단일 선택 컨트롤 (Figma: Segmented) */
+/** 단일 선택 버튼 묶음. 선택 항목은 브랜드 테두리 + 연한 배경으로 표시합니다. */
 export function Segmented<T extends string>({
   options,
   value,
@@ -25,20 +24,32 @@ export function Segmented<T extends string>({
   return (
     <div
       role="radiogroup"
-      className={cn("inline-flex items-center gap-1 rounded-md bg-surface p-1.5", className)}
+      className={cn(
+        "inline-flex items-stretch divide-x divide-default overflow-hidden rounded-md border border-default bg-surface",
+        className,
+      )}
       {...props}
     >
-      {options.map((option) => (
-        <Tab
-          key={option}
-          role="radio"
-          aria-checked={option === value}
-          active={option === value}
-          onClick={() => onValueChange?.(option)}
-        >
-          {renderLabel ? renderLabel(option) : option}
-        </Tab>
-      ))}
+      {options.map((option) => {
+        const active = option === value;
+        return (
+          <button
+            key={option}
+            type="button"
+            role="radio"
+            aria-checked={active}
+            onClick={() => onValueChange?.(option)}
+            className={cn(
+              "relative h-8.5 px-3 text-label-md whitespace-nowrap",
+              active
+                ? "z-10 bg-brand-subtle text-brand outline outline-1 -outline-offset-1 outline-brand"
+                : "text-secondary hover:bg-page hover:text-primary",
+            )}
+          >
+            {renderLabel ? renderLabel(option) : option}
+          </button>
+        );
+      })}
     </div>
   );
 }

@@ -6,7 +6,7 @@ import {
   formatKstTimeFrom,
 } from "@/app/(admin)/admin/_lib/format";
 import { MAP_STATE_LABELS } from "@/app/(admin)/admin/_lib/reliability";
-import type { ReviewItem } from "@/app/(admin)/admin/_lib/review";
+import { aiSummary, type ReviewItem, ruleSummary } from "@/app/(admin)/admin/_lib/review";
 import type { DashboardAlert, DashboardKpi, SeaState, VesselMapPoint } from "./types";
 
 function formatHours(hours: number) {
@@ -44,7 +44,7 @@ export function toDashboardKpis(kpis: MvpKpis, aiAlertCount: number | null): Das
       sub:
         kpis.advised_count === null
           ? "권고 전송 전"
-          : `권고 ${kpis.advised_count}건 · 보류 ${kpis.held_count ?? 0}건`,
+          : `권고 ${kpis.advised_count}건, 보류 ${kpis.held_count ?? 0}건`,
     },
     {
       id: "fuel",
@@ -63,8 +63,8 @@ export function toDashboardKpis(kpis: MvpKpis, aiAlertCount: number | null): Das
       unit: "건",
       sub:
         aiAlertCount === null
-          ? "신뢰도 40점 미만 · 항적 이상"
-          : `신뢰도 40점 미만 · AI 경고 ${aiAlertCount}척 별도`,
+          ? "신뢰도 40점 미만 또는 항적 이상"
+          : `신뢰도 40점 미만, AI 경고 ${aiAlertCount}척은 별도`,
       alert: kpis.alert_count > 0 || (aiAlertCount ?? 0) > 0,
     },
   ];
@@ -100,14 +100,14 @@ export function toSeaState(marine: MarineResponse): SeaState | null {
   const wind =
     obs.wind_direction_deg === null || obs.wind_speed_mps === null
       ? EMPTY
-      : `${toCompass(obs.wind_direction_deg)} ${Math.round(obs.wind_direction_deg)}° · ${obs.wind_speed_mps} m/s`;
+      : `${toCompass(obs.wind_direction_deg)} ${Math.round(obs.wind_direction_deg)}°  ${obs.wind_speed_mps} m/s`;
   const wave =
     obs.significant_wave_height_m === null ? EMPTY : `${obs.significant_wave_height_m} m`;
 
   return {
-    source: `기상청 · ${formatKstTime(obs.observed_at)} 관측`,
+    source: ["기상청", `${formatKstTime(obs.observed_at)} 관측`],
     rows: [
-      { label: "풍향 · 풍속", value: wind },
+      { label: "풍향/풍속", value: wind },
       { label: "유의파고", value: wave },
     ],
   };
@@ -118,8 +118,10 @@ export function toDashboardAlert(item: ReviewItem, referenceIso?: string): Dashb
     id: String(item.mmsi),
     href: `/admin/reliability?mmsi=${item.mmsi}`,
     severity: item.severity,
-    title: item.title,
-    meta: item.meta,
+    title: item.rule ? ruleSummary(item.rule) : item.ai ? aiSummary(item.ai) : "확인 필요",
+    vesselName: item.name,
+    mmsi: `MMSI ${item.mmsi}`,
+    score: item.rule?.score,
     time: formatKstTimeFrom(item.latestAt, referenceIso),
   };
 }

@@ -1,8 +1,14 @@
+import { CaptainSidebar } from "./_components/captain-sidebar";
+import { captainUserFixture } from "./_fixtures";
+
 export default function Layout({ children }: LayoutProps<"/captain">) {
   return (
-    <div className="flex flex-1 flex-col">
-      <header className="border-b border-default bg-surface px-6 py-4 text-h4">선장</header>
-      <main className="flex-1 p-6">{children}</main>
+    <div className="flex flex-1">
+      <CaptainSidebar
+        userName={captainUserFixture.vesselName}
+        userSubtitle={captainUserFixture.role}
+      />
+      <main className="flex min-w-0 flex-1 flex-col gap-5 px-10 pt-8 pb-12">{children}</main>
     </div>
   );
 }

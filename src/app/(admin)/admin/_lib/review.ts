@@ -26,7 +26,7 @@ export function ruleSummary(alert: MvpAlert) {
 
 export function aiSummary(analysis: AiAnalysis) {
   const level = analysis.alert_level ? AI_LEVEL_LABELS[analysis.alert_level] : "판정 없음";
-  return `AI ${level} · ${aiReasonLabel(analysis.status, analysis.reason)}`;
+  return `AI ${level}: ${aiReasonLabel(analysis.status, analysis.reason)}`;
 }
 
 function alertSignature(rule: MvpAlert | undefined, ai: AiAnalysis | undefined) {
@@ -59,11 +59,11 @@ export function buildReviewItems(
     const severity =
       rule?.severity === "high" || ai?.alert_level === "CRITICAL" ? "error" : "warning";
     const meta = [
-      rule ? `${ruleSummary(rule)} · 신뢰도 ${rule.score}` : null,
+      rule ? `${ruleSummary(rule)} (신뢰도 ${rule.score})` : null,
       ai ? aiSummary(ai) : null,
     ]
       .filter(Boolean)
-      .join(" · ");
+      .join(", ");
     items.push({
       mmsi,
       name: vesselLabel(mmsi, names),

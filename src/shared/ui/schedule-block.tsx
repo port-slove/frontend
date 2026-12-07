@@ -2,13 +2,33 @@ import type { ComponentProps } from "react";
 
 import { cn } from "@/shared/lib/cn";
 
+// 왼쪽 3px 막대 색으로 상태를 구분합니다.
 const statusClass = {
-  "하역 중": "border border-blue-200 bg-blue-100",
+  "하역 중": "bg-surface-muted",
   "접안 예정": "border border-default bg-surface",
   "대기 예상": "bg-warning-subtle",
   지연: "bg-error-subtle",
-  보류: "bg-disabled",
-  추천: "border-[1.5px] border-dashed border-brand bg-surface",
+  보류: "border border-dashed border-error bg-surface",
+  추천: "border-[1.5px] border-dashed border-brand bg-brand-subtle",
+} as const;
+
+const barClass = {
+  "하역 중": "bg-gray-900",
+  "접안 예정": "bg-gray-300",
+  "대기 예상": "bg-warning",
+  지연: "bg-error",
+  보류: null,
+  추천: null,
+} as const;
+
+// 선택(상세 열림) 시 막대 색으로 테두리를 두릅니다.
+const selectedClass = {
+  "하역 중": "border-[1.5px] border-solid border-gray-900",
+  "접안 예정": "border-[1.5px] border-solid border-gray-400",
+  "대기 예상": "border-[1.5px] border-solid border-warning",
+  지연: "border-[1.5px] border-solid border-error",
+  보류: "border-[1.5px] border-solid border-error",
+  추천: "border-solid",
 } as const;
 
 const nameClass = {
@@ -16,7 +36,7 @@ const nameClass = {
   "접안 예정": "text-primary",
   "대기 예상": "text-primary",
   지연: "text-error",
-  보류: "text-secondary",
+  보류: "text-error",
   추천: "text-brand",
 } as const;
 
@@ -26,7 +46,10 @@ export interface ScheduleBlockProps extends ComponentProps<"button"> {
   status?: ScheduleBlockStatus;
   time: string;
   name: string;
-  meta?: string;
+  /** 배열로 넘기면 항목 사이를 띄워서 나열합니다. */
+  meta?: string | readonly string[];
+  /** 상세 툴팁이 열린 상태 */
+  selected?: boolean;
 }
 
 export function ScheduleBlock({
@@ -34,22 +57,32 @@ export function ScheduleBlock({
   time,
   name,
   meta,
+  selected = false,
   className,
   ...props
 }: ScheduleBlockProps) {
+  const bar = barClass[status];
   return (
     <button
       type="button"
       className={cn(
-        "flex h-15 w-50 flex-col items-start justify-center gap-0.5 overflow-hidden rounded-lg py-2 pr-2.5 pl-3.5 text-left",
+        "relative flex h-15 w-50 flex-col items-start overflow-hidden rounded-sm py-1.5 pr-2 pl-2.5 text-left whitespace-nowrap",
         statusClass[status],
+        selected && selectedClass[status],
         className,
       )}
       {...props}
     >
-      <span className="text-caption-sm text-secondary">{time}</span>
-      <span className={cn("text-label-sm", nameClass[status])}>{name}</span>
-      {meta && <span className="text-caption-sm text-tertiary">{meta}</span>}
+      {bar && <span aria-hidden className={cn("absolute inset-y-0 left-0 w-0.75", bar)} />}
+      <span className="text-caption-sm text-tertiary">{time}</span>
+      <span className={cn("text-caption-md", nameClass[status])}>{name}</span>
+      {meta && meta.length > 0 && (
+        <span className="flex gap-1.5 text-caption-sm text-tertiary">
+          {(typeof meta === "string" ? [meta] : meta).map((item) => (
+            <span key={item}>{item}</span>
+          ))}
+        </span>
+      )}
     </button>
   );
 }

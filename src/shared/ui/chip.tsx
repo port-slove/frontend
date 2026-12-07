@@ -16,13 +16,57 @@ const dotClass: Partial<Record<keyof typeof toneClass, string>> = {
   success: "bg-green-700",
 };
 
+// 채워진 pill 대신 쓰는 "점 + 텍스트" 상태 표시
+const statusTextClass: Record<keyof typeof toneClass, string> = {
+  neutral: "text-secondary",
+  brand: "text-brand",
+  success: "text-success",
+  warning: "text-warning",
+  error: "text-error",
+  dark: "text-primary",
+};
+
+const statusDotClass: Record<keyof typeof toneClass, string> = {
+  neutral: "bg-gray-300",
+  brand: "bg-brand",
+  success: "bg-success",
+  warning: "bg-warning",
+  error: "bg-error",
+  dark: "bg-gray-700",
+};
+
 export type ChipTone = keyof typeof toneClass;
+export type ChipVariant = "pill" | "status";
 
 export interface ChipProps extends ComponentProps<"span"> {
   tone?: ChipTone;
+  /** `status`: 점 + 텍스트 상태 표시 */
+  variant?: ChipVariant;
 }
 
-export function Chip({ tone = "neutral", className, children, ...props }: ChipProps) {
+export function Chip({
+  tone = "neutral",
+  variant = "pill",
+  className,
+  children,
+  ...props
+}: ChipProps) {
+  if (variant === "status") {
+    return (
+      <span
+        className={cn(
+          "inline-flex items-center gap-1.5 text-caption-md whitespace-nowrap",
+          statusTextClass[tone],
+          className,
+        )}
+        {...props}
+      >
+        <span className={cn("size-1.5 shrink-0 rounded-full", statusDotClass[tone])} />
+        {children}
+      </span>
+    );
+  }
+
   const dot = dotClass[tone];
 
   return (

@@ -14,7 +14,7 @@ export {
 export { Card, CardDescription, type CardProps, CardTitle, type CardVariant } from "./card";
 export { CardHeader, type CardHeaderProps } from "./card-header";
 export { Checkbox, type CheckboxProps } from "./checkbox";
-export { Chip, type ChipProps, type ChipTone } from "./chip";
+export { Chip, type ChipProps, type ChipTone, type ChipVariant } from "./chip";
 export { CompareCard, type CompareCardProps } from "./compare-card";
 export { ConfirmDialog, type ConfirmDialogProps } from "./confirm-dialog";
 export { DateRange, type DateRangeProps } from "./date-range";
@@ -49,6 +49,13 @@ export { Progress, type ProgressProps, type ProgressTone } from "./progress";
 export { PropertyRow, type PropertyRowProps } from "./property-row";
 export { ScheduleBlock, type ScheduleBlockProps, type ScheduleBlockStatus } from "./schedule-block";
 export { Segmented, type SegmentedProps } from "./segmented";
+export {
+  Sidebar,
+  type SidebarItem,
+  SidebarLabel,
+  sidebarNavItemClassName,
+  type SidebarProps,
+} from "./sidebar";
 export { SelectField, type SelectFieldProps } from "./select-field";
 export { StatTile, type StatTileProps } from "./stat-tile";
 export { Tab, type TabProps } from "./tab";
@@ -58,7 +65,7 @@ export { TableVesselCell, type TableVesselCellProps } from "./table-vessel-cell"
 export { TextField, type TextFieldProps } from "./text-field";
 export { TimelineBar, type TimelineBarProps, type TimelineBarStatus } from "./timeline-bar";
 export { TimeSlider, type TimeSliderProps } from "./time-slider";
-export { Toast, type ToastProps, type ToastTone } from "./toast";
+export { Toast, type ToastProps, ToastStack, type ToastTone, type ToastVariant } from "./toast";
 export { Toggle, type ToggleProps } from "./toggle";
 export { Tooltip, type TooltipProps } from "./tooltip";
 export { TooltipRow, type TooltipRowProps } from "./tooltip-row";
@@ -67,7 +74,9 @@ export {
   AnchorIcon,
   ArrowRightIcon,
   BellIcon,
+  CalendarIcon,
   CheckIcon,
+  ClockIcon,
   ChevronDownIcon,
   CloseIcon,
   CollapseIcon,
@@ -76,8 +85,15 @@ export {
   type IconProps,
   LogoIcon,
   MapIcon,
+  PopoMark,
   RefreshIcon,
   SearchIcon,
+  ShieldCheckIcon,
+  TargetIcon,
   UserIcon,
   WarningIcon,
 } from "./icons";
+export { SendIcon } from "./icons";
+export { BroadcastIcon } from "./icons";
+export { ChevronLeftIcon } from "./icons";
+export { type MapMarkerSize } from "./map-marker";
