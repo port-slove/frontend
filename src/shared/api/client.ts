@@ -3,6 +3,18 @@ import axios, { type AxiosError } from "axios";
 export interface ApiErrorBody {
   code?: string;
   message?: string;
+  detail?: string | { msg?: string }[];
+}
+
+function messageFrom(body: ApiErrorBody | undefined) {
+  if (!body) return undefined;
+  if (body.message) return body.message;
+  if (typeof body.detail === "string") return body.detail;
+  if (Array.isArray(body.detail)) {
+    const messages = body.detail.map((item) => item.msg).filter(Boolean);
+    if (messages.length > 0) return messages.join(", ");
+  }
+  return undefined;
 }
 
 /** 화면에서 다루기 쉬운 형태로 정규화한 API 에러 */
@@ -38,6 +50,6 @@ apiClient.interceptors.response.use(
     const body = error.response?.data;
 
     // TODO: 401 응답 시 토큰 재발급 또는 로그인 페이지 이동 처리
-    return Promise.reject(new ApiError(body?.message ?? error.message, status, body?.code));
+    return Promise.reject(new ApiError(messageFrom(body) ?? error.message, status, body?.code));
   },
 );
