@@ -23,6 +23,7 @@ export interface ReviewActionRecord {
   memo: string;
   actor: string;
   recordedAt: string;
+  signature?: string;
 }
 
 const STORAGE_KEY = "popo.admin.review-actions";
@@ -45,6 +46,5 @@ export function useReviewActions() {
 }
 
 export function resolvingRecord(item: ReviewItem, records: ReviewActionRecord[]) {
-  const since = Date.parse(item.latestAt);
-  return records.find((r) => r.mmsi === item.mmsi && Date.parse(r.recordedAt) >= since);
+  return records.find((r) => r.mmsi === item.mmsi && r.signature === item.signature);
 }

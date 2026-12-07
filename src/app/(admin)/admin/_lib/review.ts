@@ -8,6 +8,7 @@ export interface ReviewItem {
   name: string;
   severity: "error" | "warning";
   latestAt: string;
+  signature: string;
   rule?: MvpAlert;
   ai?: AiAnalysis;
   title: string;
@@ -26,6 +27,12 @@ export function ruleSummary(alert: MvpAlert) {
 export function aiSummary(analysis: AiAnalysis) {
   const level = analysis.alert_level ? AI_LEVEL_LABELS[analysis.alert_level] : "판정 없음";
   return `AI ${level} · ${aiReasonLabel(analysis.status, analysis.reason)}`;
+}
+
+function alertSignature(rule: MvpAlert | undefined, ai: AiAnalysis | undefined) {
+  const ruleSig = rule ? `${rule.severity}:${rule.reasons.map((r) => r.code).join("+")}` : "-";
+  const aiSig = ai ? `${ai.alert_level}:${ai.reason}` : "-";
+  return `${ruleSig}|${aiSig}`;
 }
 
 function laterOf(a: string | undefined, b: string | undefined) {
@@ -62,6 +69,7 @@ export function buildReviewItems(
       name: vesselLabel(mmsi, names),
       severity,
       latestAt: laterOf(rule?.received_at_utc, ai?.computed_at),
+      signature: alertSignature(rule, ai),
       rule,
       ai,
       title: vesselLabel(mmsi, names),

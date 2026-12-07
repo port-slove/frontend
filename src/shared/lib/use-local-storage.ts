@@ -42,7 +42,11 @@ export function useLocalStorage<T>(key: string, fallback: T) {
     (next: T | ((prev: T) => T)) => {
       const prev = read(key, fallback);
       const resolved = typeof next === "function" ? (next as (prev: T) => T)(prev) : next;
-      window.localStorage.setItem(key, JSON.stringify(resolved));
+      try {
+        window.localStorage.setItem(key, JSON.stringify(resolved));
+      } catch {
+        return;
+      }
       listeners.forEach((listener) => listener());
     },
     [key, fallback],

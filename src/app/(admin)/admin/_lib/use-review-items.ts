@@ -25,7 +25,7 @@ export function useReviewItems() {
   return {
     items,
     names,
-    isPending: alertsQuery.isPending && aiQuery.isPending,
+    isPending: alertsQuery.isPending || aiQuery.isPending,
     isError: alertsQuery.isError && aiQuery.isError,
     ruleError: alertsQuery.isError,
     aiError: aiQuery.isError,

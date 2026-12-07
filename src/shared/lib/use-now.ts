@@ -11,6 +11,7 @@ let timer: ReturnType<typeof setInterval> | null = null;
 function subscribe(listener: () => void) {
   listeners.add(listener);
   if (timer === null) {
+    current = Date.now();
     timer = setInterval(() => {
       current = Date.now();
       listeners.forEach((l) => l());

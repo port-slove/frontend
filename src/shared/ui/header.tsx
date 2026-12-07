@@ -120,7 +120,7 @@ export function Header({
         >
           {notificationsIcon}
           {unreadNotifications > 0 && (
-            <span className="border-surface absolute -top-0.5 -right-0.5 size-2 rounded-full border bg-error" />
+            <span className="absolute -top-0.5 -right-0.5 size-2 rounded-full border border-white bg-error" />
           )}
         </button>
         <Avatar icon={avatarIcon} />

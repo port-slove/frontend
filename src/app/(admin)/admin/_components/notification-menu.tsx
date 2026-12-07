@@ -22,7 +22,12 @@ const EMPTY_READ: string[] = [];
 const kstDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" });
 
 function notificationId(item: ReviewItem) {
-  return `${item.mmsi}@${item.latestAt}`;
+  return `${item.mmsi}@${item.signature}`;
+}
+
+function prune(ids: string[], items: ReviewItem[]) {
+  const live = new Set(items.map(notificationId));
+  return [...new Set(ids)].filter((id) => live.has(id));
 }
 
 function matchesTab(item: ReviewItem, tab: NotificationTab) {
@@ -64,8 +69,8 @@ export function useNotificationMenu(): NotificationMenuState {
   const unreadCount = pending.filter((item) => !readSet.has(notificationId(item))).length;
 
   const groups = useMemo<NotificationGroup[]>(() => {
-    const now = new Date(nowMs ?? 0).toISOString();
-    const today = kstDate.format(new Date(nowMs ?? 0));
+    const now = nowMs === null ? undefined : new Date(nowMs).toISOString();
+    const today = nowMs === null ? null : kstDate.format(new Date(nowMs));
     const visible = pending.filter((item) => matchesTab(item, tab));
     const toEntry = (item: ReviewItem) => {
       const id = notificationId(item);
@@ -77,19 +82,21 @@ export function useNotificationMenu(): NotificationMenuState {
         description: describe(item),
         time: formatKstTimeFrom(item.latestAt, now),
         onClick: () => {
-          setReadIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
+          setReadIds((prev) => prune([...prev, id], items));
           setOpen(false);
           router.push(`/admin/reliability?mmsi=${item.mmsi}`);
         },
       };
     };
-    const todayItems = visible.filter((item) => kstDate.format(new Date(item.latestAt)) === today);
-    const earlier = visible.filter((item) => kstDate.format(new Date(item.latestAt)) !== today);
+    const isToday = (item: ReviewItem) =>
+      today === null || kstDate.format(new Date(item.latestAt)) === today;
+    const todayItems = visible.filter(isToday);
+    const earlier = visible.filter((item) => !isToday(item));
     return [
       { label: "오늘", items: todayItems.map(toEntry) },
       { label: "이전", items: earlier.map(toEntry) },
     ].filter((group) => group.items.length > 0);
-  }, [pending, tab, readSet, setReadIds, router, nowMs]);
+  }, [pending, items, tab, readSet, setReadIds, router, nowMs]);
 
   let emptyMessage = "확인이 필요한 선박이 없어요";
   if (isPending) emptyMessage = "알림을 불러오는 중";
@@ -104,7 +111,7 @@ export function useNotificationMenu(): NotificationMenuState {
       activeTab={tab}
       onTabChange={(next) => setTab(next as NotificationTab)}
       onMarkAllRead={() =>
-        setReadIds((prev) => [...new Set([...prev, ...pending.map(notificationId)])])
+        setReadIds((prev) => prune([...prev, ...pending.map(notificationId)], items))
       }
       groups={groups}
       emptyMessage={emptyMessage}

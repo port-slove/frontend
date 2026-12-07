@@ -72,7 +72,9 @@ export function VesselMonitor() {
       ]),
     );
 
-  const selectedVessel = data?.vessels.find((vessel) => String(vessel.mmsi) === selectedId);
+  const selectedVessel = visibleRows.some((row) => row.id === selectedId)
+    ? data?.vessels.find((vessel) => String(vessel.mmsi) === selectedId)
+    : undefined;
   const detail =
     data && selectedVessel
       ? toVesselDetail(

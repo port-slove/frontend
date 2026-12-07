@@ -60,7 +60,7 @@ export function VesselReviewList({
   message,
 }: VesselReviewListProps) {
   const now = useNow();
-  const reference = new Date(now ?? 0).toISOString();
+  const reference = now === null ? undefined : new Date(now).toISOString();
 
   return (
     <div className="flex w-90 shrink-0 flex-col gap-2 rounded-2xl border border-default bg-surface p-4">

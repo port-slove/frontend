@@ -149,7 +149,7 @@ export function AlertsSection() {
   else if (isError) message = <CardMessage message={LOAD_ERROR} onRetry={() => refetch()} />;
   else if (pending.length === 0) message = <CardMessage message="확인이 필요한 선박이 없어요" />;
 
-  const reference = new Date(now ?? 0).toISOString();
+  const reference = now === null ? undefined : new Date(now).toISOString();
   return (
     <AlertsCard
       alerts={pending.slice(0, VISIBLE_ALERTS).map((item) => toDashboardAlert(item, reference))}

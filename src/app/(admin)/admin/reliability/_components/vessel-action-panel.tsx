@@ -248,6 +248,7 @@ export function VesselActionPanel({
         memo: savedMemo,
         actor,
         recordedAt: new Date().toISOString(),
+        signature: item?.signature,
       });
       setMemo("");
       setJustRecorded(action);

@@ -113,7 +113,7 @@ export function toSeaState(marine: MarineResponse): SeaState | null {
   };
 }
 
-export function toDashboardAlert(item: ReviewItem, referenceIso: string): DashboardAlert {
+export function toDashboardAlert(item: ReviewItem, referenceIso?: string): DashboardAlert {
   return {
     id: String(item.mmsi),
     href: `/admin/reliability?mmsi=${item.mmsi}`,

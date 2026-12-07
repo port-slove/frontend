@@ -45,10 +45,28 @@ export function ReliabilityWorkspace() {
   const { items, names, isPending, isError, ruleError, aiError, refetch } = useReviewItems();
   const { records, addRecord } = useReviewActions();
 
-  const entries = useMemo<ReviewListEntry[]>(
-    () => items.map((item) => ({ item, resolvedBy: resolvingRecord(item, records) })),
-    [items, records],
-  );
+  const entries = useMemo<ReviewListEntry[]>(() => {
+    const live = items.map((item) => ({ item, resolvedBy: resolvingRecord(item, records) }));
+    const seen = new Set(items.map((item) => item.mmsi));
+    const cleared: ReviewListEntry[] = [];
+    for (const record of records) {
+      if (seen.has(record.mmsi)) continue;
+      seen.add(record.mmsi);
+      cleared.push({
+        item: {
+          mmsi: record.mmsi,
+          name: record.vesselName,
+          severity: "warning",
+          latestAt: record.recordedAt,
+          signature: record.signature ?? "",
+          title: record.vesselName,
+          meta: "",
+        },
+        resolvedBy: record,
+      });
+    }
+    return [...live, ...cleared];
+  }, [items, records]);
   const pendingCount = entries.filter((entry) => !entry.resolvedBy).length;
   const visible = entries.filter((entry) => {
     if (tab === "검증 필요") return !entry.resolvedBy;
