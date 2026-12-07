@@ -140,7 +140,7 @@ export function ToastStack({ className, ...props }: ComponentProps<"div">) {
     <div
       aria-live="polite"
       className={cn(
-        "pointer-events-none fixed bottom-6 z-30 flex flex-col items-start gap-3 transition-[left] duration-200 [&>*]:pointer-events-auto",
+        "pointer-events-none fixed bottom-6 z-30 flex flex-col items-start gap-3 [&>*]:pointer-events-auto",
         sidebarCollapsed ? "left-27" : "left-70",
         className,
       )}

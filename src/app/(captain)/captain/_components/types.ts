@@ -48,6 +48,11 @@ export interface ReceiveHistoryItem {
 
 export type ResponseOptionId = "accept" | "adjust" | "reject";
 
+export interface CaptainResponse {
+  option: ResponseOptionId;
+  memo: string;
+}
+
 export interface ResponseStep {
   label: readonly string[];
   meta: readonly string[];

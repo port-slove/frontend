@@ -1,16 +1,80 @@
 import { cn } from "@/shared/lib/cn";
-import { Button, CheckIcon, PageTitle } from "@/shared/ui";
+import { Button, CheckIcon, ClockIcon, PageTitle } from "@/shared/ui";
 
 import { MetaList, Panel, PanelHeader, toneTextClass } from "./panel";
-import type { ConfirmedInfoRow, ControlMessage, ResponseResult, ResponseStep } from "./types";
+import type {
+  CaptainResponse,
+  ConfirmedInfoRow,
+  ControlMessage,
+  ResponseOptionId,
+  ResponseResult,
+  ResponseStep,
+} from "./types";
 
 export interface ResponseCompleteProps {
   senderOrg: string;
+  response: CaptainResponse;
+  /** 권고를 수용했을 때의 결과입니다. 조정 요청·수용 불가는 관제 확인 전 상태로 보여 줍니다. */
   result: ResponseResult;
   onChangeResponse: () => void;
 }
 
-export function ResponseComplete({ senderOrg, result, onChangeResponse }: ResponseCompleteProps) {
+const PENDING_TITLE: Record<Exclude<ResponseOptionId, "accept">, string> = {
+  adjust: "조정 요청을 보냈습니다",
+  reject: "수용 불가를 알렸습니다",
+};
+
+const OPTION_TITLE: Record<Exclude<ResponseOptionId, "accept">, string> = {
+  adjust: "조정 요청",
+  reject: "수용 불가",
+};
+
+const RESPONSE_LABEL: Record<ResponseOptionId, string> = {
+  accept: "권고 수용합니다.",
+  adjust: "조정을 요청합니다.",
+  reject: "권고를 따를 수 없습니다.",
+};
+
+function pendingResult(
+  result: ResponseResult,
+  option: Exclude<ResponseOptionId, "accept">,
+  memo: string,
+): ResponseResult {
+  const [request, vesselMessage] = [
+    result.messages.find((message) => message.from === "control"),
+    result.messages.find((message) => message.from === "vessel"),
+  ];
+  return {
+    ...result,
+    title: PENDING_TITLE[option],
+    description: "관제가 확인하면 답변이 옵니다. 확인 전까지는 응답을 바꿀 수 있어요.",
+    steps: [
+      { label: ["응답 전송"], meta: [result.sentAt], state: "done" },
+      { label: ["관제 확인"], meta: ["확인 대기 중"], state: "current" },
+    ],
+    confirmedInfo: [
+      { label: "응답", values: [OPTION_TITLE[option]] },
+      { label: "메모", values: [memo || "—"] },
+    ],
+    messages: [
+      ...(request ? [request] : []),
+      ...(vesselMessage
+        ? [{ ...vesselMessage, time: result.sentAt, text: memo || RESPONSE_LABEL[option] }]
+        : []),
+    ],
+  };
+}
+
+export function ResponseComplete({
+  senderOrg,
+  response,
+  result: acceptedResult,
+  onChangeResponse,
+}: ResponseCompleteProps) {
+  const { option, memo } = response;
+  const accepted = option === "accept";
+  const result = option === "accept" ? acceptedResult : pendingResult(acceptedResult, option, memo);
+
   return (
     <>
       <PageTitle
@@ -24,8 +88,13 @@ export function ResponseComplete({ senderOrg, result, onChangeResponse }: Respon
 
       <Panel className="gap-0">
         <div className="flex items-center gap-4 px-6 py-5">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-success text-on-brand">
-            <CheckIcon className="size-5" />
+          <span
+            className={cn(
+              "flex size-10 shrink-0 items-center justify-center rounded-full",
+              accepted ? "bg-success text-on-brand" : "bg-warning-subtle text-warning",
+            )}
+          >
+            {accepted ? <CheckIcon className="size-5" /> : <ClockIcon className="size-5" />}
           </span>
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <p className="text-h3 text-primary">{result.title}</p>
@@ -47,7 +116,10 @@ export function ResponseComplete({ senderOrg, result, onChangeResponse }: Respon
       </Panel>
 
       <div className="flex items-stretch gap-5">
-        <ConfirmedInfoPanel rows={result.confirmedInfo} />
+        <ConfirmedInfoPanel
+          title={accepted ? "확정 예정 정보" : "보낸 응답"}
+          rows={result.confirmedInfo}
+        />
         <ControlMessagesPanel messages={result.messages} />
       </div>
     </>
@@ -91,10 +163,10 @@ function Step({ step, isLast }: { step: ResponseStep; isLast: boolean }) {
   );
 }
 
-function ConfirmedInfoPanel({ rows }: { rows: readonly ConfirmedInfoRow[] }) {
+function ConfirmedInfoPanel({ title, rows }: { title: string; rows: readonly ConfirmedInfoRow[] }) {
   return (
     <Panel className="min-w-0 flex-1 gap-0">
-      <PanelHeader title="확정 예정 정보" className="pb-2" />
+      <PanelHeader title={title} className="pb-2" />
       <dl className="flex flex-col">
         {rows.map((row, index) => (
           <div

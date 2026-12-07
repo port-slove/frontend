@@ -147,7 +147,10 @@ export function VesselReviewList({
             time={formatKstTimeFrom(item.latestAt, reference)}
           />
         ))}
-        {resolved.length > 0 && pending.length > 0 && (
+        {tab === "검증 필요" && pending.length === 0 && resolved.length > 0 && (
+          <p className="px-2 py-3 text-body-sm text-secondary">검증이 필요한 선박이 없어요</p>
+        )}
+        {resolved.length > 0 && (pending.length > 0 || tab === "검증 필요") && (
           <p className="px-2 pt-4 pb-1 text-caption-md text-tertiary">{resolvedLabel}</p>
         )}
         {resolved.map(({ item, resolvedBy }) =>

@@ -21,8 +21,10 @@ function parseMmsi(value: string | null) {
   return Number(value);
 }
 
+const kstDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" });
+
 function isToday(iso: string) {
-  return new Date(iso).toDateString() === new Date().toDateString();
+  return kstDate.format(new Date(iso)) === kstDate.format(new Date());
 }
 
 export function ReliabilityWorkspace() {

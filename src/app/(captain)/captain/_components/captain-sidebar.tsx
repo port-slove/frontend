@@ -4,8 +4,6 @@ import { usePathname } from "next/navigation";
 
 import {
   BellIcon,
-  ClockIcon,
-  MapIcon,
   SendIcon,
   Sidebar,
   type SidebarItem,
@@ -14,11 +12,9 @@ import {
 } from "@/shared/ui";
 import { useSidebarCollapsed } from "@/shared/lib/use-sidebar-collapsed";
 
-// TODO: 항해 현황·수신 이력 화면은 아직 없습니다(라우트 미구현).
+// TODO: 항해 현황(/captain/voyage)·수신 이력(/captain/history) 화면이 생기면 메뉴에 추가합니다.
 const NAV_ITEMS: readonly SidebarItem[] = [
   { label: "도착 권고", href: "/captain", icon: <SendIcon /> },
-  { label: "항해 현황", href: "/captain/voyage", icon: <MapIcon /> },
-  { label: "수신 이력", href: "/captain/history", icon: <ClockIcon /> },
 ];
 
 function activeHrefFromPathname(pathname: string) {

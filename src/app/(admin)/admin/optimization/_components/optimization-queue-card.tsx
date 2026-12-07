@@ -60,7 +60,8 @@ interface Row {
   targetEta: string | null;
   berth: string | null;
   wait: string | null;
-  speedKn: number;
+  /** 선박 목록에서 찾지 못하면 null (속도·VSR 표시 안 함) */
+  speedKn: number | null;
   acceptance: Acceptance;
 }
 
@@ -103,7 +104,7 @@ export function OptimizationQueueCard() {
         targetEta: formatTime(call.starts_at),
         berth: formatBerth(call.berth_id),
         wait: formatWait(call.wait_hours),
-        speedKn: vesselByMmsi.get(mmsi)?.sog_kn ?? 0,
+        speedKn: vesselByMmsi.get(mmsi)?.sog_kn ?? null,
         acceptance: data.incompatible_ship_ids.includes(call.ship_id) ? "배정 불가" : "배정 완료",
       });
     }
@@ -122,7 +123,7 @@ export function OptimizationQueueCard() {
         acceptance: "보류",
       });
     }
-    rows.sort((a, b) => a.etaIso.localeCompare(b.etaIso));
+    rows.sort((a, b) => Date.parse(a.etaIso) - Date.parse(b.etaIso));
     rows.forEach((row, i) => {
       row.order = i + 1;
     });
@@ -177,7 +178,7 @@ export function OptimizationQueueCard() {
           </thead>
           <tbody>
             {rows.map((row) => {
-              const vsrOk = row.speedKn <= VSR_LIMIT_KN;
+              const vsrOk = row.speedKn !== null && row.speedKn <= VSR_LIMIT_KN;
               return (
                 <tr key={row.mmsi} className="border-b border-default">
                   <td className="h-14 pl-2 text-body-sm text-tertiary">{row.order}</td>
@@ -193,7 +194,9 @@ export function OptimizationQueueCard() {
                   </td>
                   <td className="h-14 whitespace-nowrap">
                     <div className="flex flex-col gap-0.5">
-                      <p className="text-body-sm text-primary">{row.speedKn.toFixed(1)} kn</p>
+                      <p className="text-body-sm text-primary">
+                        {row.speedKn === null ? "—" : `${row.speedKn.toFixed(1)} kn`}
+                      </p>
                       {row.berth && (
                         <p className="text-caption-md text-tertiary">
                           {row.berth}
@@ -203,7 +206,7 @@ export function OptimizationQueueCard() {
                     </div>
                   </td>
                   <td className="h-14">
-                    {row.acceptance === "보류" ? (
+                    {row.acceptance === "보류" || row.speedKn === null ? (
                       <span className="text-body-sm text-tertiary">—</span>
                     ) : (
                       <Chip variant="status" tone={vsrOk ? "success" : "warning"}>

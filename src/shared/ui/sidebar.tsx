@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { type ComponentProps, type ReactNode, useRef } from "react";
+import { type ComponentProps, type ReactNode, useRef, useState } from "react";
 
 import { cn } from "@/shared/lib/cn";
 import { ChevronLeftIcon, PopoMark, SearchIcon } from "./icons";
@@ -61,13 +61,20 @@ export function Sidebar({
   ...props
 }: SidebarProps) {
   const searchRef = useRef<HTMLInputElement>(null);
+  // 저장된 접힘 상태가 첫 렌더 직후 반영될 때는 애니메이션 없이 바로 적용하고, 사용자가 토글할 때만 너비를 애니메이션합니다.
+  const [animated, setAnimated] = useState(false);
+  const changeCollapsed = (next: boolean) => {
+    setAnimated(true);
+    onCollapsedChange?.(next);
+  };
   const toggleLabel = collapsed ? "사이드바 펼치기" : "사이드바 접기";
 
   return (
     <aside
       data-collapsed={collapsed}
       className={cn(
-        "group/sidebar flex shrink-0 flex-col gap-5 overflow-hidden bg-surface pt-6 pb-5 transition-[width] duration-200",
+        "group/sidebar flex shrink-0 flex-col gap-5 overflow-hidden bg-surface pt-6 pb-5",
+        animated && "transition-[width] duration-200",
         collapsed ? "w-17 px-3" : "w-60 px-4",
         className,
       )}
@@ -79,7 +86,7 @@ export function Sidebar({
         {onCollapsedChange && (
           <button
             type="button"
-            onClick={() => onCollapsedChange(!collapsed)}
+            onClick={() => changeCollapsed(!collapsed)}
             aria-label={toggleLabel}
             aria-expanded={!collapsed}
             title={toggleLabel}
@@ -99,7 +106,7 @@ export function Sidebar({
             aria-label="선박명 검색"
             title="선박명 검색"
             onClick={() => {
-              onCollapsedChange?.(false);
+              changeCollapsed(false);
               requestAnimationFrame(() => searchRef.current?.focus());
             }}
             className="flex h-9 items-center justify-center rounded-md border border-default text-tertiary hover:bg-page"

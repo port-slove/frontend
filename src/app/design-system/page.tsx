@@ -94,6 +94,16 @@ const semantic = [
   ["state/success", "bg-success"],
   ["state/error", "bg-error"],
   ["state/warning", "bg-warning"],
+  ["state/success-subtle", "bg-success-subtle"],
+  ["state/error-subtle", "bg-error-subtle"],
+  ["state/warning-subtle", "bg-warning-subtle"],
+] as const;
+
+/** 상태 글자색은 배경보다 한 단계 진하게(green-700, yellow-700) 정의되어 있습니다. */
+const stateText = [
+  ["text-success", "border-success", "bg-success-subtle"],
+  ["text-error", "border-error", "bg-error-subtle"],
+  ["text-warning", "border-warning", "bg-warning-subtle"],
 ] as const;
 
 const typography = [
@@ -206,6 +216,17 @@ export default function DesignSystemPage() {
             <div key={label} className="flex w-36 flex-col gap-2 p-3">
               <div className={`h-12 rounded-md border border-default ${cls}`} />
               <span className="text-caption-md text-secondary">{label}</span>
+            </div>
+          ))}
+        </div>
+        <div className="flex flex-wrap gap-3">
+          {stateText.map(([text, border, bg]) => (
+            <div
+              key={text}
+              className={`flex w-44 flex-col gap-1 rounded-md border p-3 ${border} ${bg}`}
+            >
+              <span className={`text-label-md ${text}`}>상태 글자 {text}</span>
+              <span className="text-caption-md text-secondary">{`${border} · ${bg}`}</span>
             </div>
           ))}
         </div>

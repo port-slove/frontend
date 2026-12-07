@@ -14,17 +14,24 @@ import {
 } from "@/shared/ui";
 
 import { MetaList, Panel, PanelHeader, toneTextClass } from "./panel";
-import type { ReceiveHistoryItem, Recommendation, ResponseOptionId } from "./types";
+import type {
+  CaptainResponse,
+  ReceiveHistoryItem,
+  Recommendation,
+  ResponseOptionId,
+} from "./types";
 
 export interface RecommendationReceivedProps {
   recommendation: Recommendation;
   history: readonly ReceiveHistoryItem[];
-  onRespond: (option: ResponseOptionId) => void;
+  initialResponse?: CaptainResponse;
+  onRespond: (response: CaptainResponse) => void;
 }
 
 export function RecommendationReceived({
   recommendation,
   history,
+  initialResponse,
   onRespond,
 }: RecommendationReceivedProps) {
   return (
@@ -51,7 +58,11 @@ export function RecommendationReceived({
           <RecommendationPanel recommendation={recommendation} />
           <ReceiveHistoryPanel items={history} />
         </div>
-        <ResponsePanel recommendation={recommendation} onRespond={onRespond} />
+        <ResponsePanel
+          recommendation={recommendation}
+          initialResponse={initialResponse}
+          onRespond={onRespond}
+        />
       </div>
     </>
   );
@@ -188,13 +199,15 @@ function optionDescription(id: ResponseOptionId, recommendation: Recommendation)
 
 function ResponsePanel({
   recommendation,
+  initialResponse,
   onRespond,
 }: {
   recommendation: Recommendation;
-  onRespond: (option: ResponseOptionId) => void;
+  initialResponse?: CaptainResponse;
+  onRespond: (response: CaptainResponse) => void;
 }) {
-  const [selected, setSelected] = useState<ResponseOptionId>("accept");
-  const [memo, setMemo] = useState("");
+  const [selected, setSelected] = useState<ResponseOptionId>(initialResponse?.option ?? "accept");
+  const [memo, setMemo] = useState(initialResponse?.memo ?? "");
 
   return (
     <Panel className="w-100 shrink-0 gap-4">
@@ -287,7 +300,11 @@ function ResponsePanel({
         <Button variant="outline" size="sm">
           VHF 호출
         </Button>
-        <Button size="sm" className="flex-1" onClick={() => onRespond(selected)}>
+        <Button
+          size="sm"
+          className="flex-1"
+          onClick={() => onRespond({ option: selected, memo: memo.trim() })}
+        >
           응답 보내기
         </Button>
       </div>
