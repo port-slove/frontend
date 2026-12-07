@@ -70,8 +70,8 @@ export function LiveVesselDemoCard() {
         }
       />
       <p className="text-caption-md text-tertiary">
-        입항 순서·JIT 비교는 Figma 데모 시나리오를 쓰지만, 이 카드만 실제 `/v1/mvp/vessels`에서 지금
-        운항 중인 실제 선박 하나를 골라 그 선박의 실제 거리·속도로 JIT을 계산합니다.
+        입항 순서·JIT 비교는 데모 시나리오를 쓰지만, 이 카드만 실제 `/v1/mvp/vessels`에서 지금 운항
+        중인 실제 선박 하나를 골라 그 선박의 실제 거리·속도로 JIT을 계산합니다.
       </p>
 
       {vesselsQuery.isPending && <p className="text-body-sm text-secondary">선박 조회 중...</p>}

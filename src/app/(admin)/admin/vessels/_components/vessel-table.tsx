@@ -74,7 +74,7 @@ export function VesselTable({
                 <tr
                   key={vessel.id}
                   onClick={() => onSelect(selected ? null : vessel.id)}
-                  className={cn("cursor-pointer", selected ? "bg-surface-muted" : "hover:bg-page")}
+                  className={cn("cursor-pointer", selected ? "bg-brand-subtle" : "hover:bg-page")}
                 >
                   <TableCell className="pl-4">
                     <Checkbox

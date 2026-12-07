@@ -2,7 +2,7 @@ import { Button, Chip } from "@/shared/ui";
 import { cn } from "@/shared/lib/cn";
 import { HISTORY_ROWS, RESULT_TONE } from "./history-mock-data";
 
-// 열 너비는 Figma 이력 표(550:4359) 기준. 첫·마지막 열은 행 좌우 여백 16px 포함
+// 첫·마지막 열 너비는 행 좌우 여백 16px 포함
 const COLUMNS = [
   { label: "보낸 시각", className: "w-26.5 pl-4" },
   { label: "선박", className: "" },

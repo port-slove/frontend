@@ -88,13 +88,13 @@ export function ArrivalTimelineCard({ items, berths, total }: ArrivalTimelineCar
         <span className="flex-1" />
         <Link
           href="/admin/optimization"
-          className="text-label-md whitespace-nowrap text-secondary hover:text-primary"
+          className="text-label-md whitespace-nowrap text-brand hover:text-brand-pressed"
         >
           입항 최적화
         </Link>
         <Link
           href="/admin/berths"
-          className="text-label-md whitespace-nowrap text-secondary hover:text-primary"
+          className="text-label-md whitespace-nowrap text-brand hover:text-brand-pressed"
         >
           선석 스케줄
         </Link>
@@ -133,7 +133,7 @@ export function ArrivalTimelineCard({ items, berths, total }: ArrivalTimelineCar
           ))}
           {nowVisible && (
             <div
-              className="absolute inset-y-0 z-10 w-0.5 bg-brand"
+              className="absolute inset-y-0 z-10 w-px bg-brand"
               style={{ left: `${((nowMinutes - start) / span) * 100}%` }}
             >
               <span className="absolute top-0.5 left-1 text-caption-sm whitespace-nowrap text-brand">

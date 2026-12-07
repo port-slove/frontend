@@ -9,7 +9,7 @@ export interface ActionOptionProps extends Omit<ComponentProps<"button">, "title
   description: ReactNode;
 }
 
-/** 라디오형 선택 카드 (Figma: 선석 배정 추천 › 추천 선석) */
+/** 라디오형 선택 카드 */
 export function ActionOption({
   selected = false,
   icon,

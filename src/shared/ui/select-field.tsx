@@ -8,7 +8,7 @@ export interface SelectFieldProps extends ComponentProps<"button"> {
   count?: string;
 }
 
-/** Figma: Select (h36 · 내용 너비). 폭을 고정하려면 className 으로 w-* 를 넘깁니다. */
+/** 내용 너비만큼 늘어납니다. 폭을 고정하려면 className 으로 w-* 를 넘깁니다. */
 export function SelectField({ value, count, className, ...props }: SelectFieldProps) {
   return (
     <button

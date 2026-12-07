@@ -16,7 +16,7 @@ export type ToastTone = keyof typeof titleClass;
 
 /**
  * card: 아이콘 원 + 버튼형 액션 (기존)
- * plain: 사이드바 레이아웃(2026-12 개편) 토스트. 아이콘·닫기만 있고 액션은 텍스트 링크
+ * plain: 아이콘·닫기만 있고 액션은 텍스트 링크
  */
 export type ToastVariant = "card" | "plain";
 

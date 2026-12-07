@@ -80,7 +80,7 @@ function RecommendationPanel({ recommendation }: { recommendation: Recommendatio
         </p>
         <ArrowRightIcon className="mb-3 size-5 text-tertiary" />
         <p className="flex items-end gap-1.5 text-primary">
-          <span className="text-display-lg">{recommendation.recommendedSpeedKn}</span>
+          <span className="text-display-lg text-brand">{recommendation.recommendedSpeedKn}</span>
           <span className="pb-2 text-h3">kn로 감속</span>
         </p>
       </div>

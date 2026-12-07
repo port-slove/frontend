@@ -12,7 +12,7 @@ export interface SegmentedProps<T extends string> extends Omit<ComponentProps<"d
   renderLabel?: (option: T) => ReactNode;
 }
 
-/** 단일 선택 컨트롤 (Figma: Segmented — 회색 트랙 위 흰 칩) */
+/** 단일 선택 컨트롤 (회색 트랙 위 흰 칩) */
 export function Segmented<T extends string>({
   options,
   value,

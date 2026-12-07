@@ -6,7 +6,7 @@ const variantClass = {
   elevated: "rounded-xl p-6 shadow-md",
   // 대시보드 화면의 테두리 카드 (Figma: border/default, radius/xl, padding 16)
   outlined: "rounded-2xl border border-default p-4",
-  // 사이드바 레이아웃(2026-12 개편) 화면의 카드: 흰 배경, 테두리·그림자 없음
+  // 흰 배경, 테두리·그림자 없음
   flat: "rounded-2xl p-4",
 } as const;
 

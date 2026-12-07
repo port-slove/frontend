@@ -59,7 +59,7 @@ export function ReliabilityWorkspace() {
 
   const pending = entries.filter((entry) => !entry.resolvedBy);
   const resolved = entries.filter((entry) => entry.resolvedBy !== undefined);
-  // 검증 필요 탭은 오늘 처리한 선박을 아래에 함께 보여줍니다 (Figma: 오늘 처리 완료).
+  // 검증 필요 탭은 오늘 처리한 선박을 아래에 함께 보여줍니다.
   const visibleResolved =
     tab === "검증 필요"
       ? resolved.filter((entry) => entry.resolvedBy && isToday(entry.resolvedBy.recordedAt))
@@ -122,7 +122,7 @@ export function ReliabilityWorkspace() {
               onClick={() => setTab(label)}
               className={cn(
                 "-mb-px border-b-2 pt-2 pb-2.5 text-label-md whitespace-nowrap",
-                active ? "border-gray-900 text-primary" : "border-transparent text-tertiary",
+                active ? "border-brand text-primary" : "border-transparent text-tertiary",
               )}
             >
               {label}

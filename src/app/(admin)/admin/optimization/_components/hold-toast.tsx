@@ -5,7 +5,7 @@ import { useState } from "react";
 
 import { AlertIcon, CloseIcon } from "@/shared/ui";
 
-// Figma `Toast` (548:4217): 권고 자동 보류 알림. 본문 왼쪽 아래(사이드바 240px + 여백 40px)에 고정합니다.
+// 권고 자동 보류 알림. 본문 왼쪽 아래(사이드바 240px + 여백 40px)에 고정합니다.
 export function HoldToast() {
   const [open, setOpen] = useState(true);
   const router = useRouter();

@@ -6,7 +6,7 @@ import type {
 } from "./_components/types";
 
 // TODO: 백엔드 API 연동
-// 선박용 권고 수신·응답 API 가 아직 없어 Figma(선박 · 도착 권고 수신 / 응답 완료) 샘플 데이터를
+// 선박용 권고 수신·응답 API 가 아직 없어 화면 샘플 데이터를
 // 퍼블리싱용으로 둡니다. API 가 생기면 TanStack Query(queryOptions) 로 교체하고 이 파일을 지웁니다.
 
 export const captainUserFixture: CaptainUser = {

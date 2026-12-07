@@ -89,7 +89,7 @@ export function BerthSchedule({
           <Button variant="outline" size="sm" onClick={refresh}>
             데이터 새로고침
           </Button>
-          {/* Figma 는 일반 버튼이지만 켜짐/꺼짐이 보이지 않아 기존 토글을 유지합니다. */}
+          {/* 켜짐/꺼짐 상태가 보여야 해서 버튼 대신 토글을 씁니다. */}
           <label className="ml-2 flex items-center gap-2">
             <span className="text-label-md text-secondary">상세 조회</span>
             <Toggle checked={detailEnabled} onCheckedChange={setDetailEnabled} />

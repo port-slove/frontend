@@ -35,7 +35,7 @@ export function AlertsCard({ alerts, total, breakdown = [], message }: AlertsCar
         <span className="flex-1" />
         <Link
           href="/admin/reliability"
-          className="text-label-md whitespace-nowrap text-secondary hover:text-primary"
+          className="text-label-md whitespace-nowrap text-brand hover:text-brand-pressed"
         >
           신뢰도 검사에서 보기
         </Link>

@@ -11,7 +11,7 @@ export interface PanelHeaderProps {
   className?: string;
 }
 
-// Figma `PanelHeader`: 16 Bold 제목 + 14 Regular 보조 정보 + 오른쪽 상태
+// 제목 + 보조 정보 + 오른쪽 상태
 export function PanelHeader({ title, meta, aside, className }: PanelHeaderProps) {
   return (
     <div className={cn("flex w-full items-center gap-2", className)}>

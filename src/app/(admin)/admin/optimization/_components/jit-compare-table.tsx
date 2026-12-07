@@ -41,10 +41,10 @@ function SpeedCell({
         <p className={cn("text-caption-md", recommended ? "text-primary" : "text-secondary")}>
           {label}
         </p>
-        {recommended && <span className="text-caption-md text-secondary">권고</span>}
+        {recommended && <span className="text-caption-md text-brand">권고</span>}
       </div>
       <div className="flex items-end gap-1 whitespace-nowrap">
-        <p className={cn("text-display-md", recommended ? "text-primary" : "text-secondary")}>
+        <p className={cn("text-display-md", recommended ? "text-brand" : "text-secondary")}>
           {speed}
         </p>
         <p className={cn("pb-1.5 text-body-sm", recommended ? "text-primary" : "text-tertiary")}>
@@ -55,7 +55,7 @@ function SpeedCell({
   );
 }
 
-// Figma `Compare` (JIT 권고 비교): 현재 속도 유지 / JIT 권고 속도를 한 표에서 나란히 비교
+// 현재 속도 유지 / JIT 권고 속도를 한 표에서 나란히 비교
 export function JitCompareTable({ current, recommended, className }: JitCompareTableProps) {
   return (
     <div className={cn("flex w-full flex-col border-y border-default", className)}>

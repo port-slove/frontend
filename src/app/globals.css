@@ -72,12 +72,22 @@
   --color-brand-pressed: var(--color-blue-700); /* brand/pressed */
   --color-brand-subtle: var(--color-blue-50); /* brand/subtle */
 
-  --color-success: var(--color-green-500); /* state/success */
-  --color-success-subtle: var(--color-green-50); /* state/success-bg */
   --color-error: var(--color-red-500); /* state/error */
   --color-error-subtle: var(--color-red-50);
-  --color-warning: var(--color-yellow-500); /* state/warning */
-  --color-warning-subtle: var(--color-yellow-50);
+
+  /*
+   * success / warning 은 글자로 쓰면 흰 배경 위 대비가 부족해서(2:1 안팎)
+   * 배경·테두리(점, 막대)는 원래 값, 글자는 한 단계 진한 값으로 나눠 둡니다.
+   * --color-* 로 두면 text-* 도 그 값을 먼저 써서 덮어쓸 수 없습니다.
+   */
+  --background-color-success: var(--color-green-500); /* state/success */
+  --background-color-success-subtle: var(--color-green-50); /* state/success-bg */
+  --background-color-warning: var(--color-yellow-500); /* state/warning */
+  --background-color-warning-subtle: var(--color-yellow-50);
+  --border-color-success: var(--color-green-500);
+  --border-color-warning: var(--color-yellow-500);
+  --text-color-success: var(--color-green-700);
+  --text-color-warning: var(--color-yellow-700);
 
   /* ── Semantic: background (bg-*) ─────────────────── */
   --background-color-page: var(--color-gray-50); /* bg/page */

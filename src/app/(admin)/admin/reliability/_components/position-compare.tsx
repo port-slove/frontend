@@ -11,7 +11,7 @@ const EARTH_RADIUS_M = 6_371_000;
 const METERS_PER_NM = 1852;
 // 두 점 사이 거리를 상자 폭·높이의 이 비율 안에 그립니다.
 const SPREAD = 0.5;
-// 상자 비율 (Figma Map/위치 비교 500×220)
+// 상자 비율 500×220
 const ASPECT = 500 / 220;
 
 function toRad(deg: number) {
@@ -109,8 +109,7 @@ export interface PositionCompareProps {
 }
 
 /**
- * Figma: Map/위치 비교. 디자인은 AIS·레이더 위치를 비교하지만 레이더 데이터가 없어
- * AIS 보고 위치와 AI 예측 다음 위치를 비교합니다.
+ * 레이더 데이터가 없어 AIS 보고 위치와 AI 예측 다음 위치를 비교합니다.
  */
 export function PositionCompare({ position, prediction, isPending = false }: PositionCompareProps) {
   if (isPending) {

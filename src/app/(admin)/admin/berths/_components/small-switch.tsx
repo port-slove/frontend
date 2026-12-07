@@ -9,7 +9,7 @@ export interface SmallSwitchProps extends Omit<ComponentProps<"button">, "onChan
   onCheckedChange?: (checked: boolean) => void;
 }
 
-/** 32×18 소형 스위치 (Figma: 배정 추천 › 내 조직에 함께 공유). 공용 Toggle 은 40×24 입니다. */
+/** 32×18 소형 스위치. 공용 Toggle 은 40×24 입니다. */
 export function SmallSwitch({ checked, onCheckedChange, className, ...props }: SmallSwitchProps) {
   return (
     <button

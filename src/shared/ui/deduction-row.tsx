@@ -9,7 +9,7 @@ export interface DeductionRowProps extends ComponentProps<"div"> {
   points: string;
 }
 
-/** Figma: 신뢰도 검사 › 감점 내역 행 (상단 구분선, 감점은 빨간 굵은 글씨) */
+/** 감점 내역 행 (상단 구분선, 감점은 빨간 굵은 글씨) */
 export function DeductionRow({ reason, detail, points, className, ...props }: DeductionRowProps) {
   const meta = typeof detail === "string" ? [detail] : detail;
   return (

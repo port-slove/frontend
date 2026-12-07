@@ -64,7 +64,6 @@ interface Row {
   acceptance: Acceptance;
 }
 
-// 열 너비는 Figma 입항 순서 표(548:3742) 기준
 const COLUMNS = [
   { key: "order", label: "순서", className: "w-10" },
   { key: "vessel", label: "선박", className: "" },
@@ -140,7 +139,7 @@ export function OptimizationQueueCard() {
           data && vesselsQuery.data ? `${sortedVessels.length}척 중 ${rows.length}척` : undefined
         }
         aside={
-          <p className="text-caption-md whitespace-nowrap text-warning">
+          <p className="text-caption-md whitespace-nowrap text-tertiary">
             VSR 기준 {VSR_LIMIT_KN} kn
           </p>
         }

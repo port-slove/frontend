@@ -1,7 +1,7 @@
 import { cn } from "@/shared/lib/cn";
 import { HISTORY_STATS } from "./history-mock-data";
 
-// 값 색: 결과 유형별 상태색 (Figma 권고 이력 › 요약 550:4262)
+// 값 색: 결과 유형별 상태색
 const VALUE_TONE: Record<string, string> = {
   수용: "text-success",
   "조정 요청": "text-warning",

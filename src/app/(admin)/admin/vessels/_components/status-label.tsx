@@ -18,7 +18,7 @@ export interface StatusLabelProps {
   className?: string;
 }
 
-/** 점 + 텍스트 상태 표시 (Figma `Status`). */
+/** 점 + 텍스트 상태 표시 */
 export function StatusLabel({ label, tone, className }: StatusLabelProps) {
   return (
     <span

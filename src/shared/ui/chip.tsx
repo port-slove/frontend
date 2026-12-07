@@ -16,7 +16,7 @@ const dotClass: Partial<Record<keyof typeof toneClass, string>> = {
   success: "bg-green-700",
 };
 
-// Figma `Status` (541:3060): 채워진 pill 대신 쓰는 "점 + 텍스트" 상태 표시
+// 채워진 pill 대신 쓰는 "점 + 텍스트" 상태 표시
 const statusTextClass: Record<keyof typeof toneClass, string> = {
   neutral: "text-secondary",
   brand: "text-brand",
@@ -40,7 +40,7 @@ export type ChipVariant = "pill" | "status";
 
 export interface ChipProps extends ComponentProps<"span"> {
   tone?: ChipTone;
-  /** `status`: 사이드바 레이아웃(2026-12 개편) 화면의 점 + 텍스트 상태 표시 */
+  /** `status`: 점 + 텍스트 상태 표시 */
   variant?: ChipVariant;
 }
 

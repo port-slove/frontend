@@ -2,14 +2,14 @@ import type { ComponentProps } from "react";
 
 import { cn } from "@/shared/lib/cn";
 
-// Figma: 선석 스케줄 Bar/* (2026-12 개편). 왼쪽 3px 막대 색으로 상태를 구분합니다.
+// 왼쪽 3px 막대 색으로 상태를 구분합니다.
 const statusClass = {
   "하역 중": "bg-surface-muted",
   "접안 예정": "border border-default bg-surface",
   "대기 예상": "bg-warning-subtle",
   지연: "bg-error-subtle",
-  보류: "bg-surface-muted",
-  추천: "border-[1.5px] border-dashed border-gray-900 bg-surface",
+  보류: "border border-dashed border-error bg-surface",
+  추천: "border-[1.5px] border-dashed border-brand bg-brand-subtle",
 } as const;
 
 const barClass = {
@@ -17,7 +17,7 @@ const barClass = {
   "접안 예정": "bg-gray-300",
   "대기 예상": "bg-warning",
   지연: "bg-error",
-  보류: "bg-gray-300",
+  보류: null,
   추천: null,
 } as const;
 
@@ -27,7 +27,7 @@ const selectedClass = {
   "접안 예정": "border-[1.5px] border-solid border-gray-400",
   "대기 예상": "border-[1.5px] border-solid border-warning",
   지연: "border-[1.5px] border-solid border-error",
-  보류: "border-[1.5px] border-solid border-gray-400",
+  보류: "border-[1.5px] border-solid border-error",
   추천: "border-solid",
 } as const;
 
@@ -36,8 +36,8 @@ const nameClass = {
   "접안 예정": "text-primary",
   "대기 예상": "text-primary",
   지연: "text-error",
-  보류: "text-primary",
-  추천: "text-primary",
+  보류: "text-error",
+  추천: "text-brand",
 } as const;
 
 export type ScheduleBlockStatus = keyof typeof statusClass;

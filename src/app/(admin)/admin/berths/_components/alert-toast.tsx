@@ -19,7 +19,7 @@ export interface AlertToastProps {
   onClose: () => void;
 }
 
-/** Figma: 선석 스케줄 – 알림 › Toast. 공용 Toast 와 달리 아이콘 원·버튼 배경이 없는 가벼운 형태입니다. */
+/** 공용 Toast 와 달리 아이콘 원·버튼 배경이 없는 가벼운 알림 */
 export function AlertToast({
   tone,
   title,

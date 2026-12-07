@@ -10,7 +10,6 @@ export interface TooltipProps extends ComponentProps<"div"> {
   rows: { label: string; value: ReactNode }[];
 }
 
-/** Figma: Popover/블록 상세 */
 export function Tooltip({ label, title, code, rows, className, ...props }: TooltipProps) {
   return (
     <div

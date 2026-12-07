@@ -9,13 +9,13 @@ import { formatDateTime, formatTime, getDays, getTicks, hoursFrom, toPercent } f
 import type { GanttRange, Pier, ScheduleItem } from "./types";
 
 const LEGEND: { label: string; swatch: string }[] = [
-  // Figma 는 빈 테두리 사각형이지만, 실제 블록(회색 배경 + 진한 막대)과 맞춰 둡니다.
+  // 범례 견본은 실제 블록 모양과 같게 그립니다.
   { label: "하역 중", swatch: "border-l-3 border-gray-900 bg-surface-muted" },
   { label: "접안 예정", swatch: "border-l-3 border-gray-300 bg-surface" },
   { label: "대기 예상", swatch: "border-l-3 border-warning bg-warning-subtle" },
   { label: "지연", swatch: "border-l-3 border-error bg-error-subtle" },
-  { label: "보류", swatch: "border-l-3 border-gray-300 bg-surface-muted" },
-  { label: "추천", swatch: "border border-dashed border-gray-900 bg-surface" },
+  { label: "보류", swatch: "border border-dashed border-error bg-surface" },
+  { label: "추천", swatch: "border border-dashed border-brand bg-brand-subtle" },
 ];
 
 export interface BerthGanttProps {
@@ -181,11 +181,11 @@ export function BerthGantt({ range, piers, items, detailEnabled }: BerthGanttPro
           {/* 현재 시각 */}
           <div
             aria-hidden
-            className="pointer-events-none absolute top-14 bottom-0 z-10 border-l-[1.5px] border-gray-900"
+            className="pointer-events-none absolute top-14 bottom-0 z-10 border-l border-brand"
             style={{ left: `${nowPercent}%` }}
           />
           <span
-            className="absolute top-9 z-10 -translate-x-1/2 bg-surface px-0.5 text-caption-sm whitespace-nowrap text-secondary"
+            className="absolute top-9 z-10 -translate-x-1/2 bg-surface px-0.5 text-caption-sm whitespace-nowrap text-brand"
             style={{ left: `${nowPercent}%` }}
           >
             현재 {formatTime(range.now)}

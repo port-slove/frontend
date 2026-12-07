@@ -75,7 +75,7 @@ function ListRow({
       }}
       className={cn(
         "flex w-full cursor-pointer items-start gap-2.5 rounded-md px-2 py-3 focus-visible:outline-2 focus-visible:outline-brand",
-        selected ? "bg-surface-muted" : "hover:bg-page",
+        selected ? "bg-brand-subtle" : "hover:bg-page",
       )}
     >
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">

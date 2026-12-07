@@ -2,7 +2,7 @@ import type { ComponentProps } from "react";
 
 import { cn } from "@/shared/lib/cn";
 
-// Figma "Status" 컴포넌트: 점 + 텍스트. 채워진 pill 대신 사용합니다.
+// 점 + 텍스트 상태 표시. 채워진 pill 대신 사용합니다.
 const toneClass = {
   default: { dot: "bg-gray-900", text: "text-primary" },
   muted: { dot: "bg-gray-300", text: "text-secondary" },

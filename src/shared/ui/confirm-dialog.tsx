@@ -16,7 +16,7 @@ export interface ConfirmDialogProps extends ComponentProps<"div"> {
   confirmLabel?: string;
   /**
    * `default`: 아이콘 원 + 오른쪽 정렬 버튼 (기존)
-   * `compact`: 사이드바 레이아웃(2026-12 개편)의 확인 모달. 아이콘 없이 같은 폭 버튼 두 개
+   * `compact`: 아이콘 없이 같은 폭 버튼 두 개
    */
   layout?: "default" | "compact";
   onCancel?: () => void;
