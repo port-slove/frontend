@@ -17,7 +17,7 @@ export const RESULT_TONE: Record<HistoryResult, ChipTone> = {
   수용: "success",
   "조정 요청": "warning",
   "수용 불가": "error",
-  "자동 보류": "neutral",
+  "자동 보류": "error",
   미응답: "neutral",
 };
 

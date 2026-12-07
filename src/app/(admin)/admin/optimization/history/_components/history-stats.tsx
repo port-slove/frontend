@@ -1,24 +1,42 @@
 import { cn } from "@/shared/lib/cn";
 import { HISTORY_STATS } from "./history-mock-data";
 
+// 값 색: 결과 유형별 상태색 (Figma 권고 이력 › 요약 550:4262)
+const VALUE_TONE: Record<string, string> = {
+  수용: "text-success",
+  "조정 요청": "text-warning",
+  "수용 불가": "text-error",
+};
+
+const SUB_TONE: Record<string, string> = {
+  수용: "text-success",
+};
+
 export function HistoryStats() {
   return (
-    <div className="flex w-full items-stretch rounded-2xl border border-default bg-surface p-4">
+    <div className="flex w-full items-stretch rounded-2xl bg-surface">
       {HISTORY_STATS.map((stat, index) => (
         <div
           key={stat.label}
           className={cn(
-            "flex flex-1 flex-col gap-2 px-4 first:pl-0 last:pr-0",
-            index > 0 && "border-l border-default",
+            "flex min-w-0 flex-1 flex-col gap-1 px-6 py-5",
+            index < HISTORY_STATS.length - 1 && "border-r border-default",
           )}
         >
           <p className="text-caption-md whitespace-nowrap text-secondary">{stat.label}</p>
-          <div className="flex items-baseline gap-1 whitespace-nowrap">
-            <p className="text-h1 text-primary">{stat.value}</p>
-            {stat.unit && <p className="text-body-sm text-secondary">{stat.unit}</p>}
+          <div className="flex items-end gap-1 whitespace-nowrap">
+            <p className={cn("text-h2", VALUE_TONE[stat.label] ?? "text-primary")}>{stat.value}</p>
+            {stat.unit && <p className="pb-1 text-body-sm text-secondary">{stat.unit}</p>}
           </div>
           {stat.sub && (
-            <p className="text-caption-md whitespace-nowrap text-tertiary">{stat.sub}</p>
+            <p
+              className={cn(
+                "text-caption-md whitespace-nowrap",
+                SUB_TONE[stat.label] ?? "text-tertiary",
+              )}
+            >
+              {stat.sub}
+            </p>
           )}
         </div>
       ))}

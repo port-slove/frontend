@@ -2,8 +2,14 @@ import type { ComponentProps } from "react";
 
 import { cn } from "@/shared/lib/cn";
 
+const alignClass = {
+  left: "text-left",
+  center: "text-center",
+  right: "text-right",
+} as const;
+
 export interface TableHeaderCellProps extends ComponentProps<"th"> {
-  align?: "left" | "center";
+  align?: keyof typeof alignClass;
 }
 
 export function TableHeaderCell({
@@ -15,8 +21,8 @@ export function TableHeaderCell({
   return (
     <th
       className={cn(
-        "h-11 px-3 text-label-sm whitespace-nowrap text-secondary",
-        align === "center" ? "text-center" : "text-left",
+        "h-9 border-b border-default px-2 text-caption-md whitespace-nowrap text-tertiary",
+        alignClass[align],
         className,
       )}
       {...props}

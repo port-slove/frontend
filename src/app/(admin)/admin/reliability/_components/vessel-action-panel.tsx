@@ -4,15 +4,20 @@ import { useMutation } from "@tanstack/react-query";
 import { type ReactNode, useRef, useState } from "react";
 
 import {
-  ActionOption,
+  AlertIcon,
   Banner,
+  BroadcastIcon,
   Button,
-  CardHeader,
-  HistoryStep,
+  Card,
+  CheckIcon,
+  CloseIcon,
+  ShieldCheckIcon,
+  TargetIcon,
   TextField,
   Toast,
 } from "@/shared/ui";
 import { ApiError } from "@/shared/api/client";
+import { cn } from "@/shared/lib/cn";
 
 import { AI_LEVEL_LABELS } from "@/app/(admin)/admin/_api/ai-analysis";
 import { adminUserFixture } from "@/app/(admin)/admin/_fixtures";
@@ -25,110 +30,6 @@ import {
 } from "@/app/(admin)/admin/_lib/review-actions";
 import { type IncidentTarget, recordIncident } from "../_api/incident-record";
 
-function RadioIcon() {
-  return (
-    <svg viewBox="0 0 20 20" fill="none" className="size-5">
-      <path
-        d="M6 10h8M10 3v2M10 15v2M3 10h2M15 10h2"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-function RadarIcon() {
-  return (
-    <svg viewBox="0 0 20 20" fill="none" className="size-5">
-      <circle cx="10" cy="10" r="6.5" stroke="currentColor" strokeWidth="1.5" />
-      <path d="M10 10 14 6.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function CloseCircleIcon() {
-  return (
-    <svg viewBox="0 0 20 20" fill="none" className="size-5">
-      <circle cx="10" cy="10" r="6.5" stroke="currentColor" strokeWidth="1.5" />
-      <path
-        d="m7.5 7.5 5 5m0-5-5 5"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-function CoastGuardIcon() {
-  return (
-    <svg viewBox="0 0 20 20" fill="none" className="size-5">
-      <path
-        d="M10 3 4 5.5v4c0 4 2.5 6.5 6 7.5 3.5-1 6-3.5 6-7.5v-4L10 3Z"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function CheckIcon() {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" className="size-4">
-      <path
-        d="m3 8.5 3 3 7-7"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function BellIcon() {
-  return (
-    <svg viewBox="0 0 20 20" fill="none" className="size-5">
-      <path
-        d="M10 3a4 4 0 0 0-4 4v2.5L4.5 12h11L14 9.5V7a4 4 0 0 0-4-4Z"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinejoin="round"
-      />
-      <path d="M8.5 15a1.5 1.5 0 0 0 3 0" stroke="currentColor" strokeWidth="1.5" />
-    </svg>
-  );
-}
-
-function ChevronRightIcon() {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" className="size-4">
-      <path
-        d="M6 3.5 10 8l-4 4.5"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function CloseIcon() {
-  return (
-    <svg viewBox="0 0 14 14" fill="none" className="size-3.5">
-      <path
-        d="M1 1l12 12M13 1 1 13"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
 const ACTIONS: {
   id: ReviewActionId;
   icon: ReactNode;
@@ -137,23 +38,23 @@ const ACTIONS: {
 }[] = [
   {
     id: "vts",
-    icon: <RadioIcon />,
+    icon: <BroadcastIcon />,
     description: "선박에 위치 재확인을 요청합니다",
     incidentTarget: "vts",
   },
   {
     id: "radar",
-    icon: <RadarIcon />,
+    icon: <TargetIcon />,
     description: "레이더 추적 위치로 권고를 계산합니다",
   },
   {
     id: "false-alarm",
-    icon: <CloseCircleIcon />,
+    icon: <CheckIcon />,
     description: "정상 선박으로 판정하고 경고를 닫습니다",
   },
   {
     id: "coast-guard",
-    icon: <CoastGuardIcon />,
+    icon: <ShieldCheckIcon />,
     description: "이상 항적을 해양경찰에 통보합니다",
     incidentTarget: "coast_guard",
   },
@@ -198,6 +99,52 @@ function buildTimeline(item: ReviewItem | undefined, records: ReviewActionRecord
     });
   }
   return entries.sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+}
+
+function ActionChoice({
+  selected,
+  icon,
+  title,
+  description,
+  onClick,
+}: {
+  selected: boolean;
+  icon: ReactNode;
+  title: string;
+  description: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={selected}
+      onClick={onClick}
+      className={cn(
+        "flex w-full items-center gap-3 rounded-lg border px-3 py-2.5 text-left transition-colors",
+        selected ? "border-brand" : "border-default hover:bg-page",
+      )}
+    >
+      <span
+        className={cn(
+          "flex shrink-0 [&_svg]:size-4.5",
+          selected ? "text-primary" : "text-secondary",
+        )}
+      >
+        {icon}
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="text-label-md text-primary">{title}</span>
+        <span className="text-caption-md text-secondary">{description}</span>
+      </span>
+      <span
+        className={cn(
+          "size-4 shrink-0 rounded-full bg-surface",
+          selected ? "border-5 border-brand" : "border-2 border-gray-300",
+        )}
+      />
+    </button>
+  );
 }
 
 export interface VesselActionPanelProps {
@@ -259,19 +206,21 @@ export function VesselActionPanel({
   const pendingReview = item !== undefined && !resolved;
 
   return (
-    <div className="relative flex w-100 shrink-0 flex-col gap-4">
-      <div className="flex flex-col gap-3 rounded-2xl border border-default bg-surface p-4">
-        <CardHeader title="이상 선박 조치" />
-        {ACTIONS.map((action) => (
-          <ActionOption
-            key={action.id}
-            icon={action.icon}
-            title={REVIEW_ACTIONS[action.id]}
-            description={action.description}
-            selected={selected === action.id}
-            onClick={() => setSelected(action.id)}
-          />
-        ))}
+    <div className="flex w-80 shrink-0 flex-col gap-5">
+      <Card variant="flat" className="gap-2">
+        <h2 className="text-h4 whitespace-nowrap text-primary">이상 선박 조치</h2>
+        <div role="radiogroup" aria-label="조치 선택" className="flex flex-col gap-2">
+          {ACTIONS.map((action) => (
+            <ActionChoice
+              key={action.id}
+              icon={action.icon}
+              title={REVIEW_ACTIONS[action.id]}
+              description={action.description}
+              selected={selected === action.id}
+              onClick={() => setSelected(action.id)}
+            />
+          ))}
+        </div>
         <TextField
           multiline
           ref={memoRef}
@@ -280,12 +229,13 @@ export function VesselActionPanel({
           placeholder="판단 메모를 입력하세요"
           maxLength={2000}
           aria-label="판단 메모"
-          className="h-22"
+          className="h-18 rounded-md p-3"
         />
         <Button
           variant="primary"
+          size="sm"
           fullWidth
-          className="h-10 text-label-md"
+          className="shadow-none"
           disabled={mutation.isPending}
           onClick={() => {
             setJustRecorded(null);
@@ -293,7 +243,6 @@ export function VesselActionPanel({
           }}
         >
           {mutation.isPending ? "기록 중..." : "조치 기록"}
-          <CheckIcon />
         </Button>
         {mutation.isError && (
           <p className="text-body-sm text-error">
@@ -308,48 +257,58 @@ export function VesselActionPanel({
             icon={<CheckIcon />}
             title={`${REVIEW_ACTIONS[justRecorded]} 기록 완료`}
             description="조치 기록은 이 브라우저에만 저장되며 외부로 전송되지 않습니다."
+            className="h-auto [&_p]:whitespace-normal"
           />
         )}
-      </div>
+      </Card>
 
-      <div className="flex flex-col gap-2.5 rounded-2xl border border-default bg-surface p-4">
-        <CardHeader title="처리 이력" />
+      <Card variant="flat" className="gap-1">
+        <h2 className="text-h4 whitespace-nowrap text-primary">처리 이력</h2>
         {timeline.length === 0 ? (
-          <p className="text-body-sm text-tertiary">기록된 이력이 없어요.</p>
+          <p className="py-1.5 text-body-sm text-tertiary">기록된 이력이 없어요.</p>
         ) : (
-          <div className="flex flex-col">
-            {timeline.map((entry) => (
-              <HistoryStep
-                key={entry.key}
-                done={entry.done}
-                time={formatKstTime(entry.at)}
-                title={`${entry.title} · ${entry.actor}`}
-                description={entry.description}
-              />
+          <ol className="flex flex-col">
+            {timeline.map((entry, index) => (
+              <li key={entry.key} className="flex items-start gap-2.5 py-1.5">
+                <span className="flex h-3.5 w-2 shrink-0 items-end">
+                  <span
+                    className={cn(
+                      "size-2 rounded-full",
+                      index === 0 ? (entry.done ? "bg-brand" : "bg-error") : "bg-gray-300",
+                    )}
+                  />
+                </span>
+                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <p className="text-label-md text-primary">{entry.title}</p>
+                  <p className="flex min-w-0 gap-2.5 text-caption-md text-tertiary">
+                    <span className="shrink-0">{formatKstTime(entry.at)}</span>
+                    <span className="shrink-0">{entry.actor}</span>
+                    <span className="min-w-0 truncate">{entry.description}</span>
+                  </p>
+                </div>
+              </li>
             ))}
-          </div>
+          </ol>
         )}
-      </div>
+      </Card>
 
       {pendingReview && showToast && (
-        <div className="absolute -top-20 right-0 left-0 z-20">
-          <Toast
-            tone="error"
-            icon={<BellIcon />}
-            closeIcon={<CloseIcon />}
-            actionIcon={<ChevronRightIcon />}
-            title={`${name} 권고·선석 배정 보류 중`}
-            description="조치를 기록하기 전까지 이 선박의 JIT 권고와 선석 배정이 보류됩니다."
-            actionLabel="조치하기"
-            time={formatKstTime(item.latestAt)}
-            onAction={() => {
-              setShowToast(false);
-              memoRef.current?.focus();
-            }}
-            onClose={() => setShowToast(false)}
-            className="w-full"
-          />
-        </div>
+        <Toast
+          variant="plain"
+          tone="error"
+          icon={<AlertIcon />}
+          closeIcon={<CloseIcon />}
+          title={`${name} 권고·선석 배정 보류 중`}
+          description="조치를 기록하기 전까지 이 선박의 JIT 권고와 선석 배정이 보류됩니다"
+          actionLabel="조치하기"
+          time={formatKstTime(item.latestAt)}
+          onAction={() => {
+            setShowToast(false);
+            memoRef.current?.focus();
+          }}
+          onClose={() => setShowToast(false)}
+          className="fixed bottom-2 left-70 z-20"
+        />
       )}
     </div>
   );

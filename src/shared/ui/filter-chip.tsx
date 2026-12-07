@@ -14,24 +14,24 @@ export function FilterChip({ field, value, onRemove, className, ...props }: Filt
   return (
     <div
       className={cn(
-        "inline-flex items-center gap-2 rounded-md border border-dashed border-gray-300 bg-surface py-1.5 pr-2 pl-3.5",
+        "inline-flex items-center gap-1.5 rounded-sm border border-default bg-surface py-1 pr-2 pl-2.5 text-caption-md whitespace-nowrap text-primary",
         className,
       )}
       {...props}
     >
-      <span className="text-caption-md whitespace-nowrap text-tertiary">{field}</span>
-      <span className="text-label-sm whitespace-nowrap text-primary">{value}</span>
+      <span>{field}</span>
+      <span>{value}</span>
       <button
         type="button"
         aria-label={`${field} 필터 제거`}
         onClick={onRemove}
-        className="flex size-5 shrink-0 items-center justify-center rounded-full bg-surface-muted text-primary"
+        className="flex size-3 shrink-0 items-center justify-center text-brand"
       >
-        <svg viewBox="0 0 14 14" fill="none" className="size-3">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden>
           <path
-            d="M1 1l12 12M13 1 1 13"
+            d="M3 3l6 6M9 3 3 9"
             stroke="currentColor"
-            strokeWidth="1.5"
+            strokeWidth="1.2"
             strokeLinecap="round"
           />
         </svg>

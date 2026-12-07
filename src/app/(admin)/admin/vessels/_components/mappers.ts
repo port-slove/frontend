@@ -11,9 +11,6 @@ import type { VesselDetail, VesselRow } from "./types";
 
 const UNKNOWN_NAME = "선명 미수신";
 
-// 속도 막대 최대값(kn). 백엔드 상한 35kn 대신 일반 상선 기준입니다.
-const SOG_SCALE_KN = 20;
-
 function formatCog(deg: number) {
   return `${String(Math.round(deg) % 360).padStart(3, "0")}°`;
 }
@@ -37,7 +34,8 @@ export function toVesselRow(
     identifier: `MMSI ${vessel.mmsi}`,
     zone: MAP_STATE_LABELS[vessel.map_state],
     distance: `${vessel.distance_to_port_nm.toFixed(1)} NM`,
-    sogCog: `${vessel.sog_kn.toFixed(1)}kn · ${formatCog(vessel.cog_deg)}`,
+    sog: `${vessel.sog_kn.toFixed(1)}kn`,
+    cog: formatCog(vessel.cog_deg),
     trust: { label: String(score), tone: trustTone(score) },
     ai: aiLabel(analysis),
     lastReceived: {
@@ -63,21 +61,14 @@ export function toVesselDetail(
     identifiers: `MMSI ${vessel.mmsi}`,
     warning: isAlert
       ? {
-          title: "위치 검증 필요 · 권고 자동 보류",
+          titles: ["위치 검증 필요", "권고 자동 보류"],
           description:
             reliability.reasons.map((r) => `${REASON_LABELS[r.code]} -${r.points}`).join(" · ") ||
             "신뢰도 기준 미달",
         }
       : undefined,
-    trust: {
-      value: String(reliability.score),
-      progress: reliability.score,
-      tone: trustTone(reliability.score),
-    },
-    sog: {
-      value: vessel.sog_kn.toFixed(1),
-      progress: Math.min(100, (vessel.sog_kn / SOG_SCALE_KN) * 100),
-    },
+    trust: { value: String(reliability.score), tone: trustTone(reliability.score) },
+    sog: { value: vessel.sog_kn.toFixed(1) },
     ai: analysis
       ? {
           ...aiLabel(analysis),
@@ -93,7 +84,7 @@ export function toVesselDetail(
       { label: "검증 관측 수", value: `최근 ${reliability.observation_count}건` },
     ],
     tags: [
-      { label: MAP_STATE_LABELS[vessel.map_state], tone: isAlert ? "error" : "brand" },
+      { label: MAP_STATE_LABELS[vessel.map_state], tone: isAlert ? "error" : "neutral" },
       vessel.freshness === "fresh"
         ? { label: "실시간", tone: "success" }
         : { label: "수신 지연 30분+", tone: "warning" },

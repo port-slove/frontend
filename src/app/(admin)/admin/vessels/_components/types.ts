@@ -14,7 +14,8 @@ export interface VesselRow {
   identifier: string;
   zone: Exclude<VesselZoneFilter, "전체">;
   distance: string;
-  sogCog: string;
+  sog: string;
+  cog: string;
   trust: LabeledTone;
   ai: LabeledTone;
   lastReceived: LabeledTone;
@@ -24,9 +25,9 @@ export interface VesselDetail {
   id: string;
   name: string;
   identifiers: string;
-  warning?: { title: string; description: string };
-  trust: { value: string; progress: number; tone: "brand" | "error" | "warning" | "success" };
-  sog: { value: string; progress: number };
+  warning?: { titles: string[]; description: string };
+  trust: { value: string; tone: ChipTone };
+  sog: { value: string };
   specs: { label: string; value: string }[];
   ai?: { label: string; tone: ChipTone; reason: string; computedAt: string };
   tags: LabeledTone[];

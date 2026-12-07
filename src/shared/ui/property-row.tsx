@@ -1,17 +1,27 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 import { cn } from "@/shared/lib/cn";
 
 export interface PropertyRowProps extends ComponentProps<"div"> {
-  label: string;
-  value: string;
+  label: ReactNode;
+  value: ReactNode;
+  valueClassName?: string;
 }
 
-export function PropertyRow({ label, value, className, ...props }: PropertyRowProps) {
+export function PropertyRow({
+  label,
+  value,
+  valueClassName,
+  className,
+  ...props
+}: PropertyRowProps) {
   return (
-    <div className={cn("flex h-6 items-center gap-2 whitespace-nowrap", className)} {...props}>
+    <div
+      className={cn("flex items-center justify-between gap-3 py-1.5 whitespace-nowrap", className)}
+      {...props}
+    >
       <p className="text-body-sm text-secondary">{label}</p>
-      <p className="text-label-md text-primary">{value}</p>
+      <p className={cn("text-label-md text-primary", valueClassName)}>{value}</p>
     </div>
   );
 }

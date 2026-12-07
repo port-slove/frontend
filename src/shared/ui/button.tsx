@@ -14,6 +14,7 @@ const variantClass = {
 const sizeClass = {
   lg: "rounded-lg px-6 py-3.5 text-label-lg",
   md: "h-10 rounded-md px-5 text-label-md [&_svg]:size-4",
+  sm: "h-9 rounded-md px-3.5 text-label-md [&_svg]:size-4",
 } as const;
 
 export type ButtonVariant = keyof typeof variantClass;

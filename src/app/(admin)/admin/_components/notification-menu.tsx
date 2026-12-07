@@ -38,9 +38,9 @@ function matchesTab(item: ReviewItem, tab: NotificationTab) {
 
 function describe(item: ReviewItem) {
   const parts: string[] = [];
-  if (item.rule) parts.push(`${ruleSummary(item.rule)} (신뢰도 ${item.rule.score}점)`);
+  if (item.rule) parts.push(`${ruleSummary(item.rule)} · 신뢰도 ${item.rule.score}점`);
   if (item.ai) parts.push(aiSummary(item.ai));
-  return parts.join(" · ");
+  return parts;
 }
 
 export interface NotificationMenuState {
@@ -98,6 +98,17 @@ export function useNotificationMenu(): NotificationMenuState {
     ].filter((group) => group.items.length > 0);
   }, [pending, items, tab, readSet, setReadIds, router, nowMs]);
 
+  const tabCounts = useMemo(
+    () =>
+      Object.fromEntries(
+        TABS.filter((t) => t !== "전체").map((t) => [
+          t,
+          pending.filter((item) => matchesTab(item, t)).length,
+        ]),
+      ),
+    [pending],
+  );
+
   let emptyMessage = "확인이 필요한 선박이 없어요";
   if (isPending) emptyMessage = "알림을 불러오는 중";
   else if (isError) emptyMessage = "알림을 불러오지 못했어요";
@@ -108,6 +119,7 @@ export function useNotificationMenu(): NotificationMenuState {
       aria-label="알림"
       unreadCount={unreadCount}
       tabs={[...TABS]}
+      tabCounts={tabCounts}
       activeTab={tab}
       onTabChange={(next) => setTab(next as NotificationTab)}
       onMarkAllRead={() =>

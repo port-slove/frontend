@@ -1,64 +1,44 @@
-import Image from "next/image";
+import Link from "next/link";
 import type { ReactNode } from "react";
 
-import {
-  Button,
-  Card,
-  CardHeader,
-  Chip,
-  ExpandIcon,
-  LegendItem,
-  MAP_MARKER_STATUSES,
-  MapMarker,
-} from "@/shared/ui";
+import { buttonClassName, Card, LegendItem, MAP_MARKER_STATUSES } from "@/shared/ui";
 
-import { cn } from "@/shared/lib/cn";
-
+import { PortMapCanvas } from "@/app/(admin)/admin/_components/port-map";
 import type { VesselMapPoint } from "./types";
 
 export interface VesselMapCardProps {
   points: VesselMapPoint[];
   total: number;
-  image: { src: string; alt: string };
+  /** 지도 관제 화면 링크 */
+  controlHref: string;
   overlay?: ReactNode;
   notice?: ReactNode;
+  /** 카드 하단 영역 (해상 상태) */
+  footer?: ReactNode;
 }
 
-export function VesselMapCard({ points, total, image, overlay, notice }: VesselMapCardProps) {
+export function VesselMapCard({
+  points,
+  total,
+  controlHref,
+  overlay,
+  notice,
+  footer,
+}: VesselMapCardProps) {
   return (
-    <Card variant="outlined" className="flex-1 gap-4">
-      <div className="flex items-center gap-3">
-        <CardHeader title="실시간 선박 지도" badge={<Chip>{total}척</Chip>} className="flex-1" />
-        {/* TODO: 지도 관제 화면이 생기면 링크로 연결 */}
-        <Button variant="outline" size="md">
+    <Card variant="flat" className="w-90 shrink-0 gap-3.5">
+      <div className="flex items-center gap-2">
+        <h2 className="text-h4 whitespace-nowrap text-primary">실시간 선박 지도</h2>
+        <p className="flex-1 text-body-sm whitespace-nowrap text-tertiary">{total}척</p>
+        <Link href={controlHref} className={buttonClassName({ variant: "outline", size: "sm" })}>
           지도 관제
-          <ExpandIcon />
-        </Button>
+        </Link>
       </div>
 
-      <div className="relative aspect-888/412 w-full overflow-hidden rounded-2xl">
-        <Image
-          src={image.src}
-          alt={image.alt}
-          fill
-          sizes="888px"
-          loading="eager"
-          className="object-cover"
-        />
-        {points.map((point) => (
-          <MapMarker
-            key={point.id}
-            status={point.status}
-            title={`MMSI ${point.id}`}
-            className={cn(
-              "absolute -translate-x-1/2 -translate-y-1/2",
-              point.highlighted && "z-10 scale-150 rounded-full ring-2 ring-brand",
-            )}
-            style={{ left: `${point.x}%`, top: `${point.y}%` }}
-          />
-        ))}
+      <div className="relative">
+        <PortMapCanvas points={points} className="h-70 rounded-2xl" />
         {overlay && (
-          <div className="absolute inset-0 flex items-center justify-center bg-surface/70">
+          <div className="absolute inset-0 flex items-center justify-center rounded-2xl bg-surface/70">
             {overlay}
           </div>
         )}
@@ -66,11 +46,13 @@ export function VesselMapCard({ points, total, image, overlay, notice }: VesselM
 
       {notice}
 
-      <div className="flex gap-5">
+      <div className="flex flex-wrap gap-x-3 gap-y-1">
         {MAP_MARKER_STATUSES.map((status) => (
           <LegendItem key={status} status={status} label={status} />
         ))}
       </div>
+
+      {footer}
     </Card>
   );
 }

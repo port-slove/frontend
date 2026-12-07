@@ -2,7 +2,7 @@
 
 import { useIsFetching, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { Button, PageTitle, RefreshIcon } from "@/shared/ui";
+import { Button, PageTitle } from "@/shared/ui";
 
 import { formatKstTime } from "@/app/(admin)/admin/_lib/format";
 import { arrivalOrderQueries } from "../_api/arrival-order";
@@ -17,7 +17,7 @@ const OPTIMIZATION_KEYS = [
   realVesselQueries.all(),
 ];
 
-export function OptimizationTitle() {
+export function OptimizationTitle({ className }: { className?: string }) {
   const { data, isError } = useQuery(jitQueries.recommendation());
   let computed = "계산 중";
   if (data) computed = `계산 ${formatKstTime(data.computed_at)}`;
@@ -25,7 +25,8 @@ export function OptimizationTitle() {
   return (
     <PageTitle
       title="입항 최적화"
-      subtitle={`Target ETA 기준 JIT 권고 · 기상 보정 반영 · ${computed}`}
+      className={className}
+      subtitle={["Target ETA 기준 JIT 권고", "기상 보정 반영", computed]}
     />
   );
 }
@@ -38,8 +39,8 @@ export function ReoptimizeButton() {
 
   return (
     <Button
-      variant="ghost"
-      className="h-10 px-5 text-label-md text-secondary"
+      variant="outline"
+      size="sm"
       disabled={fetching > 0}
       onClick={() =>
         Promise.all(
@@ -48,7 +49,6 @@ export function ReoptimizeButton() {
       }
     >
       {fetching > 0 ? "계산 중..." : "재최적화"}
-      <RefreshIcon />
     </Button>
   );
 }

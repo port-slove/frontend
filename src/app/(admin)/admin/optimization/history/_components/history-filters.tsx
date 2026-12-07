@@ -1,29 +1,31 @@
-import { DateRange, SelectField } from "@/shared/ui";
+import type { ReactNode } from "react";
 
-function SearchIcon() {
+import { CalendarIcon, ChevronDownIcon, SearchIcon } from "@/shared/ui";
+
+function FilterField({ icon, children }: { icon?: ReactNode; children: ReactNode }) {
   return (
-    <svg viewBox="0 0 20 20" fill="none" className="size-5">
-      <circle cx="9" cy="9" r="6" stroke="currentColor" strokeWidth="1.5" />
-      <path d="m17 17-3.5-3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-    </svg>
+    <button
+      type="button"
+      className="inline-flex h-9 shrink-0 items-center gap-2 rounded-md border border-default bg-surface pr-2.5 pl-3 text-label-md whitespace-nowrap text-primary hover:bg-page"
+    >
+      {icon}
+      {children}
+      <ChevronDownIcon className="size-4 text-tertiary" />
+    </button>
   );
 }
 
 export function HistoryFilters() {
   return (
-    <div className="flex items-center gap-3">
-      <DateRange range="2026.11.07" />
-      <div className="w-40">
-        <SelectField value="결과 전체" />
-      </div>
-      <div className="w-40">
-        <SelectField value="부두 전체" />
-      </div>
+    <div className="flex w-full items-center gap-2 pb-4">
+      <FilterField icon={<CalendarIcon className="size-4 text-secondary" />}>
+        2026.11.07
+      </FilterField>
+      <FilterField>결과 전체</FilterField>
+      <FilterField>부두 전체</FilterField>
       <span className="flex-1" />
-      <label className="flex h-11 w-70 items-center gap-2 rounded-lg border border-default bg-surface px-3.5">
-        <span className="text-tertiary">
-          <SearchIcon />
-        </span>
+      <label className="flex h-9 w-60 items-center gap-2 rounded-md border border-default bg-surface pr-2.5 pl-3">
+        <SearchIcon className="size-4 shrink-0 text-tertiary" />
         <input
           type="search"
           placeholder="선박명 검색"

@@ -1,28 +1,38 @@
 import type { ReactNode } from "react";
 
-import { Card, CardHeader, PropertyRow } from "@/shared/ui";
-
 import type { SeaState } from "./types";
 
-export interface SeaStateCardProps {
+export interface SeaStatePanelProps {
   seaState?: SeaState;
   message?: ReactNode;
 }
 
-export function SeaStateCard({ seaState, message }: SeaStateCardProps) {
+/** 실시간 선박 지도 카드 하단의 해상 상태 영역 */
+export function SeaStatePanel({ seaState, message }: SeaStatePanelProps) {
   return (
-    <Card variant="outlined">
-      <div className="flex items-center gap-3">
-        <CardHeader title="해상 상태" className="flex-1" />
+    <section className="flex flex-col gap-2.5 border-t border-default pt-3.5">
+      <div className="flex items-center gap-2">
+        <h3 className="flex-1 text-label-md text-primary">해상 상태</h3>
         {seaState && (
-          <p className="text-caption-md whitespace-nowrap text-tertiary">{seaState.source}</p>
+          <p className="flex gap-2 text-caption-md whitespace-nowrap text-tertiary">
+            {seaState.source.map((item) => (
+              <span key={item}>{item}</span>
+            ))}
+          </p>
         )}
       </div>
-      {seaState
-        ? seaState.rows.map((row) => (
-            <PropertyRow key={row.label} label={row.label} value={row.value} />
-          ))
-        : message}
-    </Card>
+      {seaState ? (
+        <dl className="grid grid-cols-2 gap-x-3 gap-y-2.5">
+          {seaState.rows.map((row) => (
+            <div key={row.label} className="flex min-w-0 flex-col gap-0.5">
+              <dt className="text-caption-md text-tertiary">{row.label}</dt>
+              <dd className="text-label-md whitespace-pre text-primary">{row.value}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : (
+        message
+      )}
+    </section>
   );
 }

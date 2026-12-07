@@ -3,7 +3,8 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 
-import { PageTitle, Tab } from "@/shared/ui";
+import { Button, PageTitle } from "@/shared/ui";
+import { cn } from "@/shared/lib/cn";
 
 import { CardMessage } from "@/app/(admin)/admin/_components/card-message";
 import { vesselLabel } from "@/app/(admin)/admin/_lib/review";
@@ -11,29 +12,17 @@ import { resolvingRecord, useReviewActions } from "@/app/(admin)/admin/_lib/revi
 import { useReviewItems } from "@/app/(admin)/admin/_lib/use-review-items";
 import { VesselActionPanel } from "./vessel-action-panel";
 import { VesselEvidenceCard } from "./vessel-evidence-card";
-import { type ReviewListEntry, VesselReviewList } from "./vessel-review-list";
+import { type ReviewListEntry, type ReviewTab, VesselReviewList } from "./vessel-review-list";
 
-const TABS = ["검증 필요", "처리 완료", "전체"] as const;
-type ReviewTab = (typeof TABS)[number];
-
-function HistoryIcon() {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" className="size-4">
-      <circle cx="8" cy="8.5" r="5.5" stroke="currentColor" strokeWidth="1.5" />
-      <path
-        d="M8 5.5V8.5L10 10"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
+const TABS = ["검증 필요", "처리 완료", "전체"] as const satisfies readonly ReviewTab[];
 
 function parseMmsi(value: string | null) {
   if (!value || !/^\d{1,9}$/.test(value)) return null;
   return Number(value);
+}
+
+function isToday(iso: string) {
+  return new Date(iso).toDateString() === new Date().toDateString();
 }
 
 export function ReliabilityWorkspace() {
@@ -67,12 +56,16 @@ export function ReliabilityWorkspace() {
     }
     return [...live, ...cleared];
   }, [items, records]);
-  const pendingCount = entries.filter((entry) => !entry.resolvedBy).length;
-  const visible = entries.filter((entry) => {
-    if (tab === "검증 필요") return !entry.resolvedBy;
-    if (tab === "처리 완료") return entry.resolvedBy !== undefined;
-    return true;
-  });
+
+  const pending = entries.filter((entry) => !entry.resolvedBy);
+  const resolved = entries.filter((entry) => entry.resolvedBy !== undefined);
+  // 검증 필요 탭은 오늘 처리한 선박을 아래에 함께 보여줍니다 (Figma: 오늘 처리 완료).
+  const visibleResolved =
+    tab === "검증 필요"
+      ? resolved.filter((entry) => entry.resolvedBy && isToday(entry.resolvedBy.recordedAt))
+      : resolved;
+  const visiblePending = tab === "처리 완료" ? [] : pending;
+  const visible = [...visiblePending, ...visibleResolved];
 
   const requestedMmsi = parseMmsi(searchParams.get("mmsi"));
   const selectedMmsi = requestedMmsi ?? visible[0]?.item.mmsi ?? null;
@@ -102,43 +95,50 @@ export function ReliabilityWorkspace() {
   else if (!isError && aiError) warning = "AI 판정을 불러오지 못해 규칙 기반 경고만 표시합니다";
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
+    <div className="flex flex-col gap-5">
+      <div className="flex items-end gap-4">
         <PageTitle
           title="신뢰도 검사"
-          subtitle={`기준 40점 미만 · 항적 이상 · AI 경고 · 검증 필요 ${isPending ? "—" : pendingCount}척`}
+          subtitle={[
+            "기준 40점 미만 또는 항적·AI 이상",
+            `검증 필요 ${isPending ? "—" : pending.length}척`,
+          ]}
+          className="flex-1"
         />
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => setTab("처리 완료")}
-            className="flex h-10 items-center gap-2 px-5 text-label-md whitespace-nowrap text-secondary"
-          >
-            조치 이력
-            <HistoryIcon />
-          </button>
-          <div role="tablist" className="flex items-center gap-1 rounded-md bg-surface p-1.5">
-            {TABS.map((label) => (
-              <Tab
-                key={label}
-                role="tab"
-                aria-selected={tab === label}
-                active={tab === label}
-                onClick={() => setTab(label)}
-              >
-                {label}
-              </Tab>
-            ))}
-          </div>
-        </div>
+        <Button variant="outline" size="sm" onClick={() => setTab("처리 완료")}>
+          조치 이력
+        </Button>
+      </div>
+
+      <div role="tablist" className="flex items-start gap-6 border-b border-default">
+        {TABS.map((label) => {
+          const active = tab === label;
+          return (
+            <button
+              key={label}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setTab(label)}
+              className={cn(
+                "-mb-px border-b-2 pt-2 pb-2.5 text-label-md whitespace-nowrap",
+                active ? "border-gray-900 text-primary" : "border-transparent text-tertiary",
+              )}
+            >
+              {label}
+            </button>
+          );
+        })}
       </div>
 
       {warning && <p className="text-body-sm text-warning">{warning}</p>}
 
-      <div className="flex items-start gap-4">
+      <div className="flex items-start gap-5">
         <VesselReviewList
-          title={tab}
-          entries={visible}
+          tab={tab}
+          count={tab === "처리 완료" ? resolved.length : pending.length}
+          pending={visiblePending}
+          resolved={visibleResolved}
           selectedMmsi={selectedMmsi}
           onSelect={select}
           message={message}
@@ -162,7 +162,7 @@ export function ReliabilityWorkspace() {
             />
           </>
         ) : (
-          <div className="flex min-h-100 flex-1 items-center justify-center rounded-2xl border border-default bg-surface text-body-sm text-tertiary">
+          <div className="flex min-h-100 flex-1 items-center justify-center rounded-2xl bg-surface text-body-sm text-tertiary">
             선박을 선택하면 근거와 조치가 표시됩니다.
           </div>
         )}

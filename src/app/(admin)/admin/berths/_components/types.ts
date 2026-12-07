@@ -47,12 +47,15 @@ export interface ScheduleFilterValues {
 export interface BerthOption {
   id: string;
   title: string;
-  description: string;
+  /** "추천", "기존 배정" 같은 꼬리표 */
+  tags: string[];
+  /** 가용 시각 · 예상 대기 또는 배정 불가 사유 */
+  details: string[];
 }
 
 export interface AssignmentDraft {
   vesselName: string;
-  vesselMeta: string;
+  vesselMeta: string[];
   options: BerthOption[];
   selectedOptionId: string;
   message?: string;

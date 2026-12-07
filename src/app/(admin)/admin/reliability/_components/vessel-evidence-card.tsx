@@ -3,14 +3,15 @@
 import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 
-import { CardHeader, Chip, DeductionRow, HistoryStep, Progress, PropertyRow } from "@/shared/ui";
+import { Card, DeductionRow, PropertyRow } from "@/shared/ui";
 import { ApiError } from "@/shared/api/client";
+import { cn } from "@/shared/lib/cn";
+import { useNow } from "@/shared/lib/use-now";
 
 import {
   AI_LEVEL_LABELS,
   type AiAnalysis,
   aiAnalysisQueries,
-  aiLevelTone,
   aiReasonLabel,
   toAiAnalysisMap,
 } from "@/app/(admin)/admin/_api/ai-analysis";
@@ -18,43 +19,43 @@ import { mvpQueries, type MvpVessel } from "@/app/(admin)/admin/_api/mvp";
 import { EMPTY_VALUE, formatKstTime } from "@/app/(admin)/admin/_lib/format";
 import { MAP_STATE_LABELS, REASON_LABELS, trustTone } from "@/app/(admin)/admin/_lib/reliability";
 import type { ReviewItem } from "@/app/(admin)/admin/_lib/review";
+import { PositionCompare } from "./position-compare";
 
 const HISTORY_LIMIT = 10;
 
-function distanceMeters(lat1: number, lon1: number, lat2: number, lon2: number) {
-  const R = 6_371_000;
-  const toRad = (deg: number) => (deg * Math.PI) / 180;
-  const dLat = toRad(lat2 - lat1);
-  const dLon = toRad(lon2 - lon1);
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
-  return 2 * R * Math.asin(Math.sqrt(a));
+const toneText = {
+  error: "text-error",
+  warning: "text-warning",
+  success: "text-success",
+} as const;
+
+function SectionHeader({ title, aside }: { title: string; aside?: ReactNode }) {
+  return (
+    <div className="flex items-center gap-2 pb-2">
+      <h3 className="flex-1 text-h4 whitespace-nowrap text-primary">{title}</h3>
+      {aside}
+    </div>
+  );
 }
 
-function formatPosition(lat: number, lon: number) {
-  return `${lat.toFixed(4)}°N · ${lon.toFixed(4)}°E`;
-}
-
-function Metric({
+function Stat({
   label,
   value,
   unit,
-  children,
+  valueClassName,
 }: {
   label: string;
   value: string;
   unit?: string;
-  children?: ReactNode;
+  valueClassName?: string;
 }) {
   return (
-    <div className="flex flex-1 flex-col gap-2 rounded-lg bg-page p-4">
+    <div className="flex min-w-0 flex-1 flex-col gap-1 border-r border-default px-4 py-3.5 last:border-r-0">
       <p className="text-caption-md whitespace-nowrap text-secondary">{label}</p>
-      <div className="flex items-baseline gap-1 whitespace-nowrap">
-        <p className="text-h1 text-primary">{value}</p>
-        {unit && <p className="text-body-sm text-secondary">{unit}</p>}
+      <div className="flex items-end gap-1 whitespace-nowrap">
+        <p className={cn("text-h1 text-primary", valueClassName)}>{value}</p>
+        {unit && <p className="pb-1 text-body-sm text-tertiary">{unit}</p>}
       </div>
-      {children}
     </div>
   );
 }
@@ -69,26 +70,35 @@ function RuleSection({ vessel }: { vessel: MvpVessel | undefined }) {
   }
   const { reliability } = vessel;
   return (
-    <>
-      <div className="flex items-center gap-3">
-        <CardHeader title="규칙 기반 감점" className="flex-1" />
-        <p className="text-label-md whitespace-nowrap text-secondary">
-          100 → {reliability.score}점
-        </p>
-      </div>
+    <div className="flex flex-col">
+      <SectionHeader
+        title="감점 내역"
+        aside={
+          <p
+            className={cn(
+              "text-label-md whitespace-nowrap",
+              toneText[trustTone(reliability.score)],
+            )}
+          >
+            100 → {reliability.score}점
+          </p>
+        }
+      />
       {reliability.reasons.length === 0 ? (
-        <p className="text-body-sm text-tertiary">감점 근거가 없어요.</p>
+        <p className="border-t border-default py-3 text-body-sm text-tertiary">
+          감점 근거가 없어요.
+        </p>
       ) : (
         reliability.reasons.map((reason) => (
           <DeductionRow
             key={reason.code}
             reason={REASON_LABELS[reason.code] ?? reason.code}
-            detail={`최근 관측 ${reliability.observation_count}건 · ${reliability.rule_version}`}
+            detail={[`최근 관측 ${reliability.observation_count}건`, reliability.rule_version]}
             points={`-${reason.points}`}
           />
         ))
       )}
-    </>
+    </div>
   );
 }
 
@@ -103,21 +113,9 @@ function AiSection({
     return <p className="text-body-sm text-tertiary">이 선박에 대한 AI 판정 결과가 아직 없어요.</p>;
   }
 
-  const { pred_next_lat: predLat, pred_next_lon: predLon } = analysis;
-  const prediction = predLat !== null && predLon !== null ? { lat: predLat, lon: predLon } : null;
-  const gap =
-    prediction && vessel
-      ? distanceMeters(
-          vessel.position.latitude,
-          vessel.position.longitude,
-          prediction.lat,
-          prediction.lon,
-        )
-      : null;
-
   return (
-    <div className="flex flex-col gap-2.5">
-      <p className="text-label-md text-primary">
+    <div className="flex flex-col border-t border-default pt-2">
+      <p className="py-1.5 text-label-md text-primary">
         {analysis.reason_ko ?? aiReasonLabel(analysis.status, analysis.reason)}
       </p>
       <PropertyRow label="판정 시각" value={formatKstTime(analysis.computed_at)} />
@@ -125,20 +123,26 @@ function AiSection({
         label="관측 시각"
         value={analysis.observed_at ? formatKstTime(analysis.observed_at) : EMPTY_VALUE}
       />
-      {prediction && (
+      {analysis.pred_next_lat !== null && analysis.pred_next_lon !== null && (
         <PropertyRow
           label="AI 예측 다음 위치"
-          value={formatPosition(prediction.lat, prediction.lon)}
+          value={formatPosition({ lat: analysis.pred_next_lat, lon: analysis.pred_next_lon })}
         />
       )}
-      {gap !== null && (
-        <PropertyRow label="현재 위치와 차이" value={`${Math.round(gap).toLocaleString()} m`} />
+      {vessel && (
+        <PropertyRow
+          label="AIS 보고 위치"
+          value={formatPosition({
+            lat: vessel.position.latitude,
+            lon: vessel.position.longitude,
+          })}
+        />
       )}
       <PropertyRow
         label="모델 · 응답"
         value={`${analysis.model} · ${analysis.latency_ms === null ? EMPTY_VALUE : `${Math.round(analysis.latency_ms)} ms`}`}
       />
-      <p className="text-caption-md text-tertiary">
+      <p className="pt-1.5 text-caption-md text-tertiary">
         AI 판정은 참고 신호이며, 위치 검증 전까지 권고·배정은 보류됩니다.
       </p>
     </div>
@@ -160,22 +164,35 @@ function AiHistorySection({ mmsi }: { mmsi: number }) {
 
   return (
     <div className="flex flex-col">
-      {data.rows.map((row) => (
-        <HistoryStep
-          key={row.computed_at_utc}
-          done={row.alert_level === "WARNING" || row.alert_level === "CRITICAL"}
-          time={formatKstTime(row.computed_at_utc)}
-          title={`${row.alert_level ? AI_LEVEL_LABELS[row.alert_level] : "판정 없음"} · ${aiReasonLabel(row.status, row.reason)}`}
-          description={[
-            row.nll_score === null ? null : `NLL ${row.nll_score.toFixed(2)}`,
-            row.latency_ms === null ? null : `${Math.round(row.latency_ms)} ms`,
-          ]
-            .filter(Boolean)
-            .join(" · ")}
-        />
-      ))}
+      {data.rows.map((row) => {
+        const alert = row.alert_level === "WARNING" || row.alert_level === "CRITICAL";
+        return (
+          <DeductionRow
+            key={row.computed_at_utc}
+            reason={`${row.alert_level ? AI_LEVEL_LABELS[row.alert_level] : "판정 없음"} · ${aiReasonLabel(row.status, row.reason)}`}
+            detail={[
+              formatKstTime(row.computed_at_utc),
+              row.latency_ms === null ? null : `${Math.round(row.latency_ms)} ms`,
+            ].filter((text): text is string => text !== null)}
+            points={row.nll_score === null ? EMPTY_VALUE : `NLL ${row.nll_score.toFixed(2)}`}
+            className={cn(!alert && "[&>p:last-child]:text-tertiary")}
+          />
+        );
+      })}
     </div>
   );
+}
+
+function elapsedSince(iso: string, now: number | null) {
+  if (now === null) return null;
+  const minutes = Math.max(0, Math.floor((now - Date.parse(iso)) / 60_000));
+  if (minutes < 60) return { value: String(minutes), unit: "분 전" };
+  if (minutes < 60 * 24) return { value: String(Math.floor(minutes / 60)), unit: "시간 전" };
+  return { value: String(Math.floor(minutes / (60 * 24))), unit: "일 전" };
+}
+
+function formatPosition({ lat, lon }: { lat: number; lon: number }) {
+  return `${lat.toFixed(4)}°N · ${lon.toFixed(4)}°E`;
 }
 
 export interface VesselEvidenceCardProps {
@@ -185,51 +202,67 @@ export interface VesselEvidenceCardProps {
 }
 
 export function VesselEvidenceCard({ mmsi, name, item }: VesselEvidenceCardProps) {
+  const now = useNow();
   const vesselsQuery = useQuery(mvpQueries.vessels());
   const aiQuery = useQuery(aiAnalysisQueries.latest());
 
   const vessel = vesselsQuery.data?.vessels.find((v) => v.mmsi === mmsi);
   const analysis = item?.ai ?? toAiAnalysisMap(aiQuery.data).get(mmsi);
   const score = vessel?.reliability.score ?? item?.rule?.score;
+  const elapsed = vessel ? elapsedSince(vessel.received_at_utc, now) : null;
 
   const meta = [
     `MMSI ${mmsi}`,
     vessel ? MAP_STATE_LABELS[vessel.map_state] : null,
     vessel ? `항만까지 ${vessel.distance_to_port_nm.toFixed(1)} NM` : null,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  ].filter((text): text is string => text !== null);
+
+  const prediction =
+    analysis && analysis.pred_next_lat !== null && analysis.pred_next_lon !== null
+      ? { lat: analysis.pred_next_lat, lon: analysis.pred_next_lon }
+      : null;
 
   return (
-    <div className="flex w-full flex-1 flex-col gap-4 rounded-2xl border border-default bg-surface p-4">
-      <div className="flex items-center gap-3">
-        <div className="flex flex-1 flex-col gap-1">
-          <p className="text-h2 text-primary">{name}</p>
-          <p className="text-caption-md text-secondary">{meta}</p>
+    <Card variant="flat" className="min-w-0 flex-1 gap-5">
+      <div className="flex items-start gap-3">
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <h2 className="truncate text-h3 text-primary">{name}</h2>
+          <p className="flex flex-wrap gap-x-2.5 text-caption-md text-tertiary">
+            {meta.map((text) => (
+              <span key={text}>{text}</span>
+            ))}
+          </p>
         </div>
-        {score !== undefined && <Chip tone={trustTone(score)}>신뢰도 {score}점</Chip>}
-        {analysis?.alert_level && (
-          <Chip tone={aiLevelTone(analysis.alert_level)}>
-            AI {AI_LEVEL_LABELS[analysis.alert_level]}
-          </Chip>
-        )}
+        <div className="flex shrink-0 items-center gap-2.5 text-caption-md whitespace-nowrap">
+          {analysis?.alert_level && (
+            <span className={analysis.alert_level === "NORMAL" ? "text-secondary" : "text-warning"}>
+              AI {AI_LEVEL_LABELS[analysis.alert_level]}
+            </span>
+          )}
+          {score !== undefined && (
+            <span className={toneText[trustTone(score)]}>신뢰도 {score}점</span>
+          )}
+        </div>
       </div>
 
-      <div className="flex items-start gap-3">
-        <Metric
+      <PositionCompare
+        position={vessel ? { lat: vessel.position.latitude, lon: vessel.position.longitude } : null}
+        prediction={prediction}
+        isPending={vesselsQuery.isPending}
+      />
+
+      <div className="flex border-y border-default">
+        <Stat
           label="신뢰도"
           value={score === undefined ? EMPTY_VALUE : String(score)}
           unit="/ 100"
-        >
-          <Progress tone={score === undefined ? "brand" : trustTone(score)} value={score ?? 0} />
-        </Metric>
-        <Metric
-          label="AI 판정"
-          value={analysis?.alert_level ? AI_LEVEL_LABELS[analysis.alert_level] : EMPTY_VALUE}
+          valueClassName={score === undefined ? undefined : toneText[trustTone(score)]}
         />
-        <Metric
-          label="AI 이상 점수 (NLL)"
+        <Stat label="마지막 AIS 수신" value={elapsed?.value ?? EMPTY_VALUE} unit={elapsed?.unit} />
+        <Stat
+          label="AI 이상 점수"
           value={analysis?.nll_score == null ? EMPTY_VALUE : analysis.nll_score.toFixed(2)}
+          unit={analysis?.nll_score == null ? undefined : "NLL"}
         />
       </div>
 
@@ -241,19 +274,24 @@ export function VesselEvidenceCard({ mmsi, name, item }: VesselEvidenceCardProps
         <RuleSection vessel={vessel} />
       )}
 
-      <div className="h-px w-full border-t border-default" />
-      <CardHeader title="AI 항적 판정" />
-      {aiQuery.isPending && !item?.ai ? (
-        <p className="text-body-sm text-secondary">AI 판정을 불러오는 중...</p>
-      ) : aiQuery.isError && !item?.ai ? (
-        <p className="text-body-sm text-error">AI 판정을 불러오지 못했어요</p>
-      ) : (
-        <AiSection analysis={analysis} vessel={vessel} />
-      )}
+      <div className="flex flex-col">
+        <SectionHeader title="AI 항적 판정" />
+        {aiQuery.isPending && !item?.ai ? (
+          <p className="text-body-sm text-secondary">AI 판정을 불러오는 중...</p>
+        ) : aiQuery.isError && !item?.ai ? (
+          <p className="text-body-sm text-error">AI 판정을 불러오지 못했어요</p>
+        ) : (
+          <AiSection analysis={analysis} vessel={vessel} />
+        )}
+      </div>
 
-      <div className="h-px w-full border-t border-default" />
-      <CardHeader title="AI 판정 이력" badge={<Chip>최근 {HISTORY_LIMIT}건</Chip>} />
-      <AiHistorySection mmsi={mmsi} />
-    </div>
+      <div className="flex flex-col">
+        <SectionHeader
+          title="AI 판정 이력"
+          aside={<span className="text-body-sm text-tertiary">최근 {HISTORY_LIMIT}건</span>}
+        />
+        <AiHistorySection mmsi={mmsi} />
+      </div>
+    </Card>
   );
 }
