@@ -10,9 +10,11 @@ import {
   ShieldCheckIcon,
   Sidebar,
   type SidebarItem,
+  SidebarLabel,
   sidebarNavItemClassName,
   TargetIcon,
 } from "@/shared/ui";
+import { useSidebarCollapsed } from "@/shared/lib/use-sidebar-collapsed";
 
 import { useDismiss, useNotificationMenu } from "./notification-menu";
 
@@ -38,6 +40,7 @@ export interface AdminSidebarProps {
 export function AdminSidebar({ userName }: AdminSidebarProps) {
   const router = useRouter();
   const pathname = usePathname();
+  const [collapsed, setCollapsed] = useSidebarCollapsed();
   const notifications = useNotificationMenu();
   const { open, toggle, close } = notifications;
   const containerRef = useDismiss(open, close);
@@ -45,6 +48,8 @@ export function AdminSidebar({ userName }: AdminSidebarProps) {
   return (
     <div ref={containerRef} className="sticky top-0 z-30 flex h-screen shrink-0">
       <Sidebar
+        collapsed={collapsed}
+        onCollapsedChange={setCollapsed}
         items={NAV_ITEMS}
         activeHref={activeHrefFromPathname(pathname)}
         onSearchSubmit={(query) =>
@@ -62,6 +67,7 @@ export function AdminSidebar({ userName }: AdminSidebarProps) {
                 ? `알림 ${notifications.unreadCount}건 읽지 않음`
                 : "알림"
             }
+            title={collapsed ? "알림" : undefined}
             className={sidebarNavItemClassName(open)}
           >
             <span className="relative flex">
@@ -70,7 +76,7 @@ export function AdminSidebar({ userName }: AdminSidebarProps) {
                 <span className="absolute -top-0.5 -right-0.5 size-2 rounded-full border border-white bg-error" />
               )}
             </span>
-            알림
+            <SidebarLabel>알림</SidebarLabel>
           </button>
         }
       />

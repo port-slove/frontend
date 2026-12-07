@@ -9,8 +9,10 @@ import {
   SendIcon,
   Sidebar,
   type SidebarItem,
+  SidebarLabel,
   sidebarNavItemClassName,
 } from "@/shared/ui";
+import { useSidebarCollapsed } from "@/shared/lib/use-sidebar-collapsed";
 
 // TODO: 항해 현황·수신 이력 화면은 아직 없습니다(라우트 미구현).
 const NAV_ITEMS: readonly SidebarItem[] = [
@@ -33,10 +35,13 @@ export interface CaptainSidebarProps {
 
 export function CaptainSidebar({ userName, userSubtitle }: CaptainSidebarProps) {
   const pathname = usePathname();
+  const [collapsed, setCollapsed] = useSidebarCollapsed();
 
   return (
     <div className="sticky top-0 flex h-screen shrink-0">
       <Sidebar
+        collapsed={collapsed}
+        onCollapsedChange={setCollapsed}
         items={NAV_ITEMS}
         activeHref={activeHrefFromPathname(pathname)}
         showSearch={false}
@@ -44,9 +49,13 @@ export function CaptainSidebar({ userName, userSubtitle }: CaptainSidebarProps) 
         userSubtitle={userSubtitle}
         footer={
           // TODO: 선박 알림 API 가 생기면 알림 패널을 연결합니다.
-          <button type="button" className={sidebarNavItemClassName(false)}>
+          <button
+            type="button"
+            title={collapsed ? "알림" : undefined}
+            className={sidebarNavItemClassName(false)}
+          >
             <BellIcon />
-            알림
+            <SidebarLabel>알림</SidebarLabel>
           </button>
         }
       />

@@ -49,7 +49,13 @@ export { Progress, type ProgressProps, type ProgressTone } from "./progress";
 export { PropertyRow, type PropertyRowProps } from "./property-row";
 export { ScheduleBlock, type ScheduleBlockProps, type ScheduleBlockStatus } from "./schedule-block";
 export { Segmented, type SegmentedProps } from "./segmented";
-export { Sidebar, type SidebarItem, sidebarNavItemClassName, type SidebarProps } from "./sidebar";
+export {
+  Sidebar,
+  type SidebarItem,
+  SidebarLabel,
+  sidebarNavItemClassName,
+  type SidebarProps,
+} from "./sidebar";
 export { SelectField, type SelectFieldProps } from "./select-field";
 export { StatTile, type StatTileProps } from "./stat-tile";
 export { Tab, type TabProps } from "./tab";
