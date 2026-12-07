@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { cn } from "@/shared/lib/cn";
 import { JitCompareCard } from "./_components/jit-compare-card";
+import { LiveVesselDemoCard } from "./_components/live-vessel-demo-card";
 import { OptimizationQueueCard } from "./_components/optimization-queue-card";
 import { OptimizationTitle, ReoptimizeButton } from "./_components/optimization-toolbar";
 import { TrackingCard } from "./_components/tracking-card";
@@ -48,6 +49,8 @@ export default function Page() {
         </div>
         <JitCompareCard />
       </div>
+
+      <LiveVesselDemoCard />
     </div>
   );
 }
