@@ -2,13 +2,64 @@
 
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
+import { useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
 
 import { Card } from "@/shared/ui";
 import { cn } from "@/shared/lib/cn";
 import { useNow } from "@/shared/lib/use-now";
 
+import { aisQueries, toShipNameMap } from "@/app/(admin)/admin/_api/ais";
+import { mvpQueries, type MvpVessel } from "@/app/(admin)/admin/_api/mvp";
+import { CardMessage } from "@/app/(admin)/admin/_components/card-message";
 import { StatusDot, type StatusDotTone } from "@/app/(admin)/admin/_components/status-dot";
 import type { ArrivalQueueItem, BerthStatus } from "./types";
+
+const UNKNOWN_NAME = "선명 미수신";
+
+// ETA·Target ETA·속력 권고·배정 선석·수용 상태는 아직 실시간 추천 API가 없어
+// 당분간 자리값(slot)으로 둡니다. 선박 식별자(이름)만 실데이터로 채웁니다.
+const QUEUE_SLOTS: Omit<ArrivalQueueItem, "order" | "vesselName" | "imo">[] = [
+  {
+    eta: "16:05",
+    targetEta: "16:30",
+    speed: "13.6 → 11.6 kn",
+    berth: "3부두 B2",
+    acceptance: { label: "수용", tone: "success" },
+  },
+  {
+    eta: "16:40",
+    targetEta: "17:10",
+    speed: "—",
+    berth: "3부두 B1",
+    acceptance: { label: "보류", tone: "error" },
+  },
+  {
+    eta: "17:20",
+    targetEta: "17:45",
+    speed: "12.4 → 10.8 kn",
+    berth: "4부두 A2",
+    acceptance: { label: "응답 대기", tone: "warning" },
+  },
+  {
+    eta: "18:10",
+    targetEta: "18:30",
+    speed: "15.0 → 11.6 kn",
+    berth: "4부두 A1",
+    acceptance: { label: "수용", tone: "success" },
+  },
+  {
+    eta: "19:00",
+    targetEta: "19:20",
+    speed: "11.8 kn 유지",
+    berth: "3부두 B3",
+    acceptance: { label: "미전송", tone: "neutral" },
+  },
+];
+
+function byDistanceToPort(a: MvpVessel, b: MvpVessel) {
+  return a.distance_to_port_nm - b.distance_to_port_nm;
+}
 
 const kstClock = new Intl.DateTimeFormat("en-GB", {
   hour: "2-digit",
@@ -59,12 +110,30 @@ const ACCEPTANCE_TONE: Record<ArrivalQueueItem["acceptance"]["tone"], StatusDotT
 const pierOf = (berth: string) => berth.split(" ")[0];
 
 export interface ArrivalTimelineCardProps {
-  items: ArrivalQueueItem[];
   berths: BerthStatus[];
-  total: number;
 }
 
-export function ArrivalTimelineCard({ items, berths, total }: ArrivalTimelineCardProps) {
+export function ArrivalTimelineCard({ berths }: ArrivalTimelineCardProps) {
+  const vesselsQuery = useQuery(mvpQueries.vessels());
+  // 선명은 보조 정보라 실패해도 목록은 MMSI 로 보여 줍니다.
+  const { data: ais } = useQuery(aisQueries.positions());
+  const names = useMemo(() => (ais ? toShipNameMap(ais) : new Map<number, string>()), [ais]);
+
+  const sortedVessels = useMemo(
+    () => (vesselsQuery.data ? [...vesselsQuery.data.vessels].sort(byDistanceToPort) : []),
+    [vesselsQuery.data],
+  );
+
+  const items: ArrivalQueueItem[] = sortedVessels
+    .slice(0, QUEUE_SLOTS.length)
+    .map((vessel, index) => ({
+      ...QUEUE_SLOTS[index],
+      order: index + 1,
+      vesselName: names.get(vessel.mmsi) ?? UNKNOWN_NAME,
+      imo: `MMSI ${vessel.mmsi}`,
+    }));
+  const total = sortedVessels.length;
+
   const nowMs = useNow();
   const { start, end } = timeWindow(items, berths);
   const span = end - start;
@@ -81,9 +150,13 @@ export function ArrivalTimelineCard({ items, berths, total }: ArrivalTimelineCar
         <h2 className="text-h4 whitespace-nowrap text-primary">입항 순서</h2>
         <p className="flex gap-2 text-body-sm whitespace-nowrap text-tertiary">
           <span>선석 현황과 함께</span>
-          <span>
-            {total}척 중 {items.length}척
-          </span>
+          {vesselsQuery.isPending && <span>불러오는 중</span>}
+          {vesselsQuery.isError && <span className="text-error">갱신 실패</span>}
+          {!vesselsQuery.isPending && !vesselsQuery.isError && (
+            <span>
+              {total}척 중 {items.length}척
+            </span>
+          )}
         </p>
         <span className="flex-1" />
         <Link
@@ -100,122 +173,130 @@ export function ArrivalTimelineCard({ items, berths, total }: ArrivalTimelineCar
         </Link>
       </div>
 
-      <div className="relative">
-        {/* 시간 축 */}
-        <div className="flex h-7 border-b border-default">
-          <div className="mr-4 w-48 shrink-0" />
-          <div className="relative mr-4 flex-1">
-            {hours.map((minutes, i) => (
-              <span
-                key={minutes}
-                className={cn(
-                  "absolute top-1 text-caption-sm whitespace-nowrap text-tertiary",
-                  i === 0 && "translate-x-0",
-                  i > 0 && i < hours.length - 1 && "-translate-x-1/2",
-                  i === hours.length - 1 && "-translate-x-full",
-                )}
-                style={{ left: `${((minutes - start) / span) * 100}%` }}
-              >
-                {formatClock(minutes)}
-              </span>
-            ))}
-          </div>
-        </div>
+      {vesselsQuery.isError && (
+        <CardMessage message="데이터를 불러오지 못했어요" onRetry={() => vesselsQuery.refetch()} />
+      )}
 
-        {/* 세로 눈금 · 지금 */}
-        <div className="pointer-events-none absolute top-7 right-4 bottom-0 left-52">
-          {hours.map((minutes) => (
-            <span
-              key={minutes}
-              className="absolute inset-y-0 w-px bg-gray-100"
-              style={{ left: `${((minutes - start) / span) * 100}%` }}
-            />
-          ))}
-          {nowVisible && (
-            <div
-              className="absolute inset-y-0 z-10 w-px bg-brand"
-              style={{ left: `${((nowMinutes - start) / span) * 100}%` }}
-            >
-              <span className="absolute top-0.5 left-1 text-caption-sm whitespace-nowrap text-brand">
-                지금 {formatClock(nowMinutes)}
-              </span>
-            </div>
-          )}
-        </div>
-
-        {berths.map((berth, index) => {
-          const next = berths[index + 1];
-          const arrivals = items.filter((item) => item.berth === berth.berth);
-          return (
-            <div
-              key={berth.berth}
-              className={cn(
-                "flex h-21",
-                next && "border-b",
-                next && pierOf(next.berth) !== pierOf(berth.berth)
-                  ? "border-gray-300"
-                  : "border-default",
-              )}
-            >
-              <div className="mr-4 flex w-48 shrink-0 flex-col gap-1 pt-5">
-                <div className="flex items-center gap-2">
-                  <p className="text-label-md whitespace-nowrap text-primary">{berth.berth}</p>
-                  <StatusDot tone={berthTone(berth)}>{berth.state}</StatusDot>
-                </div>
-                <p className="flex gap-2 text-caption-md whitespace-nowrap text-tertiary">
-                  {berth.availableAt ? (
-                    <>
-                      <span>~{berth.availableAt}</span>
-                      <span>{berth.progress}%</span>
-                    </>
-                  ) : (
-                    <span>가용</span>
-                  )}
-                </p>
-              </div>
-
+      {!vesselsQuery.isError && (
+        <>
+          <div className="relative">
+            {/* 시간 축 */}
+            <div className="flex h-7 border-b border-default">
+              <div className="mr-4 w-48 shrink-0" />
               <div className="relative mr-4 flex-1">
-                {berth.availableAt && (
+                {hours.map((minutes, i) => (
                   <span
-                    className="absolute top-13 left-0 h-2 rounded-xs bg-gray-200"
-                    style={{ width: `${pct(berth.plannedAt ?? berth.availableAt)}%` }}
-                  />
-                )}
-                {berth.plannedAt && berth.availableAt && (
-                  <span
-                    className="absolute top-13 h-2 rounded-xs bg-error"
-                    style={{
-                      left: `${pct(berth.plannedAt)}%`,
-                      width: `${pct(berth.availableAt) - pct(berth.plannedAt)}%`,
-                    }}
-                  />
-                )}
-                {arrivals.map((item) => (
-                  <ArrivalMarker key={item.imo} item={item} pct={pct} />
+                    key={minutes}
+                    className={cn(
+                      "absolute top-1 text-caption-sm whitespace-nowrap text-tertiary",
+                      i === 0 && "translate-x-0",
+                      i > 0 && i < hours.length - 1 && "-translate-x-1/2",
+                      i === hours.length - 1 && "-translate-x-full",
+                    )}
+                    style={{ left: `${((minutes - start) / span) * 100}%` }}
+                  >
+                    {formatClock(minutes)}
+                  </span>
                 ))}
               </div>
             </div>
-          );
-        })}
-      </div>
 
-      <div className="flex flex-wrap items-center gap-x-4.5 gap-y-2 border-t border-default pt-3">
-        <LegendEntry label="하역 중 (가용까지)">
-          <span className="h-1.5 w-4 rounded-full bg-gray-200" />
-        </LegendEntry>
-        <LegendEntry label="지연 예측">
-          <span className="h-1.5 w-4 rounded-full bg-error" />
-        </LegendEntry>
-        <LegendEntry label="ETA (현재 속도)">
-          <span className="size-2.5 rounded-full border-2 border-gray-900 bg-surface" />
-        </LegendEntry>
-        <LegendEntry label="Target ETA (권고)">
-          <span className="size-2.5 rounded-full bg-gray-900" />
-        </LegendEntry>
-        <LegendEntry label="보류">
-          <span className="size-2.5 rounded-full border-2 border-dashed border-error" />
-        </LegendEntry>
-      </div>
+            {/* 세로 눈금 · 지금 */}
+            <div className="pointer-events-none absolute top-7 right-4 bottom-0 left-52">
+              {hours.map((minutes) => (
+                <span
+                  key={minutes}
+                  className="absolute inset-y-0 w-px bg-gray-100"
+                  style={{ left: `${((minutes - start) / span) * 100}%` }}
+                />
+              ))}
+              {nowVisible && (
+                <div
+                  className="absolute inset-y-0 z-10 w-px bg-brand"
+                  style={{ left: `${((nowMinutes - start) / span) * 100}%` }}
+                >
+                  <span className="absolute top-0.5 left-1 text-caption-sm whitespace-nowrap text-brand">
+                    지금 {formatClock(nowMinutes)}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {berths.map((berth, index) => {
+              const next = berths[index + 1];
+              const arrivals = items.filter((item) => item.berth === berth.berth);
+              return (
+                <div
+                  key={berth.berth}
+                  className={cn(
+                    "flex h-21",
+                    next && "border-b",
+                    next && pierOf(next.berth) !== pierOf(berth.berth)
+                      ? "border-gray-300"
+                      : "border-default",
+                  )}
+                >
+                  <div className="mr-4 flex w-48 shrink-0 flex-col gap-1 pt-5">
+                    <div className="flex items-center gap-2">
+                      <p className="text-label-md whitespace-nowrap text-primary">{berth.berth}</p>
+                      <StatusDot tone={berthTone(berth)}>{berth.state}</StatusDot>
+                    </div>
+                    <p className="flex gap-2 text-caption-md whitespace-nowrap text-tertiary">
+                      {berth.availableAt ? (
+                        <>
+                          <span>~{berth.availableAt}</span>
+                          <span>{berth.progress}%</span>
+                        </>
+                      ) : (
+                        <span>가용</span>
+                      )}
+                    </p>
+                  </div>
+
+                  <div className="relative mr-4 flex-1">
+                    {berth.availableAt && (
+                      <span
+                        className="absolute top-13 left-0 h-2 rounded-xs bg-gray-200"
+                        style={{ width: `${pct(berth.plannedAt ?? berth.availableAt)}%` }}
+                      />
+                    )}
+                    {berth.plannedAt && berth.availableAt && (
+                      <span
+                        className="absolute top-13 h-2 rounded-xs bg-error"
+                        style={{
+                          left: `${pct(berth.plannedAt)}%`,
+                          width: `${pct(berth.availableAt) - pct(berth.plannedAt)}%`,
+                        }}
+                      />
+                    )}
+                    {arrivals.map((item) => (
+                      <ArrivalMarker key={item.imo} item={item} pct={pct} />
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-4.5 gap-y-2 border-t border-default pt-3">
+            <LegendEntry label="하역 중 (가용까지)">
+              <span className="h-1.5 w-4 rounded-full bg-gray-200" />
+            </LegendEntry>
+            <LegendEntry label="지연 예측">
+              <span className="h-1.5 w-4 rounded-full bg-error" />
+            </LegendEntry>
+            <LegendEntry label="ETA (현재 속도)">
+              <span className="size-2.5 rounded-full border-2 border-gray-900 bg-surface" />
+            </LegendEntry>
+            <LegendEntry label="Target ETA (권고)">
+              <span className="size-2.5 rounded-full bg-gray-900" />
+            </LegendEntry>
+            <LegendEntry label="보류">
+              <span className="size-2.5 rounded-full border-2 border-dashed border-error" />
+            </LegendEntry>
+          </div>
+        </>
+      )}
     </Card>
   );
 }
