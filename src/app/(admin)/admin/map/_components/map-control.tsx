@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
+import { Marker } from "react-map-gl/maplibre";
 
 import {
   Checkbox,
@@ -20,7 +21,7 @@ import { aisQueries, toShipNameMap } from "@/app/(admin)/admin/_api/ais";
 import { type MvpVessel, mvpQueries } from "@/app/(admin)/admin/_api/mvp";
 import { CardMessage } from "@/app/(admin)/admin/_components/card-message";
 import { toMapPoints } from "@/app/(admin)/admin/_components/dashboard/mappers";
-import { PORT_MAP, PortMapCanvas } from "@/app/(admin)/admin/_components/port-map";
+import { PortMap } from "@/app/(admin)/admin/_components/port-map";
 import { StatusDot, type StatusDotTone } from "@/app/(admin)/admin/_components/status-dot";
 import { formatKstTime } from "@/app/(admin)/admin/_lib/format";
 import { MAP_STATE_LABELS, REASON_LABELS, trustTone } from "@/app/(admin)/admin/_lib/reliability";
@@ -50,7 +51,7 @@ export function MapControl() {
   const names = useMemo(() => (ais ? toShipNameMap(ais) : EMPTY_NAMES), [ais]);
   const [hidden, setHidden] = useState<Set<MapMarkerStatus>>(() => new Set());
 
-  const allPoints = useMemo(() => (data ? toMapPoints(data.vessels, PORT_MAP.bounds) : []), [data]);
+  const allPoints = useMemo(() => (data ? toMapPoints(data.vessels) : []), [data]);
   const points = allPoints.filter((point) => !hidden.has(point.status) || point.id === selectedId);
   const countByStatus = (status: MapMarkerStatus) =>
     allPoints.filter((point) => point.status === status).length;
@@ -75,7 +76,7 @@ export function MapControl() {
 
   return (
     <div className="fixed inset-0 z-40 bg-page">
-      <PortMapCanvas
+      <PortMap
         points={points}
         markerSize="md"
         selectedId={selectedId}
@@ -83,17 +84,22 @@ export function MapControl() {
         className="size-full"
       >
         {selected && selectedPoint && (
-          <div
-            className="pointer-events-none absolute z-20 -mt-9 flex -translate-x-1/2 items-center gap-1.5 rounded-sm border border-default bg-surface px-2 py-1"
-            style={{ left: `${selectedPoint.x}%`, top: `${selectedPoint.y}%` }}
+          <Marker
+            longitude={selectedPoint.longitude}
+            latitude={selectedPoint.latitude}
+            anchor="bottom"
+            offset={[0, -14]}
+            style={{ pointerEvents: "none" }}
           >
-            <MapMarker status={selectedPoint.status} size="xs" />
-            <span className="text-caption-md whitespace-nowrap text-primary">
-              {vesselLabel(selected.mmsi, names)}
-            </span>
-          </div>
+            <div className="flex items-center gap-1.5 rounded-sm border border-default bg-surface px-2 py-1">
+              <MapMarker status={selectedPoint.status} size="xs" />
+              <span className="text-caption-md whitespace-nowrap text-primary">
+                {vesselLabel(selected.mmsi, names)}
+              </span>
+            </div>
+          </Marker>
         )}
-      </PortMapCanvas>
+      </PortMap>
 
       {overlay && (
         <div className="absolute inset-0 flex items-center justify-center bg-surface/60">

@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 import { buttonClassName, Card, LegendItem, MAP_MARKER_STATUSES } from "@/shared/ui";
 
-import { PortMapCanvas } from "@/app/(admin)/admin/_components/port-map";
+import { PortMap } from "@/app/(admin)/admin/_components/port-map";
 import type { VesselMapPoint } from "./types";
 
 export interface VesselMapCardProps {
@@ -36,7 +36,7 @@ export function VesselMapCard({
       </div>
 
       <div className="relative">
-        <PortMapCanvas points={points} className="h-70 rounded-2xl" />
+        <PortMap points={points} interactive={false} className="h-70 rounded-2xl" />
         {overlay && (
           <div className="absolute inset-0 flex items-center justify-center rounded-2xl bg-surface/70">
             {overlay}
