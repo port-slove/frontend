@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { type ReactNode, useRef, useState } from "react";
 
 import {
@@ -17,11 +17,11 @@ import {
   Toast,
   ToastStack,
 } from "@/shared/ui";
+import { authQueries } from "@/shared/api/auth";
 import { ApiError } from "@/shared/api/client";
 import { cn } from "@/shared/lib/cn";
 
 import { AI_LEVEL_LABELS } from "@/app/(admin)/admin/_api/ai-analysis";
-import { adminUserFixture } from "@/app/(admin)/admin/_fixtures";
 import { formatKstTime } from "@/app/(admin)/admin/_lib/format";
 import { aiSummary, ruleSummary, type ReviewItem } from "@/app/(admin)/admin/_lib/review";
 import {
@@ -171,7 +171,8 @@ export function VesselActionPanel({
   const [justRecorded, setJustRecorded] = useState<ReviewActionId | null>(null);
   const memoRef = useRef<HTMLTextAreaElement>(null);
 
-  const actor = adminUserFixture.name;
+  const { data: me } = useQuery(authQueries.me());
+  const actor = me?.name ?? "항만관리자";
   const option = ACTIONS.find((action) => action.id === selected) ?? ACTIONS[0];
 
   const mutation = useMutation({

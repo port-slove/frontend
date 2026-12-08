@@ -40,9 +40,9 @@ export function Segmented<T extends string>({
             aria-checked={active}
             onClick={() => onValueChange?.(option)}
             className={cn(
-              "relative h-8.5 px-3 text-label-md whitespace-nowrap",
+              "relative h-8.5 px-3 text-label-md whitespace-nowrap transition-colors first:rounded-l-md last:rounded-r-md",
               active
-                ? "z-10 bg-brand-subtle text-brand outline outline-1 -outline-offset-1 outline-brand"
+                ? "z-10 bg-brand-subtle text-brand ring-1 ring-brand ring-inset"
                 : "text-secondary hover:bg-page hover:text-primary",
             )}
           >

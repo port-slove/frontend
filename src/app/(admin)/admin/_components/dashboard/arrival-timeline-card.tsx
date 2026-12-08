@@ -6,60 +6,17 @@ import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 
 import { Card } from "@/shared/ui";
+import { opsQueries } from "@/shared/api/ops";
 import { cn } from "@/shared/lib/cn";
 import { useNow } from "@/shared/lib/use-now";
 
 import { aisQueries, toShipNameMap } from "@/app/(admin)/admin/_api/ais";
-import { mvpQueries, type MvpVessel } from "@/app/(admin)/admin/_api/mvp";
+import { mvpQueries } from "@/app/(admin)/admin/_api/mvp";
 import { CardMessage } from "@/app/(admin)/admin/_components/card-message";
 import { StatusDot, type StatusDotTone } from "@/app/(admin)/admin/_components/status-dot";
 import type { ArrivalQueueItem, BerthStatus } from "./types";
 
 const UNKNOWN_NAME = "선명 미수신";
-
-// ETA·Target ETA·속력 권고·배정 선석·수용 상태는 아직 실시간 추천 API가 없어
-// 당분간 자리값(slot)으로 둡니다. 선박 식별자(이름)만 실데이터로 채웁니다.
-const QUEUE_SLOTS: Omit<ArrivalQueueItem, "order" | "vesselName" | "imo">[] = [
-  {
-    eta: "16:05",
-    targetEta: "16:30",
-    speed: "13.6 → 11.6 kn",
-    berth: "3부두 B2",
-    acceptance: { label: "수용", tone: "success" },
-  },
-  {
-    eta: "16:40",
-    targetEta: "17:10",
-    speed: "—",
-    berth: "3부두 B1",
-    acceptance: { label: "보류", tone: "error" },
-  },
-  {
-    eta: "17:20",
-    targetEta: "17:45",
-    speed: "12.4 → 10.8 kn",
-    berth: "4부두 A2",
-    acceptance: { label: "응답 대기", tone: "warning" },
-  },
-  {
-    eta: "18:10",
-    targetEta: "18:30",
-    speed: "15.0 → 11.6 kn",
-    berth: "4부두 A1",
-    acceptance: { label: "수용", tone: "success" },
-  },
-  {
-    eta: "19:00",
-    targetEta: "19:20",
-    speed: "11.8 kn 유지",
-    berth: "3부두 B3",
-    acceptance: { label: "미전송", tone: "neutral" },
-  },
-];
-
-function byDistanceToPort(a: MvpVessel, b: MvpVessel) {
-  return a.distance_to_port_nm - b.distance_to_port_nm;
-}
 
 const kstClock = new Intl.DateTimeFormat("en-GB", {
   hour: "2-digit",
@@ -86,6 +43,9 @@ function timeWindow(items: ArrivalQueueItem[], berths: BerthStatus[]) {
   ]
     .filter((time): time is string => time !== undefined && /^\d{2}:\d{2}$/.test(time))
     .map(toMinutes);
+  if (times.length === 0) {
+    return { start: 14 * 60, end: 19 * 60 };
+  }
   // 가장 이른 시각 앞에 1시간 여유를 둡니다.
   const start = Math.floor((Math.min(...times) - 60) / 60) * 60;
   const end = Math.max(start + 60, Math.ceil(Math.max(...times) / 60) * 60);
@@ -109,30 +69,48 @@ const ACCEPTANCE_TONE: Record<ArrivalQueueItem["acceptance"]["tone"], StatusDotT
 
 const pierOf = (berth: string) => berth.split(" ")[0];
 
-export interface ArrivalTimelineCardProps {
-  berths: BerthStatus[];
-}
-
-export function ArrivalTimelineCard({ berths }: ArrivalTimelineCardProps) {
+export function ArrivalTimelineCard() {
   const vesselsQuery = useQuery(mvpQueries.vessels());
+  const timelineQuery = useQuery(opsQueries.berthTimeline());
   // 선명은 보조 정보라 실패해도 목록은 MMSI 로 보여 줍니다.
   const { data: ais } = useQuery(aisQueries.positions());
   const names = useMemo(() => (ais ? toShipNameMap(ais) : new Map<number, string>()), [ais]);
 
-  const sortedVessels = useMemo(
-    () => (vesselsQuery.data ? [...vesselsQuery.data.vessels].sort(byDistanceToPort) : []),
-    [vesselsQuery.data],
+  const berths: BerthStatus[] = useMemo(
+    () =>
+      (timelineQuery.data?.berths ?? []).map((entry) => ({
+        berth: entry.berth,
+        state: entry.state,
+        availableAt: entry.available_at ?? undefined,
+        plannedAt: entry.planned_at ?? undefined,
+        progress: entry.progress,
+        delayed: entry.delayed,
+      })),
+    [timelineQuery.data],
   );
 
-  const items: ArrivalQueueItem[] = sortedVessels
-    .slice(0, QUEUE_SLOTS.length)
-    .map((vessel, index) => ({
-      ...QUEUE_SLOTS[index],
-      order: index + 1,
-      vesselName: names.get(vessel.mmsi) ?? UNKNOWN_NAME,
-      imo: `MMSI ${vessel.mmsi}`,
-    }));
-  const total = sortedVessels.length;
+  const items: ArrivalQueueItem[] = useMemo(
+    () =>
+      (timelineQuery.data?.berths ?? []).flatMap((entry) => {
+        if (!entry.vessel) return [];
+        const numericMmsi = Number(entry.vessel.mmsi);
+        const liveName = Number.isFinite(numericMmsi) ? names.get(numericMmsi) : undefined;
+        return [
+          {
+            order: entry.vessel.order,
+            vesselName: liveName ?? entry.vessel.vessel_name ?? UNKNOWN_NAME,
+            imo: `MMSI ${entry.vessel.mmsi}`,
+            eta: entry.vessel.eta,
+            targetEta: entry.vessel.target_eta,
+            speed: entry.vessel.speed,
+            berth: entry.berth,
+            acceptance: entry.vessel.acceptance,
+          },
+        ];
+      }),
+    [timelineQuery.data, names],
+  );
+  const total = vesselsQuery.data?.vessels.length ?? items.length;
 
   const nowMs = useNow();
   const { start, end } = timeWindow(items, berths);

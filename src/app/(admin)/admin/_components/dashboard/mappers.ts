@@ -77,13 +77,30 @@ export interface MapBounds {
   east: number;
 }
 
-export function toMapPoints(vessels: MvpVessel[], bounds: MapBounds): VesselMapPoint[] {
+export function toMapPoints(vessels: MvpVessel[], bounds?: MapBounds): VesselMapPoint[] {
   return vessels.flatMap((vessel) => {
     const { latitude, longitude } = vessel.position;
-    const x = ((longitude - bounds.west) / (bounds.east - bounds.west)) * 100;
-    const y = ((bounds.north - latitude) / (bounds.north - bounds.south)) * 100;
-    if (x < 0 || x > 100 || y < 0 || y > 100) return [];
-    return [{ id: String(vessel.mmsi), status: MAP_STATE_LABELS[vessel.map_state], x, y }];
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return [];
+    if (latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) return [];
+    if (
+      bounds &&
+      (latitude < bounds.south ||
+        latitude > bounds.north ||
+        longitude < bounds.west ||
+        longitude > bounds.east)
+    ) {
+      return [];
+    }
+    return [
+      {
+        id: String(vessel.mmsi),
+        status: MAP_STATE_LABELS[vessel.map_state],
+        latitude,
+        longitude,
+        sogKn: vessel.sog_kn,
+        cogDeg: vessel.cog_deg,
+      },
+    ];
   });
 }
 

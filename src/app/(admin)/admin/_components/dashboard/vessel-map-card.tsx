@@ -36,7 +36,12 @@ export function VesselMapCard({
       </div>
 
       <div className="relative">
-        <PortMapCanvas points={points} className="h-70 rounded-2xl" />
+        <PortMapCanvas
+          points={points}
+          zoomControl={false}
+          defaultZoom={10}
+          className="h-70 rounded-2xl"
+        />
         {overlay && (
           <div className="absolute inset-0 flex items-center justify-center rounded-2xl bg-surface/70">
             {overlay}
