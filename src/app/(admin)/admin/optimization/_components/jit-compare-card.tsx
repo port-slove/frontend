@@ -1,18 +1,48 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
 import { Button, Card, Chip, ConfirmDialog } from "@/shared/ui";
 import { ApiError } from "@/shared/api/client";
-import { JIT_SCENARIO, jitQueries } from "../_api/jit";
+import { aisQueries, toShipNameMap } from "@/app/(admin)/admin/_api/ais";
+import { CardMessage } from "@/app/(admin)/admin/_components/card-message";
+import {
+  ASSUMED_WEATHER,
+  CO2_T_PER_FUEL_T,
+  liveVesselJitQueries,
+  pickNearestVessel,
+  realVesselQueries,
+  type RealVessel,
+} from "../_api/live-vessel-jit";
 import { HoldToast } from "./hold-toast";
 import { JitCompareTable, type JitCompareValues } from "./jit-compare-table";
 import { PanelHeader } from "./panel-header";
 import { VSR_LIMIT_KN } from "./vsr";
 
-const VESSEL_NAME = "HANBIT PIONEER";
-const BERTH_LABEL = "3부두 B2";
+const UNKNOWN_NAME = "선명 미수신";
+
+// enabled: false 일 때 queryOptions 타입을 맞추기 위한 자리값(실제 호출되지 않음)
+const PLACEHOLDER_VESSEL: RealVessel = {
+  mmsi: 0,
+  port_code: "incheon",
+  source_mode: "live",
+  position: { latitude: 0, longitude: 0 },
+  sog_kn: 0,
+  cog_deg: 0,
+  received_at_utc: new Date(0).toISOString(),
+  freshness: "stale",
+  distance_to_port_nm: 0,
+  map_state: "stationary",
+  reliability: {
+    score: 0,
+    status: "unknown",
+    anomaly: false,
+    reasons: [],
+    observation_count: 0,
+    rule_version: "n/a",
+  },
+};
 
 function formatTime(iso: string | null) {
   if (!iso) return "—";
@@ -45,16 +75,28 @@ function WeatherItem({ label, value, tone }: { label: string; value: string; ton
 
 export function JitCompareCard() {
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const { data, isPending, error } = useQuery(jitQueries.recommendation());
+
+  const vesselsQuery = useQuery(realVesselQueries.incheon());
+  // 선명은 보조 정보라 실패해도 카드는 MMSI 로 보여 줍니다.
+  const { data: ais } = useQuery(aisQueries.positions());
+  const names = useMemo(() => (ais ? toShipNameMap(ais) : new Map<number, string>()), [ais]);
+
+  const vessel = vesselsQuery.data ? pickNearestVessel(vesselsQuery.data.vessels) : null;
+  const vesselName = vessel ? (names.get(vessel.mmsi) ?? UNKNOWN_NAME) : null;
+
+  const { data, isPending, error } = useQuery({
+    ...liveVesselJitQueries.recommendation(vessel ?? PLACEHOLDER_VESSEL),
+    enabled: vessel !== null,
+  });
 
   const current: JitCompareValues | null =
-    data && data.current_fuel_t !== null
+    data && vessel && data.current_fuel_t !== null
       ? {
-          speed: JIT_SCENARIO.currentSpeedKn.toFixed(1),
+          speed: vessel.sog_kn.toFixed(1),
           arrival: formatTime(data.eta),
           wait: formatMinutes(data.current_wait_hours),
           fuel: `${data.current_fuel_t.toFixed(1)} t`,
-          co2: `${(data.current_fuel_t * JIT_SCENARIO.co2TPerFuelT).toFixed(1)} tCO₂`,
+          co2: `${(data.current_fuel_t * CO2_T_PER_FUEL_T).toFixed(1)} tCO₂`,
         }
       : null;
 
@@ -65,7 +107,7 @@ export function JitCompareCard() {
           arrival: formatTime(data.target_eta),
           wait: formatMinutes(data.recommended_wait_hours),
           fuel: `${data.recommended_fuel_t.toFixed(1)} t`,
-          co2: `${(data.recommended_fuel_t * JIT_SCENARIO.co2TPerFuelT).toFixed(1)} tCO₂`,
+          co2: `${(data.recommended_fuel_t * CO2_T_PER_FUEL_T).toFixed(1)} tCO₂`,
         }
       : null;
 
@@ -81,18 +123,38 @@ export function JitCompareCard() {
       <PanelHeader
         title="JIT 권고 비교"
         aside={
-          <Chip variant="status" tone="dark">
-            {VESSEL_NAME}
-          </Chip>
+          vesselName && (
+            <Chip variant="status" tone="dark">
+              {vesselName}
+            </Chip>
+          )
         }
       />
-      <p className="flex flex-wrap gap-x-2.5 text-caption-md text-tertiary">
-        <span>Target ETA {data?.target_eta ? formatTime(data.target_eta) : "계산 중"}</span>
-        <span>{BERTH_LABEL} 가용 시각 기준</span>
-      </p>
+      {vessel && (
+        <p className="flex flex-wrap gap-x-2.5 text-caption-md text-tertiary">
+          <span>MMSI {vessel.mmsi}</span>
+          <span>항만까지 {vessel.distance_to_port_nm.toFixed(2)}nm</span>
+          <span>Target ETA {data?.target_eta ? formatTime(data.target_eta) : "계산 중"}</span>
+        </p>
+      )}
 
-      {isPending && <p className="text-body-sm text-secondary">권고 계산 중...</p>}
-      {error && (
+      {vesselsQuery.isPending && <p className="text-body-sm text-secondary">선박 조회 중...</p>}
+      {vesselsQuery.error && (
+        <p className="text-body-sm text-error">
+          {vesselsQuery.error instanceof ApiError
+            ? vesselsQuery.error.message
+            : "선박 목록을 불러오지 못했습니다"}
+        </p>
+      )}
+      {vesselsQuery.data && !vessel && (
+        <CardMessage
+          message="JIT 권고를 계산할 실제 선박이 없어요"
+          onRetry={() => vesselsQuery.refetch()}
+        />
+      )}
+
+      {vessel && isPending && <p className="text-body-sm text-secondary">권고 계산 중...</p>}
+      {vessel && error && (
         <p className="text-body-sm text-error">
           {error instanceof ApiError ? error.message : "권고 계산에 실패했습니다"}
         </p>
@@ -123,11 +185,11 @@ export function JitCompareCard() {
       <div className="flex w-full flex-col gap-2">
         <p className="text-caption-md text-secondary">반영된 기상 보정 조건</p>
         <div className="flex w-full flex-wrap gap-x-4 gap-y-1.5">
-          <WeatherItem label="풍속" value={`${JIT_SCENARIO.windSpeedMps.toFixed(1)} m/s`} />
-          <WeatherItem label="파고" value={`${JIT_SCENARIO.waveHeightM.toFixed(2)} m`} />
+          <WeatherItem label="풍속" value={`${ASSUMED_WEATHER.windSpeedMps.toFixed(1)} m/s`} />
+          <WeatherItem label="파고" value={`${ASSUMED_WEATHER.waveHeightM.toFixed(2)} m`} />
           <WeatherItem
             label="조류(항로방향)"
-            value={`${JIT_SCENARIO.currentAlongTrackKn.toFixed(2)} kn`}
+            value={`${ASSUMED_WEATHER.currentAlongTrackKn.toFixed(2)} kn`}
           />
           {data?.weather_speed_loss_fraction != null && (
             <WeatherItem
@@ -177,15 +239,15 @@ export function JitCompareCard() {
 
       <HoldToast />
 
-      {confirmOpen && recommended && (
+      {confirmOpen && recommended && vessel && (
         <div className="fixed inset-0 z-30 flex items-center justify-center bg-black/40">
           <ConfirmDialog
             layout="compact"
-            title={`${VESSEL_NAME}에 권고를 전송할까요?`}
+            title={`${vesselName ?? `MMSI ${vessel.mmsi}`}에 권고를 전송할까요?`}
             description={[
               `권고 ${recommended.speed} kn`,
               `Target ETA ${recommended.arrival}`,
-              BERTH_LABEL,
+              `MMSI ${vessel.mmsi}`,
             ]}
             confirmLabel="전송"
             onCancel={() => setConfirmOpen(false)}
