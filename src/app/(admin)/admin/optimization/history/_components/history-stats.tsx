@@ -1,5 +1,9 @@
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
+
+import { opsQueries } from "@/shared/api/ops";
 import { cn } from "@/shared/lib/cn";
-import { HISTORY_STATS } from "./history-mock-data";
 
 // 값 색: 결과 유형별 상태색
 const VALUE_TONE: Record<string, string> = {
@@ -13,14 +17,17 @@ const SUB_TONE: Record<string, string> = {
 };
 
 export function HistoryStats() {
+  const { data } = useQuery(opsQueries.recommendationHistory());
+  const stats = data?.stats ?? [];
+
   return (
     <div className="flex w-full items-stretch rounded-2xl bg-surface">
-      {HISTORY_STATS.map((stat, index) => (
+      {stats.map((stat, index) => (
         <div
           key={stat.label}
           className={cn(
             "flex min-w-0 flex-1 flex-col gap-1 px-6 py-5",
-            index < HISTORY_STATS.length - 1 && "border-r border-default",
+            index < stats.length - 1 && "border-r border-default",
           )}
         >
           <p className="text-caption-md whitespace-nowrap text-secondary">{stat.label}</p>

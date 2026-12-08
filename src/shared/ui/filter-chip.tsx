@@ -1,5 +1,6 @@
 "use client";
 
+import { X } from "lucide-react";
 import type { ComponentProps } from "react";
 
 import { cn } from "@/shared/lib/cn";
@@ -27,14 +28,7 @@ export function FilterChip({ field, value, onRemove, className, ...props }: Filt
         onClick={onRemove}
         className="flex size-3 shrink-0 items-center justify-center text-brand"
       >
-        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden>
-          <path
-            d="M3 3l6 6M9 3 3 9"
-            stroke="currentColor"
-            strokeWidth="1.2"
-            strokeLinecap="round"
-          />
-        </svg>
+        <X size={12} strokeWidth={1.75} aria-hidden />
       </button>
     </div>
   );

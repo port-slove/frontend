@@ -15,10 +15,11 @@ export interface DashboardKpi {
 export interface VesselMapPoint {
   id: string;
   status: MapMarkerStatus;
-  /** 지도 영역 기준 가로 위치 (0~100 %) */
-  x: number;
-  /** 지도 영역 기준 세로 위치 (0~100 %) */
-  y: number;
+  latitude: number;
+  longitude: number;
+  label?: string;
+  sogKn?: number;
+  cogDeg?: number;
   highlighted?: boolean;
 }
 

@@ -1,6 +1,9 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { usePathname, useRouter } from "next/navigation";
+
+import { authQueries } from "@/shared/api/auth";
 
 import {
   BellIcon,
@@ -13,6 +16,7 @@ import {
   SidebarLabel,
   sidebarNavItemClassName,
   TargetIcon,
+  UserIcon,
 } from "@/shared/ui";
 import { useSidebarCollapsed } from "@/shared/lib/use-sidebar-collapsed";
 
@@ -24,6 +28,7 @@ const NAV_ITEMS: readonly SidebarItem[] = [
   { label: "선석 스케줄", href: "/admin/berths", icon: <CalendarIcon /> },
   { label: "입항 최적화", href: "/admin/optimization", icon: <ClockIcon /> },
   { label: "신뢰도 검사", href: "/admin/reliability", icon: <ShieldCheckIcon /> },
+  { label: "계정 · 권한 관리", href: "/admin/users", icon: <UserIcon /> },
 ];
 
 function activeHrefFromPathname(pathname: string) {
@@ -34,12 +39,14 @@ function activeHrefFromPathname(pathname: string) {
 }
 
 export interface AdminSidebarProps {
-  userName: string;
+  userName?: string;
 }
 
 export function AdminSidebar({ userName }: AdminSidebarProps) {
   const router = useRouter();
   const pathname = usePathname();
+  const { data: me } = useQuery(authQueries.me());
+  const resolvedUserName = me?.name ?? userName ?? "항만관리자";
   const [collapsed, setCollapsed] = useSidebarCollapsed();
   const notifications = useNotificationMenu();
   const { open, toggle, close } = notifications;
@@ -55,7 +62,7 @@ export function AdminSidebar({ userName }: AdminSidebarProps) {
         onSearchSubmit={(query) =>
           router.push(query ? `/admin/vessels?q=${encodeURIComponent(query)}` : "/admin/vessels")
         }
-        userName={userName}
+        userName={resolvedUserName}
         footer={
           <button
             type="button"

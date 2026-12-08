@@ -1,6 +1,9 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { usePathname } from "next/navigation";
+
+import { authQueries } from "@/shared/api/auth";
 
 import {
   BellIcon,
@@ -25,13 +28,18 @@ function activeHrefFromPathname(pathname: string) {
 }
 
 export interface CaptainSidebarProps {
-  userName: string;
+  userName?: string;
   userSubtitle?: string;
 }
 
 export function CaptainSidebar({ userName, userSubtitle }: CaptainSidebarProps) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useSidebarCollapsed();
+  const { data: me } = useQuery(authQueries.me());
+  const resolvedUserName = me?.name ?? userName ?? "선장";
+  const resolvedSubtitle = me?.vessel_mmsi
+    ? `MMSI ${me.vessel_mmsi}`
+    : (userSubtitle ?? "선박 운항");
 
   return (
     <div className="sticky top-0 flex h-screen shrink-0">
@@ -41,8 +49,8 @@ export function CaptainSidebar({ userName, userSubtitle }: CaptainSidebarProps) 
         items={NAV_ITEMS}
         activeHref={activeHrefFromPathname(pathname)}
         showSearch={false}
-        userName={userName}
-        userSubtitle={userSubtitle}
+        userName={resolvedUserName}
+        userSubtitle={resolvedSubtitle}
         footer={
           // TODO: 선박 알림 API 가 생기면 알림 패널을 연결합니다.
           <button

@@ -10,7 +10,6 @@ import {
   KpiSection,
   VesselMapSection,
 } from "./_components/dashboard/dashboard-sections";
-import { dashboardFixture as data } from "./_fixtures";
 
 export default function Page() {
   return (
@@ -30,8 +29,7 @@ export default function Page() {
       <AlertsSection />
 
       <div className="flex items-stretch gap-5">
-        {/* TODO: 선석 가용 시각·선박 제원을 받을 API 가 생기면 POST /v1/mvp/recommendations 로 연동 */}
-        <ArrivalTimelineCard berths={data.berths} />
+        <ArrivalTimelineCard />
         <Suspense fallback={<div className="w-90 shrink-0" />}>
           <VesselMapSection />
         </Suspense>

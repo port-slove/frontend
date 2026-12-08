@@ -38,8 +38,40 @@ export const apiClient = axios.create({
   headers: { "Content-Type": "application/json" },
 });
 
+const TOKEN_STORAGE_KEY = "popo_access_token";
+
+export function getAccessToken(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.sessionStorage.getItem(TOKEN_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setAccessToken(token: string) {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.setItem(TOKEN_STORAGE_KEY, token);
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function clearAccessToken() {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
+
 apiClient.interceptors.request.use((config) => {
-  // TODO: 인증 방식(쿠키 / Bearer 토큰)이 정해지면 여기서 Authorization 헤더를 붙입니다.
+  const token = getAccessToken();
+  if (token && !config.headers.Authorization) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
   return config;
 });
 
@@ -49,7 +81,9 @@ apiClient.interceptors.response.use(
     const status = error.response?.status ?? null;
     const body = error.response?.data;
 
-    // TODO: 401 응답 시 토큰 재발급 또는 로그인 페이지 이동 처리
+    if (status === 401) {
+      clearAccessToken();
+    }
     return Promise.reject(new ApiError(messageFrom(body) ?? error.message, status, body?.code));
   },
 );

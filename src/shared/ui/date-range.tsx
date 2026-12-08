@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { ComponentProps } from "react";
 
 import { cn } from "@/shared/lib/cn";
@@ -9,20 +10,6 @@ export interface DateRangeProps extends Omit<ComponentProps<"div">, "children"> 
   range: string;
   onPrev?: () => void;
   onNext?: () => void;
-}
-
-function Chevron({ direction }: { direction: "left" | "right" }) {
-  return (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>
-      <path
-        d={direction === "left" ? "M10 4 6 8l4 4" : "M6 4l4 4-4 4"}
-        stroke="currentColor"
-        strokeWidth="1.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
 }
 
 export function DateRange({ range, onPrev, onNext, className, ...props }: DateRangeProps) {
@@ -35,12 +22,12 @@ export function DateRange({ range, onPrev, onNext, className, ...props }: DateRa
       {...props}
     >
       <button type="button" aria-label="이전" onClick={onPrev} className="text-secondary">
-        <Chevron direction="left" />
+        <ChevronLeft size={16} strokeWidth={1.75} aria-hidden />
       </button>
       <CalendarIcon className="size-4 shrink-0 text-secondary" />
       <span className="text-label-md whitespace-nowrap">{range}</span>
       <button type="button" aria-label="다음" onClick={onNext} className="text-secondary">
-        <Chevron direction="right" />
+        <ChevronRight size={16} strokeWidth={1.75} aria-hidden />
       </button>
     </div>
   );
