@@ -8,9 +8,9 @@ import { cn } from "@/shared/lib/cn";
 import type { VesselMapPoint } from "./dashboard/types";
 
 export const PORT_MAP = {
-  name: "부산항",
-  /** 북항과 신항이 함께 보이는 위치 */
-  center: { longitude: 128.98, latitude: 35.08 },
+  name: "인천항",
+  /** 내항·신항과 남서쪽 입항 항로가 함께 보이는 위치 */
+  center: { longitude: 126.55, latitude: 37.4 },
 } as const;
 
 export interface PortMapProps {
