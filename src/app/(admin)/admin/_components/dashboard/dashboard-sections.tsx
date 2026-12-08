@@ -16,7 +16,6 @@ import { resolvingRecord, useReviewActions } from "@/app/(admin)/admin/_lib/revi
 import { useReviewItems } from "@/app/(admin)/admin/_lib/use-review-items";
 import { AlertsCard } from "./alerts-card";
 import { CardMessage } from "@/app/(admin)/admin/_components/card-message";
-import { PORT_MAP } from "@/app/(admin)/admin/_components/port-map";
 import { KpiRow } from "./kpi-row";
 import { toDashboardAlert, toDashboardKpis, toMapPoints, toSeaState } from "./mappers";
 import { SeaStatePanel } from "./sea-state-card";
@@ -81,7 +80,7 @@ export function KpiSection() {
 export function VesselMapSection() {
   const { data, isPending, refetch } = useQuery(mvpQueries.vessels());
   const highlightId = useSearchParams().get("vessel");
-  const points = (data ? toMapPoints(data.vessels, PORT_MAP.bounds) : []).map((point) => ({
+  const points = (data ? toMapPoints(data.vessels) : []).map((point) => ({
     ...point,
     highlighted: point.id === highlightId,
   }));

@@ -70,20 +70,13 @@ export function toDashboardKpis(kpis: MvpKpis, aiAlertCount: number | null): Das
   ];
 }
 
-export interface MapBounds {
-  north: number;
-  south: number;
-  west: number;
-  east: number;
-}
-
-export function toMapPoints(vessels: MvpVessel[], bounds: MapBounds): VesselMapPoint[] {
+export function toMapPoints(vessels: MvpVessel[]): VesselMapPoint[] {
   return vessels.flatMap((vessel) => {
     const { latitude, longitude } = vessel.position;
-    const x = ((longitude - bounds.west) / (bounds.east - bounds.west)) * 100;
-    const y = ((bounds.north - latitude) / (bounds.north - bounds.south)) * 100;
-    if (x < 0 || x > 100 || y < 0 || y > 100) return [];
-    return [{ id: String(vessel.mmsi), status: MAP_STATE_LABELS[vessel.map_state], x, y }];
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return [];
+    return [
+      { id: String(vessel.mmsi), status: MAP_STATE_LABELS[vessel.map_state], longitude, latitude },
+    ];
   });
 }
 
