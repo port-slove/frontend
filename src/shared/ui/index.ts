@@ -96,4 +96,5 @@ export {
 export { SendIcon } from "./icons";
 export { BroadcastIcon } from "./icons";
 export { ChevronLeftIcon } from "./icons";
+export { ChevronRightIcon } from "./icons";
 export { type MapMarkerSize } from "./map-marker";

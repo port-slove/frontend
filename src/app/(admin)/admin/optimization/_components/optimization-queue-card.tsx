@@ -1,9 +1,9 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
-import { Card, Chip, type ChipTone } from "@/shared/ui";
+import { Card, Chip, ChevronLeftIcon, ChevronRightIcon, type ChipTone } from "@/shared/ui";
 import { cn } from "@/shared/lib/cn";
 import { ApiError } from "@/shared/api/client";
 import { aisQueries, toShipNameMap } from "@/app/(admin)/admin/_api/ais";
@@ -14,6 +14,7 @@ import {
   MAX_SIMULATED_VESSELS,
   type PlannedCall,
 } from "../_api/arrival-order";
+import { isJitEligible } from "../_api/live-vessel-jit";
 import { PanelHeader } from "./panel-header";
 import { VSR_LIMIT_KN } from "./vsr";
 
@@ -54,15 +55,30 @@ interface Row {
   order: number;
   mmsi: number;
   name: string;
-  eta: string;
-  etaIso: string;
   /** 선석 작업 시작 시각 = 대기 없이 도착해야 하는 목표 시각 */
+  eta: string | null;
   targetEta: string | null;
   berth: string | null;
   wait: string | null;
-  /** 선박 목록에서 찾지 못하면 null (속도·VSR 표시 안 함) */
-  speedKn: number | null;
-  acceptance: Acceptance;
+  speedKn: number;
+  /** null = 선석 배정 시뮬레이션 대상이 아직 아님(대기열 상위 몇 척만 계산) */
+  acceptance: Acceptance | null;
+  /** JIT 권고 계산 대상(항해 중 + 최근 관측 + 3kn 이상)인지. 대상이어도 실제 계산은
+   *  허용 속도 범위를 벗어나면(infeasible) 실패할 수 있어 "가능"이 아니라 "대상"으로 표시합니다. */
+  jitEligible: boolean;
+}
+
+const PAGE_SIZE = 10;
+/** 현재 페이지를 중심으로 보여줄 페이지 번호 버튼 개수 */
+const PAGE_WINDOW_SIZE = 5;
+
+function pageWindow(current: number, total: number) {
+  if (total <= PAGE_WINDOW_SIZE) return Array.from({ length: total }, (_, i) => i + 1);
+  const half = Math.floor(PAGE_WINDOW_SIZE / 2);
+  let start = Math.max(1, current - half);
+  const end = Math.min(total, start + PAGE_WINDOW_SIZE - 1);
+  start = Math.max(1, end - PAGE_WINDOW_SIZE + 1);
+  return Array.from({ length: end - start + 1 }, (_, i) => start + i);
 }
 
 const COLUMNS = [
@@ -72,6 +88,7 @@ const COLUMNS = [
   { key: "target", label: "Target ETA", className: "w-20" },
   { key: "speed", label: "현재 속도/선석", className: "w-40" },
   { key: "vsr", label: "VSR", className: "w-20" },
+  { key: "jit", label: "JIT", className: "w-16" },
   { key: "acceptance", label: "수용 상태", className: "w-20" },
 ] as const;
 
@@ -85,64 +102,58 @@ export function OptimizationQueueCard({ selectedMmsi, onSelectMmsi }: Optimizati
   // 선명은 보조 정보라 실패해도 목록은 MMSI 로 보여 줍니다.
   const { data: ais } = useQuery(aisQueries.positions());
   const names = useMemo(() => (ais ? toShipNameMap(ais) : new Map<number, string>()), [ais]);
+  const [page, setPage] = useState(1);
 
   const sortedVessels = useMemo(
     () => (vesselsQuery.data ? [...vesselsQuery.data.vessels].sort(byDistanceToPort) : []),
     [vesselsQuery.data],
   );
+  // 선석 후보가 3곳뿐이라 실제 배정 시뮬레이션은 대기열 상위 몇 척만 백엔드에 보냅니다.
   const simulatedVessels = sortedVessels.slice(0, MAX_SIMULATED_VESSELS);
-  const heldVessel = sortedVessels[MAX_SIMULATED_VESSELS];
-  const vesselByMmsi = new Map(sortedVessels.map((v) => [v.mmsi, v]));
 
-  const { data, isPending, error } = useQuery(arrivalOrderQueries.plan(simulatedVessels));
+  const { data, error: planError } = useQuery(arrivalOrderQueries.plan(simulatedVessels));
 
-  const rows: Row[] = [];
-  if (data) {
-    for (const call of data.calls as PlannedCall[]) {
-      const mmsi = Number(call.ship_id);
-      rows.push({
-        order: 0,
-        mmsi,
-        name: names.get(mmsi) ?? UNKNOWN_NAME,
-        eta: formatTime(call.eta),
-        etaIso: call.eta,
-        targetEta: formatTime(call.starts_at),
-        berth: formatBerth(call.berth_id),
-        wait: formatWait(call.wait_hours),
-        speedKn: vesselByMmsi.get(mmsi)?.sog_kn ?? null,
-        acceptance: data.incompatible_ship_ids.includes(call.ship_id) ? "배정 불가" : "배정 완료",
-      });
-    }
-    if (heldVessel) {
-      const heldEta = new Date(new Date(data.computed_at).getTime() + 125 * 60_000).toISOString();
-      rows.push({
-        order: 0,
-        mmsi: heldVessel.mmsi,
-        name: names.get(heldVessel.mmsi) ?? UNKNOWN_NAME,
-        eta: formatTime(heldEta),
-        etaIso: heldEta,
-        targetEta: null,
-        berth: null,
-        wait: null,
-        speedKn: heldVessel.sog_kn,
-        acceptance: "보류",
-      });
-    }
-    rows.sort((a, b) => Date.parse(a.etaIso) - Date.parse(b.etaIso));
-    rows.forEach((row, i) => {
-      row.order = i + 1;
-    });
-  }
+  const callByMmsi = useMemo(() => {
+    const map = new Map<number, PlannedCall>();
+    if (data) for (const call of data.calls as PlannedCall[]) map.set(Number(call.ship_id), call);
+    return map;
+  }, [data]);
 
-  const pending = vesselsQuery.isPending || (simulatedVessels.length > 0 && isPending);
-  const queryError = vesselsQuery.error ?? error;
+  // 대기열 전체(거리순)를 보여주되, 선석 배정이 계산된 상위 몇 척만 ETA·선석·수용 상태를 채웁니다.
+  const rows: Row[] = sortedVessels.map((vessel, index) => {
+    const call = callByMmsi.get(vessel.mmsi);
+    return {
+      order: index + 1,
+      mmsi: vessel.mmsi,
+      name: names.get(vessel.mmsi) ?? UNKNOWN_NAME,
+      eta: call ? formatTime(call.eta) : null,
+      targetEta: call ? formatTime(call.starts_at) : null,
+      berth: call ? formatBerth(call.berth_id) : null,
+      wait: call ? formatWait(call.wait_hours) : null,
+      speedKn: vessel.sog_kn,
+      acceptance: call
+        ? data!.incompatible_ship_ids.includes(call.ship_id)
+          ? "배정 불가"
+          : "배정 완료"
+        : null,
+      jitEligible: isJitEligible(vessel),
+    };
+  });
+
+  const assignedCount = rows.filter((row) => row.acceptance !== null).length;
+  const pending = vesselsQuery.isPending;
+  const queryError = vesselsQuery.error;
+
+  const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pageRows = rows.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   return (
     <Card variant="flat" className="gap-2">
       <PanelHeader
         title="입항 순서"
         meta={
-          data && vesselsQuery.data ? `${sortedVessels.length}척 중 ${rows.length}척` : undefined
+          vesselsQuery.data ? `전체 ${rows.length}척 · 선석 배정 ${assignedCount}척` : undefined
         }
         aside={
           <p className="text-caption-md whitespace-nowrap text-tertiary">
@@ -151,7 +162,7 @@ export function OptimizationQueueCard({ selectedMmsi, onSelectMmsi }: Optimizati
         }
       />
 
-      {pending && <p className="py-2 text-body-sm text-secondary">배정 계산 중...</p>}
+      {pending && <p className="py-2 text-body-sm text-secondary">선박 조회 중...</p>}
       {queryError && (
         <p className="py-2 text-body-sm text-error">
           {queryError instanceof ApiError ? queryError.message : "입항 순서를 불러오지 못했습니다"}
@@ -162,80 +173,139 @@ export function OptimizationQueueCard({ selectedMmsi, onSelectMmsi }: Optimizati
       )}
 
       {rows.length > 0 && (
-        <table className="w-full table-fixed">
-          <thead>
-            <tr>
-              {COLUMNS.map((column, index) => (
-                <th
-                  key={column.key}
-                  scope="col"
-                  className={cn(
-                    "h-10 bg-page text-left text-label-sm whitespace-nowrap text-secondary first:rounded-l-md last:rounded-r-md",
-                    column.className,
-                    index === 0 && "box-content pl-2",
-                    index === COLUMNS.length - 1 && "box-content pr-2",
-                  )}
-                >
-                  {column.label}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => {
-              const vsrOk = row.speedKn !== null && row.speedKn <= VSR_LIMIT_KN;
-              return (
-                <tr
-                  key={row.mmsi}
-                  onClick={() => onSelectMmsi(row.mmsi)}
-                  className={cn(
-                    "cursor-pointer border-b border-default hover:bg-page",
-                    row.mmsi === selectedMmsi && "bg-brand-subtle hover:bg-brand-subtle",
-                  )}
-                >
-                  <td className="h-14 pl-2 text-body-sm text-tertiary">{row.order}</td>
-                  <td className="h-14 pr-2">
-                    <div className="flex min-w-0 flex-col gap-0.5 whitespace-nowrap">
-                      <p className="truncate text-label-md text-primary">{row.name}</p>
-                      <p className="text-caption-md text-tertiary">MMSI {row.mmsi}</p>
-                    </div>
-                  </td>
-                  <td className="h-14 text-body-sm whitespace-nowrap text-secondary">{row.eta}</td>
-                  <td className="h-14 text-label-md whitespace-nowrap text-primary">
-                    {row.targetEta ?? "—"}
-                  </td>
-                  <td className="h-14 whitespace-nowrap">
-                    <div className="flex flex-col gap-0.5">
-                      <p className="text-body-sm text-primary">
-                        {row.speedKn === null ? "—" : `${row.speedKn.toFixed(1)} kn`}
-                      </p>
-                      {row.berth && (
-                        <p className="text-caption-md text-tertiary">
-                          {row.berth}
-                          {row.wait ? `, 대기 ${row.wait}` : ""}
-                        </p>
-                      )}
-                    </div>
-                  </td>
-                  <td className="h-14">
-                    {row.acceptance === "보류" || row.speedKn === null ? (
-                      <span className="text-body-sm text-tertiary">—</span>
-                    ) : (
-                      <Chip variant="status" tone={vsrOk ? "success" : "warning"}>
-                        {vsrOk ? "준수" : "감속 필요"}
-                      </Chip>
+        <>
+          {planError && (
+            <p className="text-caption-md text-warning">
+              선석 배정 시뮬레이션 계산에 실패했어요. 선박 목록은 실제 데이터입니다.
+            </p>
+          )}
+          <table className="w-full table-fixed">
+            <thead>
+              <tr>
+                {COLUMNS.map((column, index) => (
+                  <th
+                    key={column.key}
+                    scope="col"
+                    className={cn(
+                      "h-10 bg-page text-left text-label-sm whitespace-nowrap text-secondary first:rounded-l-md last:rounded-r-md",
+                      column.className,
+                      index === 0 && "box-content pl-2",
+                      index === COLUMNS.length - 1 && "box-content pr-2",
                     )}
-                  </td>
-                  <td className="h-14 pr-2">
-                    <Chip variant="status" tone={ACCEPTANCE_TONE[row.acceptance]}>
-                      {row.acceptance}
-                    </Chip>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+                  >
+                    {column.label}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {pageRows.map((row) => {
+                const vsrApplicable = row.acceptance !== "보류";
+                const vsrOk = row.speedKn <= VSR_LIMIT_KN;
+                return (
+                  <tr
+                    key={row.mmsi}
+                    onClick={() => onSelectMmsi(row.mmsi)}
+                    className={cn(
+                      "cursor-pointer border-b border-default hover:bg-page",
+                      row.mmsi === selectedMmsi && "bg-brand-subtle hover:bg-brand-subtle",
+                    )}
+                  >
+                    <td className="h-14 pl-2 text-body-sm text-tertiary">{row.order}</td>
+                    <td className="h-14 pr-2">
+                      <div className="flex min-w-0 flex-col gap-0.5 whitespace-nowrap">
+                        <p className="truncate text-label-md text-primary">{row.name}</p>
+                        <p className="text-caption-md text-tertiary">MMSI {row.mmsi}</p>
+                      </div>
+                    </td>
+                    <td className="h-14 text-body-sm whitespace-nowrap text-secondary">
+                      {row.eta ?? "—"}
+                    </td>
+                    <td className="h-14 text-label-md whitespace-nowrap text-primary">
+                      {row.targetEta ?? "—"}
+                    </td>
+                    <td className="h-14 whitespace-nowrap">
+                      <div className="flex flex-col gap-0.5">
+                        <p className="text-body-sm text-primary">{row.speedKn.toFixed(1)} kn</p>
+                        {row.berth && (
+                          <p className="text-caption-md text-tertiary">
+                            {row.berth}
+                            {row.wait ? `, 대기 ${row.wait}` : ""}
+                          </p>
+                        )}
+                      </div>
+                    </td>
+                    <td className="h-14">
+                      {vsrApplicable ? (
+                        <Chip variant="status" tone={vsrOk ? "success" : "warning"}>
+                          {vsrOk ? "준수" : "감속 필요"}
+                        </Chip>
+                      ) : (
+                        <span className="text-body-sm text-tertiary">—</span>
+                      )}
+                    </td>
+                    <td className="h-14">
+                      {row.jitEligible ? (
+                        <Chip
+                          variant="status"
+                          tone="success"
+                          title="항해 중 + 최근 관측 + 3kn 이상 — 계산 시도 대상이며, 실제 계산은 실패할 수 있어요"
+                        >
+                          대상
+                        </Chip>
+                      ) : (
+                        <span className="text-body-sm text-tertiary">—</span>
+                      )}
+                    </td>
+                    <td className="h-14 pr-2">
+                      {row.acceptance ? (
+                        <Chip variant="status" tone={ACCEPTANCE_TONE[row.acceptance]}>
+                          {row.acceptance}
+                        </Chip>
+                      ) : (
+                        <span className="text-body-sm text-tertiary">—</span>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+
+          {totalPages > 1 && (
+            <div className="flex items-center justify-center gap-1 pt-2">
+              <button
+                type="button"
+                disabled={safePage <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                className="flex size-8 items-center justify-center rounded-md text-secondary hover:bg-page disabled:pointer-events-none disabled:text-disabled"
+              >
+                <ChevronLeftIcon />
+              </button>
+              {pageWindow(safePage, totalPages).map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  onClick={() => setPage(n)}
+                  className={cn(
+                    "flex size-8 items-center justify-center rounded-md text-label-md",
+                    n === safePage ? "bg-brand text-on-brand" : "text-secondary hover:bg-page",
+                  )}
+                >
+                  {n}
+                </button>
+              ))}
+              <button
+                type="button"
+                disabled={safePage >= totalPages}
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                className="flex size-8 items-center justify-center rounded-md text-secondary hover:bg-page disabled:pointer-events-none disabled:text-disabled"
+              >
+                <ChevronRightIcon />
+              </button>
+            </div>
+          )}
+        </>
       )}
     </Card>
   );
