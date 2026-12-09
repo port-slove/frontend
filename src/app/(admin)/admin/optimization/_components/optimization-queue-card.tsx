@@ -9,11 +9,13 @@ import { ApiError } from "@/shared/api/client";
 import { aisQueries, toShipNameMap } from "@/app/(admin)/admin/_api/ais";
 import { mvpQueries, type MvpVessel } from "@/app/(admin)/admin/_api/mvp";
 import { CardMessage } from "@/app/(admin)/admin/_components/card-message";
+import { StatusDot } from "@/app/(admin)/admin/_components/status-dot";
 import {
   arrivalOrderQueries,
   MAX_SIMULATED_VESSELS,
   type PlannedCall,
 } from "../_api/arrival-order";
+import { isJitEligible } from "../_api/live-vessel-jit";
 import { PanelHeader } from "./panel-header";
 import { VSR_LIMIT_KN } from "./vsr";
 
@@ -62,6 +64,8 @@ interface Row {
   speedKn: number;
   /** null = 선석 배정 시뮬레이션 대상이 아직 아님(대기열 상위 몇 척만 계산) */
   acceptance: Acceptance | null;
+  /** JIT 권고 비교 패널에서 실제로 계산 가능한 선박인지 (항해 중 + 최근 관측 + 3kn 이상) */
+  jitEligible: boolean;
 }
 
 const COLUMNS = [
@@ -117,6 +121,7 @@ export function OptimizationQueueCard({ selectedMmsi, onSelectMmsi }: Optimizati
           ? "배정 불가"
           : "배정 완료"
         : null,
+      jitEligible: isJitEligible(vessel),
     };
   });
 
@@ -132,8 +137,9 @@ export function OptimizationQueueCard({ selectedMmsi, onSelectMmsi }: Optimizati
           vesselsQuery.data ? `전체 ${rows.length}척 · 선석 배정 ${assignedCount}척` : undefined
         }
         aside={
-          <p className="text-caption-md whitespace-nowrap text-tertiary">
-            VSR 기준 {VSR_LIMIT_KN} kn
+          <p className="flex items-center gap-2 text-caption-md whitespace-nowrap text-tertiary">
+            <StatusDot tone="success">JIT 계산 가능</StatusDot>
+            <span>VSR 기준 {VSR_LIMIT_KN} kn</span>
           </p>
         }
       />
@@ -191,7 +197,15 @@ export function OptimizationQueueCard({ selectedMmsi, onSelectMmsi }: Optimizati
                       <td className="h-14 pl-2 text-body-sm text-tertiary">{row.order}</td>
                       <td className="h-14 pr-2">
                         <div className="flex min-w-0 flex-col gap-0.5 whitespace-nowrap">
-                          <p className="truncate text-label-md text-primary">{row.name}</p>
+                          <div className="flex min-w-0 items-center gap-1.5">
+                            <p className="truncate text-label-md text-primary">{row.name}</p>
+                            {row.jitEligible && (
+                              <span
+                                title="JIT 권고 비교 계산 가능"
+                                className="size-1.5 shrink-0 rounded-full bg-success"
+                              />
+                            )}
+                          </div>
                           <p className="text-caption-md text-tertiary">MMSI {row.mmsi}</p>
                         </div>
                       </td>

@@ -45,8 +45,16 @@ export const realVesselQueries = {
     }),
 };
 
+// map_state/freshness/sog_kn 만 있으면 되므로, RealVessel 뿐 아니라 mvpQueries.vessels()의
+// MvpVessel 에도 그대로 쓸 수 있도록 최소 형태로 받습니다.
+interface JitEligibilityCheck {
+  map_state: string;
+  freshness: string;
+  sog_kn: number;
+}
+
 // 항해 중 + 최근 관측 + 의미 있는 속도가 있어야 거리/속도 기반 JIT 계산이 성립합니다.
-export function isJitEligible(vessel: RealVessel): boolean {
+export function isJitEligible(vessel: JitEligibilityCheck): boolean {
   return vessel.map_state === "under_way" && vessel.freshness === "fresh" && vessel.sog_kn >= 3;
 }
 
