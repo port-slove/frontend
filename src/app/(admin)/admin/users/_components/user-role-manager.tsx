@@ -25,8 +25,19 @@ export function UserRoleManager() {
   const { data: users, isPending, error } = useQuery(authQueries.users());
 
   const roleMutation = useMutation({
-    mutationFn: ({ userId, role }: { userId: number; role: UserRole }) =>
-      authApi.updateUserRole(userId, { role }),
+    mutationFn: ({
+      userId,
+      role,
+      vesselMmsi,
+    }: {
+      userId: number;
+      role: UserRole;
+      vesselMmsi?: number | null;
+    }) =>
+      authApi.updateUserRole(userId, {
+        role,
+        ...(role === "captain" && vesselMmsi ? { vessel_mmsi: vesselMmsi } : {}),
+      }),
     onSuccess: (updated: AuthUser) => {
       queryClient.invalidateQueries({ queryKey: authQueries.users().queryKey });
       setFeedback({
@@ -116,17 +127,40 @@ export function UserRoleManager() {
                   </div>
                 </div>
 
-                <Segmented<RoleLabel>
-                  options={ROLE_OPTIONS}
-                  value={ROLE_LABELS[user.role]}
-                  aria-label={`${user.name} 역할 변경`}
-                  onValueChange={(label) => {
-                    const nextRole: UserRole = label === "항만관리자" ? "admin" : "captain";
-                    if (nextRole === user.role || isSelf) return;
-                    setFeedback(null);
-                    roleMutation.mutate({ userId: user.id, role: nextRole });
-                  }}
-                />
+                <div className="flex items-center gap-2">
+                  {user.role === "captain" && user.vessel_mmsi && (
+                    <button
+                      type="button"
+                      disabled={roleMutation.isPending}
+                      onClick={() => {
+                        setFeedback(null);
+                        roleMutation.mutate({
+                          userId: user.id,
+                          role: "captain",
+                          vesselMmsi: user.vessel_mmsi,
+                        });
+                      }}
+                      className={buttonClassName({ variant: "outline", size: "sm" })}
+                    >
+                      선박 연결 승인
+                    </button>
+                  )}
+                  <Segmented<RoleLabel>
+                    options={ROLE_OPTIONS}
+                    value={ROLE_LABELS[user.role]}
+                    aria-label={`${user.name} 역할 변경`}
+                    onValueChange={(label) => {
+                      const nextRole: UserRole = label === "항만관리자" ? "admin" : "captain";
+                      if (nextRole === user.role || isSelf) return;
+                      setFeedback(null);
+                      roleMutation.mutate({
+                        userId: user.id,
+                        role: nextRole,
+                        vesselMmsi: user.vessel_mmsi,
+                      });
+                    }}
+                  />
+                </div>
               </div>
             );
           })}

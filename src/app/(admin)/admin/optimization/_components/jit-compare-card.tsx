@@ -1,10 +1,12 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { AlertIcon, Button, Card, Chip, ConfirmDialog } from "@/shared/ui";
+import { AlertIcon, Banner, Button, Card, Chip, ConfirmDialog } from "@/shared/ui";
 import { ApiError } from "@/shared/api/client";
+import { opsApi, opsQueries } from "@/shared/api/ops";
+import { ADMIN_PORT } from "@/app/(admin)/admin/_api/mvp";
 import { aisQueries, toShipNameMap } from "@/app/(admin)/admin/_api/ais";
 import { CardMessage } from "@/app/(admin)/admin/_components/card-message";
 import { jitRecommendationQueries, type JitRecommendationItem } from "../_api/jit-recommendations";
@@ -51,7 +53,34 @@ export interface JitCompareCardProps {
 }
 
 export function JitCompareCard({ selectedMmsi = null, onClearSelection }: JitCompareCardProps) {
+  const queryClient = useQueryClient();
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [dispatchNotice, setDispatchNotice] = useState<{
+    tone: "success" | "error";
+    text: string;
+  } | null>(null);
+
+  const dispatchMutation = useMutation({
+    mutationFn: opsApi.dispatchRecommendation,
+    onSuccess: (receipt) => {
+      setConfirmOpen(false);
+      setDispatchNotice({
+        tone: "success",
+        text: `MMSI ${receipt.mmsi}에 JIT 감속 권고를 전송했습니다. (상태: ${receipt.status})`,
+      });
+      queryClient.invalidateQueries({ queryKey: opsQueries.recommendationHistory().queryKey });
+    },
+    onError: (err) => {
+      setConfirmOpen(false);
+      setDispatchNotice({
+        tone: "error",
+        text:
+          err instanceof ApiError
+            ? err.message
+            : "권고 전송에 실패했습니다. 관리자 로그인 및 선박 수신 상태를 확인하세요.",
+      });
+    },
+  });
 
   // 적격 선박 목록 + 선박별 JIT 계산 결과를 한 번에 받아옵니다(거리순 정렬).
   const recommendationsQuery = useQuery(jitRecommendationQueries.list());
@@ -234,6 +263,15 @@ export function JitCompareCard({ selectedMmsi = null, onClearSelection }: JitCom
 
       <span className="min-h-4 flex-1" />
 
+      {dispatchNotice && (
+        <Banner
+          tone={dispatchNotice.tone === "error" ? "error" : "info"}
+          icon={<AlertIcon />}
+          title={dispatchNotice.tone === "error" ? "전송 실패" : "권고 전송 완료"}
+          description={dispatchNotice.text}
+        />
+      )}
+
       <div className="flex w-full items-start gap-2">
         <Button variant="outline" size="sm">
           속도 조정
@@ -241,16 +279,19 @@ export function JitCompareCard({ selectedMmsi = null, onClearSelection }: JitCom
         <Button
           size="sm"
           className="flex-1"
-          disabled={!recommended}
-          onClick={() => setConfirmOpen(true)}
+          disabled={!recommended || dispatchMutation.isPending}
+          onClick={() => {
+            setDispatchNotice(null);
+            setConfirmOpen(true);
+          }}
         >
-          권고 승인·전송
+          {dispatchMutation.isPending ? "전송 중..." : "권고 승인·전송"}
         </Button>
       </div>
 
       <HoldToast />
 
-      {confirmOpen && recommended && item && (
+      {confirmOpen && recommended && item && jit && (
         <div className="fixed inset-0 z-30 flex items-center justify-center bg-black/40">
           <ConfirmDialog
             layout="compact"
@@ -260,9 +301,29 @@ export function JitCompareCard({ selectedMmsi = null, onClearSelection }: JitCom
               `Target ETA ${recommended.arrival}`,
               `MMSI ${item.mmsi}`,
             ]}
-            confirmLabel="전송"
+            confirmLabel={dispatchMutation.isPending ? "전송 중..." : "전송"}
             onCancel={() => setConfirmOpen(false)}
-            onConfirm={() => setConfirmOpen(false)}
+            onConfirm={() => {
+              const currentFuel = jit.current_fuel_t ?? 0;
+              const recFuel = jit.recommended_fuel_t ?? 0;
+              const fuelSaved = Math.max(0, Number((currentFuel - recFuel).toFixed(2)));
+              const co2Saved = Number((fuelSaved * jit.inputs.co2_t_per_fuel_t).toFixed(2));
+              const fallbackTarget = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+              dispatchMutation.mutate({
+                request_id: crypto.randomUUID(),
+                source_mode: "live",
+                port: ADMIN_PORT,
+                mmsi: item.mmsi,
+                vessel_name: vesselName !== UNKNOWN_NAME ? vesselName : null,
+                current_speed_kn: item.sog_kn,
+                recommended_speed_kn: jit.recommended_speed_kn ?? item.sog_kn,
+                eta: jit.eta ?? fallbackTarget,
+                target_eta: jit.target_eta ?? item.target_eta ?? fallbackTarget,
+                distance_nm: item.distance_to_port_nm,
+                fuel_saved_t: fuelSaved,
+                co2_saved_t: co2Saved,
+              });
+            }}
             className="w-105"
           />
         </div>

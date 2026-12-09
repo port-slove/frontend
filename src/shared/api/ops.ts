@@ -94,9 +94,39 @@ export interface CaptainRespondResult {
   note: string;
 }
 
+export interface DispatchRecommendationPayload {
+  request_id: string;
+  source_mode: "live";
+  port: "incheon" | "busan";
+  mmsi: number;
+  vessel_name?: string | null;
+  imo?: string | null;
+  berth?: string | null;
+  current_speed_kn: number;
+  recommended_speed_kn: number;
+  eta: string;
+  target_eta: string;
+  distance_nm: number;
+  fuel_saved_t: number;
+  co2_saved_t: number;
+  note?: string | null;
+}
+
+export interface DispatchRecommendationReceipt {
+  id: number;
+  mmsi: number;
+  status: string;
+  sent_at_utc: string;
+  target_eta: string;
+}
+
 export const opsApi = {
   berthTimeline: () =>
     apiClient.get<BerthTimelineResponse>("/v1/ops/berth-timeline").then((r) => r.data),
+  dispatchRecommendation: (payload: DispatchRecommendationPayload) =>
+    apiClient
+      .post<DispatchRecommendationReceipt>("/v1/ops/recommendations", payload)
+      .then((r) => r.data),
   recommendationHistory: () =>
     apiClient
       .get<RecommendationHistoryResponse>("/v1/ops/recommendations/history")
