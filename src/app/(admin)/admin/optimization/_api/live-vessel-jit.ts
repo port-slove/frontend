@@ -45,20 +45,21 @@ export const realVesselQueries = {
     }),
 };
 
+// 항해 중 + 최근 관측 + 의미 있는 속도가 있어야 거리/속도 기반 JIT 계산이 성립합니다.
+export function isJitEligible(vessel: RealVessel): boolean {
+  return vessel.map_state === "under_way" && vessel.freshness === "fresh" && vessel.sog_kn >= 3;
+}
+
 // 입항 중이면서 최근 관측이 신선한 선박 중, 속도가 가장 빠른(=의미 있게 이동 중인) 선박을 고릅니다.
 export function pickDemoVessel(vessels: RealVessel[]): RealVessel | null {
-  const candidates = vessels.filter(
-    (v) => v.map_state === "under_way" && v.freshness === "fresh" && v.sog_kn >= 3,
-  );
+  const candidates = vessels.filter(isJitEligible);
   if (candidates.length === 0) return null;
   return candidates.reduce((best, v) => (v.sog_kn > best.sog_kn ? v : best));
 }
 
 // 입항 중이면서 최근 관측이 신선한 선박 중, 항만까지 가장 가까운(=대기열 맨 앞) 선박을 고릅니다.
 export function pickNearestVessel(vessels: RealVessel[]): RealVessel | null {
-  const candidates = vessels.filter(
-    (v) => v.map_state === "under_way" && v.freshness === "fresh" && v.sog_kn >= 3,
-  );
+  const candidates = vessels.filter(isJitEligible);
   if (candidates.length === 0) return null;
   return candidates.reduce((best, v) =>
     v.distance_to_port_nm < best.distance_to_port_nm ? v : best,

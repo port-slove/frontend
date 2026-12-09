@@ -10,6 +10,7 @@ import { CardMessage } from "@/app/(admin)/admin/_components/card-message";
 import {
   ASSUMED_WEATHER,
   CO2_T_PER_FUEL_T,
+  isJitEligible,
   liveVesselJitQueries,
   pickNearestVessel,
   realVesselQueries,
@@ -73,7 +74,13 @@ function WeatherItem({ label, value, tone }: { label: string; value: string; ton
   );
 }
 
-export function JitCompareCard() {
+export interface JitCompareCardProps {
+  /** 입항 순서 표에서 고른 선박의 MMSI. null 이면 대기열 맨 앞 선박을 자동으로 고릅니다. */
+  selectedMmsi?: number | null;
+  onClearSelection?: () => void;
+}
+
+export function JitCompareCard({ selectedMmsi = null, onClearSelection }: JitCompareCardProps) {
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   const vesselsQuery = useQuery(realVesselQueries.incheon());
@@ -81,7 +88,20 @@ export function JitCompareCard() {
   const { data: ais } = useQuery(aisQueries.positions());
   const names = useMemo(() => (ais ? toShipNameMap(ais) : new Map<number, string>()), [ais]);
 
-  const vessel = vesselsQuery.data ? pickNearestVessel(vesselsQuery.data.vessels) : null;
+  const selectedVessel =
+    selectedMmsi != null
+      ? (vesselsQuery.data?.vessels.find((v) => v.mmsi === selectedMmsi) ?? null)
+      : null;
+  // 선택된 선박이 속도 부족 등으로 JIT 계산 조건을 못 채우면 거리·속도 기반 계산이 의미가
+  // 없으므로 자동 선택으로 넘기지 않고 그대로 "계산할 수 없음"으로 보여 줍니다.
+  const vessel =
+    selectedMmsi != null
+      ? selectedVessel && isJitEligible(selectedVessel)
+        ? selectedVessel
+        : null
+      : vesselsQuery.data
+        ? pickNearestVessel(vesselsQuery.data.vessels)
+        : null;
   const vesselName = vessel ? (names.get(vessel.mmsi) ?? UNKNOWN_NAME) : null;
 
   const { data, isPending, error } = useQuery({
@@ -123,11 +143,22 @@ export function JitCompareCard() {
       <PanelHeader
         title="JIT 권고 비교"
         aside={
-          vesselName && (
-            <Chip variant="status" tone="dark">
-              {vesselName}
-            </Chip>
-          )
+          <div className="flex items-center gap-2">
+            {selectedMmsi != null && onClearSelection && (
+              <button
+                type="button"
+                onClick={onClearSelection}
+                className="text-caption-md whitespace-nowrap text-brand hover:text-brand-pressed"
+              >
+                선택 해제
+              </button>
+            )}
+            {vesselName && (
+              <Chip variant="status" tone="dark">
+                {vesselName}
+              </Chip>
+            )}
+          </div>
         }
       />
       {vessel && (
@@ -146,7 +177,16 @@ export function JitCompareCard() {
             : "선박 목록을 불러오지 못했습니다"}
         </p>
       )}
-      {vesselsQuery.data && !vessel && (
+      {vesselsQuery.data && selectedMmsi != null && !selectedVessel && (
+        <CardMessage
+          message={`선택한 선박(MMSI ${selectedMmsi}) 정보를 찾을 수 없어요`}
+          onRetry={() => vesselsQuery.refetch()}
+        />
+      )}
+      {vesselsQuery.data && selectedMmsi != null && selectedVessel && !vessel && (
+        <CardMessage message="이 선박은 속도 정보가 부족해 JIT 권고를 계산할 수 없어요" />
+      )}
+      {vesselsQuery.data && selectedMmsi == null && !vessel && (
         <CardMessage
           message="JIT 권고를 계산할 실제 선박이 없어요"
           onRetry={() => vesselsQuery.refetch()}
