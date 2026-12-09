@@ -63,7 +63,8 @@ interface Row {
   speedKn: number;
   /** null = 선석 배정 시뮬레이션 대상이 아직 아님(대기열 상위 몇 척만 계산) */
   acceptance: Acceptance | null;
-  /** JIT 권고 비교 패널에서 실제로 계산 가능한 선박인지 (항해 중 + 최근 관측 + 3kn 이상) */
+  /** JIT 권고 계산 대상(항해 중 + 최근 관측 + 3kn 이상)인지. 대상이어도 실제 계산은
+   *  허용 속도 범위를 벗어나면(infeasible) 실패할 수 있어 "가능"이 아니라 "대상"으로 표시합니다. */
   jitEligible: boolean;
 }
 
@@ -245,8 +246,12 @@ export function OptimizationQueueCard({ selectedMmsi, onSelectMmsi }: Optimizati
                     </td>
                     <td className="h-14">
                       {row.jitEligible ? (
-                        <Chip variant="status" tone="success">
-                          가능
+                        <Chip
+                          variant="status"
+                          tone="success"
+                          title="항해 중 + 최근 관측 + 3kn 이상 — 계산 시도 대상이며, 실제 계산은 실패할 수 있어요"
+                        >
+                          대상
                         </Chip>
                       ) : (
                         <span className="text-body-sm text-tertiary">—</span>
