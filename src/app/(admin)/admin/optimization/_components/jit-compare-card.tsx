@@ -13,6 +13,7 @@ import {
   ConfirmDialog,
   Toast,
   ToastStack,
+  WarningIcon,
 } from "@/shared/ui";
 import { ApiError } from "@/shared/api/client";
 import { opsApi, opsQueries } from "@/shared/api/ops";
@@ -62,9 +63,20 @@ export interface JitCompareCardProps {
   onClearSelection?: () => void;
 }
 
+// 로그인/권한 문제가 아니라 "검증된 AIS 위치가 없어 전송을 보류"하는 상태라, 오류가
+// 아니라 경고(held)로 구분해서 보여 줍니다.
+const HELD_DISPATCH_CODES: Record<string, string> = {
+  VERIFIED_POSITION_REQUIRED: "위치 미검증으로 전송 보류",
+  FRESH_POSITION_REQUIRED: "최근 위치 정보가 없어 전송 보류",
+};
+
 export function JitCompareCard({ selectedMmsi = null, onClearSelection }: JitCompareCardProps) {
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const [sendResult, setSendResult] = useState<{ ok: boolean; message: string } | null>(null);
+  const [sendResult, setSendResult] = useState<{
+    tone: "info" | "warning" | "error";
+    title: string;
+    message: string;
+  } | null>(null);
   const queryClient = useQueryClient();
 
   // 적격 선박 목록 + 선박별 JIT 계산 결과를 한 번에 받아옵니다(거리순 정렬).
@@ -119,12 +131,26 @@ export function JitCompareCard({ selectedMmsi = null, onClearSelection }: JitCom
     mutationFn: opsApi.dispatchRecommendation,
     onSuccess: () => {
       setConfirmOpen(false);
-      setSendResult({ ok: true, message: "선장에게 속도 권고를 전송했어요" });
+      setSendResult({
+        tone: "info",
+        title: "전송 완료",
+        message: "선장에게 속도 권고를 전송했어요",
+      });
       queryClient.invalidateQueries({ queryKey: opsQueries.all() });
     },
     onError: (dispatchError) => {
+      setConfirmOpen(false);
+      const heldMessage =
+        dispatchError instanceof ApiError && dispatchError.code
+          ? HELD_DISPATCH_CODES[dispatchError.code]
+          : undefined;
+      if (heldMessage) {
+        setSendResult({ tone: "warning", title: "전송 보류", message: heldMessage });
+        return;
+      }
       setSendResult({
-        ok: false,
+        tone: "error",
+        title: "전송 실패",
         message: dispatchError instanceof ApiError ? dispatchError.message : "전송에 실패했어요",
       });
     },
@@ -304,10 +330,18 @@ export function JitCompareCard({ selectedMmsi = null, onClearSelection }: JitCom
         <ToastStack>
           <Toast
             variant="plain"
-            tone={sendResult.ok ? "info" : "error"}
-            icon={sendResult.ok ? <CheckIcon /> : <AlertIcon />}
+            tone={sendResult.tone}
+            icon={
+              sendResult.tone === "info" ? (
+                <CheckIcon />
+              ) : sendResult.tone === "warning" ? (
+                <WarningIcon />
+              ) : (
+                <AlertIcon />
+              )
+            }
             closeIcon={<CloseIcon />}
-            title={sendResult.ok ? "전송 완료" : "전송 실패"}
+            title={sendResult.title}
             description={sendResult.message}
             time="방금"
             onClose={() => setSendResult(null)}
