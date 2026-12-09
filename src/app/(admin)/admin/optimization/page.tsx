@@ -1,11 +1,9 @@
 import Link from "next/link";
 
 import { buttonClassName } from "@/shared/ui";
-import { JitCompareCard } from "./_components/jit-compare-card";
 import { LiveVesselDemoCard } from "./_components/live-vessel-demo-card";
-import { OptimizationQueueCard } from "./_components/optimization-queue-card";
 import { OptimizationTitle, ReoptimizeButton } from "./_components/optimization-toolbar";
-import { TrackingCard } from "./_components/tracking-card";
+import { OptimizationWorkspace } from "./_components/optimization-workspace";
 
 export default function Page() {
   return (
@@ -23,13 +21,7 @@ export default function Page() {
         </div>
       </div>
 
-      <div className="flex items-stretch gap-5">
-        <div className="flex min-w-0 flex-1 flex-col gap-5">
-          <OptimizationQueueCard />
-          <TrackingCard />
-        </div>
-        <JitCompareCard />
-      </div>
+      <OptimizationWorkspace />
 
       <LiveVesselDemoCard />
     </div>

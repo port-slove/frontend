@@ -6,6 +6,7 @@ import {
   Check,
   ChevronDown,
   ChevronLeft,
+  ChevronRight,
   CircleAlert,
   Clock,
   Map,
@@ -122,6 +123,10 @@ export function BroadcastIcon(props: IconProps) {
 
 export function ChevronLeftIcon(props: IconProps) {
   return <ChevronLeft size={16} strokeWidth={1.75} aria-hidden {...props} />;
+}
+
+export function ChevronRightIcon(props: IconProps) {
+  return <ChevronRight size={16} strokeWidth={1.75} aria-hidden {...props} />;
 }
 
 /** POPO 로고 마크: 세로 막대+반원(P)과 파란 원(O)만 남긴 모노그램. `src/app/icon.svg`와 같은 도형입니다. */

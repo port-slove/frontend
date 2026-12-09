@@ -45,14 +45,43 @@ export const realVesselQueries = {
     }),
 };
 
+// map_state/freshness/sog_kn 만 있으면 되므로, RealVessel 뿐 아니라 mvpQueries.vessels()의
+// MvpVessel 에도 그대로 쓸 수 있도록 최소 형태로 받습니다.
+interface JitEligibilityCheck {
+  map_state: string;
+  freshness: string;
+  sog_kn: number;
+}
+
+// 항해 중 + 최근 관측 + 의미 있는 속도가 있어야 거리/속도 기반 JIT 계산이 성립합니다.
+export function isJitEligible(vessel: JitEligibilityCheck): boolean {
+  return vessel.map_state === "under_way" && vessel.freshness === "fresh" && vessel.sog_kn >= 3;
+}
+
 // 입항 중이면서 최근 관측이 신선한 선박 중, 속도가 가장 빠른(=의미 있게 이동 중인) 선박을 고릅니다.
 export function pickDemoVessel(vessels: RealVessel[]): RealVessel | null {
-  const candidates = vessels.filter(
-    (v) => v.map_state === "under_way" && v.freshness === "fresh" && v.sog_kn >= 3,
-  );
+  const candidates = vessels.filter(isJitEligible);
   if (candidates.length === 0) return null;
   return candidates.reduce((best, v) => (v.sog_kn > best.sog_kn ? v : best));
 }
+
+// 입항 중이면서 최근 관측이 신선한 선박 중, 항만까지 가장 가까운(=대기열 맨 앞) 선박을 고릅니다.
+export function pickNearestVessel(vessels: RealVessel[]): RealVessel | null {
+  const candidates = vessels.filter(isJitEligible);
+  if (candidates.length === 0) return null;
+  return candidates.reduce((best, v) =>
+    v.distance_to_port_nm < best.distance_to_port_nm ? v : best,
+  );
+}
+
+// 기상 관측(/v1/marine-observation)이 아직 수집되지 않아, 실제 선박 JIT 계산에도
+// 당분간 이 가정값을 그대로 씁니다. 화면 표시에도 동일한 값을 재사용합니다.
+export const ASSUMED_WEATHER = {
+  windSpeedMps: 5.0,
+  waveHeightM: 0.75,
+  currentAlongTrackKn: 0.58,
+};
+export const CO2_T_PER_FUEL_T = 3.114;
 
 function buildJitInputFromVessel(vessel: RealVessel): JitInput {
   const now = new Date();
@@ -74,15 +103,14 @@ function buildJitInputFromVessel(vessel: RealVessel): JitInput {
     current_speed_kn: vessel.sog_kn,
     min_speed_kn: minSpeed,
     max_speed_kn: maxSpeed,
-    // 기상 관측(/v1/marine-observation)은 현재 수집 실패 상태라 가정값을 그대로 씁니다.
-    wind_speed_mps: 5.0,
+    wind_speed_mps: ASSUMED_WEATHER.windSpeedMps,
     wind_incidence_deg: 90,
-    wave_height_m: 0.75,
-    current_along_track_kn: 0.58,
+    wave_height_m: ASSUMED_WEATHER.waveHeightM,
+    current_along_track_kn: ASSUMED_WEATHER.currentAlongTrackKn,
     fuel_reference_speed_kn: vessel.sog_kn,
     fuel_reference_t_per_hour: 10,
     anchorage_fuel_t_per_hour: 0.5,
-    co2_t_per_fuel_t: 3.114,
+    co2_t_per_fuel_t: CO2_T_PER_FUEL_T,
   };
 }
 
