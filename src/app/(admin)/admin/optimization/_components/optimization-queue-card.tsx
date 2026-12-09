@@ -9,7 +9,6 @@ import { ApiError } from "@/shared/api/client";
 import { aisQueries, toShipNameMap } from "@/app/(admin)/admin/_api/ais";
 import { mvpQueries, type MvpVessel } from "@/app/(admin)/admin/_api/mvp";
 import { CardMessage } from "@/app/(admin)/admin/_components/card-message";
-import { StatusDot } from "@/app/(admin)/admin/_components/status-dot";
 import {
   arrivalOrderQueries,
   MAX_SIMULATED_VESSELS,
@@ -68,7 +67,7 @@ interface Row {
   jitEligible: boolean;
 }
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 10;
 /** 현재 페이지를 중심으로 보여줄 페이지 번호 버튼 개수 */
 const PAGE_WINDOW_SIZE = 5;
 
@@ -88,6 +87,7 @@ const COLUMNS = [
   { key: "target", label: "Target ETA", className: "w-20" },
   { key: "speed", label: "현재 속도/선석", className: "w-40" },
   { key: "vsr", label: "VSR", className: "w-20" },
+  { key: "jit", label: "JIT", className: "w-16" },
   { key: "acceptance", label: "수용 상태", className: "w-20" },
 ] as const;
 
@@ -155,9 +155,8 @@ export function OptimizationQueueCard({ selectedMmsi, onSelectMmsi }: Optimizati
           vesselsQuery.data ? `전체 ${rows.length}척 · 선석 배정 ${assignedCount}척` : undefined
         }
         aside={
-          <p className="flex items-center gap-2 text-caption-md whitespace-nowrap text-tertiary">
-            <StatusDot tone="success">JIT 계산 가능</StatusDot>
-            <span>VSR 기준 {VSR_LIMIT_KN} kn</span>
+          <p className="text-caption-md whitespace-nowrap text-tertiary">
+            VSR 기준 {VSR_LIMIT_KN} kn
           </p>
         }
       />
@@ -214,15 +213,7 @@ export function OptimizationQueueCard({ selectedMmsi, onSelectMmsi }: Optimizati
                     <td className="h-14 pl-2 text-body-sm text-tertiary">{row.order}</td>
                     <td className="h-14 pr-2">
                       <div className="flex min-w-0 flex-col gap-0.5 whitespace-nowrap">
-                        <div className="flex min-w-0 items-center gap-1.5">
-                          <p className="truncate text-label-md text-primary">{row.name}</p>
-                          {row.jitEligible && (
-                            <span
-                              title="JIT 권고 비교 계산 가능"
-                              className="size-1.5 shrink-0 rounded-full bg-success"
-                            />
-                          )}
-                        </div>
+                        <p className="truncate text-label-md text-primary">{row.name}</p>
                         <p className="text-caption-md text-tertiary">MMSI {row.mmsi}</p>
                       </div>
                     </td>
@@ -247,6 +238,15 @@ export function OptimizationQueueCard({ selectedMmsi, onSelectMmsi }: Optimizati
                       {vsrApplicable ? (
                         <Chip variant="status" tone={vsrOk ? "success" : "warning"}>
                           {vsrOk ? "준수" : "감속 필요"}
+                        </Chip>
+                      ) : (
+                        <span className="text-body-sm text-tertiary">—</span>
+                      )}
+                    </td>
+                    <td className="h-14">
+                      {row.jitEligible ? (
+                        <Chip variant="status" tone="success">
+                          가능
                         </Chip>
                       ) : (
                         <span className="text-body-sm text-tertiary">—</span>
