@@ -199,6 +199,12 @@ export function JitCompareCard({ selectedMmsi = null, onClearSelection }: JitCom
           {error instanceof ApiError ? error.message : "권고 계산에 실패했습니다"}
         </p>
       )}
+      {vessel && data && !(current && recommended) && (
+        <p className="text-body-sm text-secondary">
+          이 선박은 지금 조건으로는 권고를 계산할 수 없어요 (status: {data.status}
+          {data.reason ? `: ${data.reason}` : ""})
+        </p>
+      )}
 
       {current && recommended && (
         <>
