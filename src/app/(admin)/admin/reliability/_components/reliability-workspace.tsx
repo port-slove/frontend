@@ -13,6 +13,7 @@ import { useReviewItems } from "@/app/(admin)/admin/_lib/use-review-items";
 import { VesselActionPanel } from "./vessel-action-panel";
 import { VesselEvidenceCard } from "./vessel-evidence-card";
 import { type ReviewListEntry, type ReviewTab, VesselReviewList } from "./vessel-review-list";
+import { VesselXaiPanel } from "./vessel-xai-panel";
 
 const TABS = ["검증 필요", "처리 완료", "전체"] as const satisfies readonly ReviewTab[];
 
@@ -147,12 +148,15 @@ export function ReliabilityWorkspace() {
         />
         {selectedMmsi !== null && selectedName !== null ? (
           <>
-            <VesselEvidenceCard
-              key={`evidence-${selectedMmsi}`}
-              mmsi={selectedMmsi}
-              name={selectedName}
-              item={selectedEntry?.item}
-            />
+            <div className="flex min-w-0 flex-1 flex-col gap-5">
+              <VesselEvidenceCard
+                key={`evidence-${selectedMmsi}`}
+                mmsi={selectedMmsi}
+                name={selectedName}
+                item={selectedEntry?.item}
+              />
+              <VesselXaiPanel key={`xai-${selectedMmsi}`} mmsi={selectedMmsi} />
+            </div>
             <VesselActionPanel
               key={`action-${selectedMmsi}`}
               mmsi={selectedMmsi}

@@ -14,6 +14,7 @@ import {
   type MapMarkerStatus,
   buttonClassName,
 } from "@/shared/ui";
+import { llmQueries } from "@/shared/api/llm";
 import { cn } from "@/shared/lib/cn";
 
 import { aisQueries, toShipNameMap } from "@/app/(admin)/admin/_api/ais";
@@ -65,6 +66,16 @@ export function MapControl() {
     allPoints.filter((point) => point.status === status).length;
 
   const selected = data?.vessels.find((vessel) => String(vessel.mmsi) === selectedId);
+  const selectedMmsiNum = selectedId && /^\d+$/.test(selectedId) ? Number(selectedId) : 0;
+  const { data: selectedXai } = useQuery(llmQueries.xai(selectedMmsiNum));
+  const confidenceCircle = selectedXai
+    ? {
+        centerLat: selectedXai.prediction_ellipse.center_lat,
+        centerLon: selectedXai.prediction_ellipse.center_lon,
+        radiusM: selectedXai.prediction_ellipse.radius_m,
+        outside: selectedXai.prediction_ellipse.outside_95_ci,
+      }
+    : undefined;
 
   const select = (id: string | null) => {
     const params = new URLSearchParams(searchParams);
@@ -88,6 +99,7 @@ export function MapControl() {
         markerSize="md"
         selectedId={selectedId}
         onSelect={select}
+        confidenceCircle={confidenceCircle}
         className="size-full"
       />
 

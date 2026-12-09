@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { Sparkles } from "lucide-react";
 import { type ReactNode, useRef, useState } from "react";
 
 import {
@@ -19,6 +20,7 @@ import {
 } from "@/shared/ui";
 import { authQueries } from "@/shared/api/auth";
 import { ApiError } from "@/shared/api/client";
+import { type ActionDraftType, llmApi } from "@/shared/api/llm";
 import { cn } from "@/shared/lib/cn";
 
 import { AI_LEVEL_LABELS } from "@/app/(admin)/admin/_api/ai-analysis";
@@ -30,6 +32,13 @@ import {
   type ReviewActionRecord,
 } from "@/app/(admin)/admin/_lib/review-actions";
 import { type IncidentTarget, recordIncident } from "../_api/incident-record";
+
+const ACTION_DRAFT_MAP: Record<ReviewActionId, ActionDraftType> = {
+  vts: "vts_radio",
+  radar: "radar_override",
+  "false-alarm": "false_positive",
+  "coast-guard": "coast_guard",
+};
 
 const ACTIONS: {
   id: ReviewActionId;
@@ -204,6 +213,13 @@ export function VesselActionPanel({
     },
   });
 
+  const draftMutation = useMutation({
+    mutationFn: () => llmApi.actionDraft(mmsi, ACTION_DRAFT_MAP[selected]),
+    onSuccess: (data) => {
+      setMemo(data.draft);
+    },
+  });
+
   const timeline = buildTimeline(item, records);
   const pendingReview = item !== undefined && !resolved;
 
@@ -222,6 +238,18 @@ export function VesselActionPanel({
               onClick={() => setSelected(action.id)}
             />
           ))}
+        </div>
+        <div className="mt-1 flex items-center justify-between gap-2">
+          <span className="text-label-sm text-secondary">판단 메모</span>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={draftMutation.isPending}
+            onClick={() => draftMutation.mutate()}
+          >
+            <Sparkles className="size-3.5" />
+            {draftMutation.isPending ? "생성 중..." : "AI 초안 채우기"}
+          </Button>
         </div>
         <TextField
           multiline

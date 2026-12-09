@@ -317,10 +317,13 @@ export function JitCompareCard({ selectedMmsi = null, onClearSelection }: JitCom
         <Button
           size="sm"
           className="flex-1"
-          disabled={!recommended}
-          onClick={() => setConfirmOpen(true)}
+          disabled={!recommended || dispatchMutation.isPending}
+          onClick={() => {
+            setSendResult(null);
+            setConfirmOpen(true);
+          }}
         >
-          권고 승인·전송
+          {dispatchMutation.isPending ? "전송 중..." : "권고 승인·전송"}
         </Button>
       </div>
 
