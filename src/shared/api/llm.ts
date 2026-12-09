@@ -90,16 +90,23 @@ export interface VesselFilterResponse {
   model: string;
 }
 
+// Allow both gateway attempts to finish before the browser cancels the request.
+const draftRequestConfig = { timeout: 25_000 };
+
 export const llmApi = {
   vesselXai: (mmsi: number) =>
     apiClient.get<VesselXaiResponse>(`/v1/ops/vessels/${mmsi}/xai`).then((r) => r.data),
   reliabilityBriefing: (mmsi: number) =>
     apiClient
-      .post<ReliabilityBriefingResponse>("/v1/llm/reliability-briefing", { mmsi })
+      .post<ReliabilityBriefingResponse>(
+        "/v1/llm/reliability-briefing",
+        { mmsi },
+        draftRequestConfig,
+      )
       .then((r) => r.data),
   actionDraft: (mmsi: number, action_type: ActionDraftType) =>
     apiClient
-      .post<ActionDraftResponse>("/v1/llm/action-draft", { mmsi, action_type })
+      .post<ActionDraftResponse>("/v1/llm/action-draft", { mmsi, action_type }, draftRequestConfig)
       .then((r) => r.data),
   captainCopilot: (payload: CaptainCopilotPayload) =>
     apiClient.post<CaptainCopilotResponse>("/v1/llm/captain-copilot", payload).then((r) => r.data),
