@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { DemoJitCard } from "./demo-jit-card";
 import { JitCompareCard } from "./jit-compare-card";
 import { OptimizationQueueCard } from "./optimization-queue-card";
 import { TrackingCard } from "./tracking-card";
@@ -15,6 +16,7 @@ export function OptimizationWorkspace() {
     <div className="flex items-stretch gap-5">
       <div className="flex min-w-0 flex-1 flex-col gap-5">
         <OptimizationQueueCard selectedMmsi={selectedMmsi} onSelectMmsi={setSelectedMmsi} />
+        <DemoJitCard />
         <TrackingCard />
       </div>
       <JitCompareCard selectedMmsi={selectedMmsi} onClearSelection={() => setSelectedMmsi(null)} />
