@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
-import { Button, Card, Chip, ConfirmDialog } from "@/shared/ui";
+import { AlertIcon, Button, Card, Chip, ConfirmDialog } from "@/shared/ui";
 import { ApiError } from "@/shared/api/client";
 import { aisQueries, toShipNameMap } from "@/app/(admin)/admin/_api/ais";
 import { CardMessage } from "@/app/(admin)/admin/_components/card-message";
@@ -155,10 +155,16 @@ export function JitCompareCard({ selectedMmsi = null, onClearSelection }: JitCom
         />
       )}
       {item && !(current && recommended) && (
-        <p className="text-body-sm text-secondary">
-          이 선박은 지금 조건으로는 권고를 계산할 수 없어요 (status: {effectiveStatus}
-          {effectiveReason ? `: ${effectiveReason}` : ""})
-        </p>
+        <div className="flex items-start gap-3 rounded-xl bg-surface-muted p-4">
+          <AlertIcon className="mt-0.5 shrink-0 text-tertiary" />
+          <div className="flex flex-col gap-1">
+            <p className="text-label-md text-primary">지금 조건으로는 권고를 계산할 수 없어요</p>
+            <p className="text-body-sm text-secondary">
+              status: {effectiveStatus}
+              {effectiveReason ? `: ${effectiveReason}` : ""}
+            </p>
+          </div>
+        </div>
       )}
 
       {current && recommended && (
