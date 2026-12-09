@@ -3,11 +3,22 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { AlertIcon, Banner, Button, Card, Chip, ConfirmDialog } from "@/shared/ui";
+import {
+  AlertIcon,
+  Button,
+  Card,
+  CheckIcon,
+  Chip,
+  CloseIcon,
+  ConfirmDialog,
+  Toast,
+  ToastStack,
+  WarningIcon,
+} from "@/shared/ui";
 import { ApiError } from "@/shared/api/client";
 import { opsApi, opsQueries } from "@/shared/api/ops";
-import { ADMIN_PORT } from "@/app/(admin)/admin/_api/mvp";
 import { aisQueries, toShipNameMap } from "@/app/(admin)/admin/_api/ais";
+import { ADMIN_PORT } from "@/app/(admin)/admin/_api/mvp";
 import { CardMessage } from "@/app/(admin)/admin/_components/card-message";
 import { jitRecommendationQueries, type JitRecommendationItem } from "../_api/jit-recommendations";
 import { HoldToast } from "./hold-toast";
@@ -52,35 +63,21 @@ export interface JitCompareCardProps {
   onClearSelection?: () => void;
 }
 
-export function JitCompareCard({ selectedMmsi = null, onClearSelection }: JitCompareCardProps) {
-  const queryClient = useQueryClient();
-  const [confirmOpen, setConfirmOpen] = useState(false);
-  const [dispatchNotice, setDispatchNotice] = useState<{
-    tone: "success" | "error";
-    text: string;
-  } | null>(null);
+// 로그인/권한 문제가 아니라 "검증된 AIS 위치가 없어 전송을 보류"하는 상태라, 오류가
+// 아니라 경고(held)로 구분해서 보여 줍니다.
+const HELD_DISPATCH_CODES: Record<string, string> = {
+  VERIFIED_POSITION_REQUIRED: "위치 미검증으로 전송 보류",
+  FRESH_POSITION_REQUIRED: "최근 위치 정보가 없어 전송 보류",
+};
 
-  const dispatchMutation = useMutation({
-    mutationFn: opsApi.dispatchRecommendation,
-    onSuccess: (receipt) => {
-      setConfirmOpen(false);
-      setDispatchNotice({
-        tone: "success",
-        text: `MMSI ${receipt.mmsi}에 JIT 감속 권고를 전송했습니다. (상태: ${receipt.status})`,
-      });
-      queryClient.invalidateQueries({ queryKey: opsQueries.recommendationHistory().queryKey });
-    },
-    onError: (err) => {
-      setConfirmOpen(false);
-      setDispatchNotice({
-        tone: "error",
-        text:
-          err instanceof ApiError
-            ? err.message
-            : "권고 전송에 실패했습니다. 관리자 로그인 및 선박 수신 상태를 확인하세요.",
-      });
-    },
-  });
+export function JitCompareCard({ selectedMmsi = null, onClearSelection }: JitCompareCardProps) {
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [sendResult, setSendResult] = useState<{
+    tone: "info" | "warning" | "error";
+    title: string;
+    message: string;
+  } | null>(null);
+  const queryClient = useQueryClient();
 
   // 적격 선박 목록 + 선박별 JIT 계산 결과를 한 번에 받아옵니다(거리순 정렬).
   const recommendationsQuery = useQuery(jitRecommendationQueries.list());
@@ -129,6 +126,56 @@ export function JitCompareCard({ selectedMmsi = null, onClearSelection }: JitCom
       : null;
 
   const recommendedSpeed = jit?.recommended_speed_kn ?? null;
+
+  const dispatchMutation = useMutation({
+    mutationFn: opsApi.dispatchRecommendation,
+    onSuccess: () => {
+      setConfirmOpen(false);
+      setSendResult({
+        tone: "info",
+        title: "전송 완료",
+        message: "선장에게 속도 권고를 전송했어요",
+      });
+      queryClient.invalidateQueries({ queryKey: opsQueries.all() });
+    },
+    onError: (dispatchError) => {
+      setConfirmOpen(false);
+      const heldMessage =
+        dispatchError instanceof ApiError && dispatchError.code
+          ? HELD_DISPATCH_CODES[dispatchError.code]
+          : undefined;
+      if (heldMessage) {
+        setSendResult({ tone: "warning", title: "전송 보류", message: heldMessage });
+        return;
+      }
+      setSendResult({
+        tone: "error",
+        title: "전송 실패",
+        message: dispatchError instanceof ApiError ? dispatchError.message : "전송에 실패했어요",
+      });
+    },
+  });
+
+  function handleSend() {
+    if (dispatchMutation.isPending) return;
+    if (!item || !jit || jit.recommended_speed_kn === null || !jit.eta || !jit.target_eta) return;
+    dispatchMutation.mutate({
+      request_id: crypto.randomUUID(),
+      source_mode: "live",
+      port: ADMIN_PORT,
+      mmsi: item.mmsi,
+      // "선명 미수신" 같은 화면용 대체 텍스트는 실제 선명이 아니므로 그대로 보내지 않습니다.
+      vessel_name: names.get(item.mmsi) ?? null,
+      berth: null,
+      current_speed_kn: item.sog_kn,
+      recommended_speed_kn: jit.recommended_speed_kn,
+      eta: jit.eta,
+      target_eta: jit.target_eta,
+      distance_nm: item.distance_to_port_nm,
+      fuel_saved_t: jit.fuel_saved_t ?? 0,
+      co2_saved_t: jit.co2_saved_t ?? 0,
+    });
+  }
 
   return (
     <Card variant="flat" className="w-91.5 shrink-0 gap-4">
@@ -263,15 +310,6 @@ export function JitCompareCard({ selectedMmsi = null, onClearSelection }: JitCom
 
       <span className="min-h-4 flex-1" />
 
-      {dispatchNotice && (
-        <Banner
-          tone={dispatchNotice.tone === "error" ? "error" : "info"}
-          icon={<AlertIcon />}
-          title={dispatchNotice.tone === "error" ? "전송 실패" : "권고 전송 완료"}
-          description={dispatchNotice.text}
-        />
-      )}
-
       <div className="flex w-full items-start gap-2">
         <Button variant="outline" size="sm">
           속도 조정
@@ -281,7 +319,7 @@ export function JitCompareCard({ selectedMmsi = null, onClearSelection }: JitCom
           className="flex-1"
           disabled={!recommended || dispatchMutation.isPending}
           onClick={() => {
-            setDispatchNotice(null);
+            setSendResult(null);
             setConfirmOpen(true);
           }}
         >
@@ -291,7 +329,30 @@ export function JitCompareCard({ selectedMmsi = null, onClearSelection }: JitCom
 
       <HoldToast />
 
-      {confirmOpen && recommended && item && jit && (
+      {sendResult && (
+        <ToastStack>
+          <Toast
+            variant="plain"
+            tone={sendResult.tone}
+            icon={
+              sendResult.tone === "info" ? (
+                <CheckIcon />
+              ) : sendResult.tone === "warning" ? (
+                <WarningIcon />
+              ) : (
+                <AlertIcon />
+              )
+            }
+            closeIcon={<CloseIcon />}
+            title={sendResult.title}
+            description={sendResult.message}
+            time="방금"
+            onClose={() => setSendResult(null)}
+          />
+        </ToastStack>
+      )}
+
+      {confirmOpen && recommended && item && (
         <div className="fixed inset-0 z-30 flex items-center justify-center bg-black/40">
           <ConfirmDialog
             layout="compact"
@@ -303,27 +364,7 @@ export function JitCompareCard({ selectedMmsi = null, onClearSelection }: JitCom
             ]}
             confirmLabel={dispatchMutation.isPending ? "전송 중..." : "전송"}
             onCancel={() => setConfirmOpen(false)}
-            onConfirm={() => {
-              const currentFuel = jit.current_fuel_t ?? 0;
-              const recFuel = jit.recommended_fuel_t ?? 0;
-              const fuelSaved = Math.max(0, Number((currentFuel - recFuel).toFixed(2)));
-              const co2Saved = Number((fuelSaved * jit.inputs.co2_t_per_fuel_t).toFixed(2));
-              const fallbackTarget = new Date(Date.now() + 60 * 60 * 1000).toISOString();
-              dispatchMutation.mutate({
-                request_id: crypto.randomUUID(),
-                source_mode: "live",
-                port: ADMIN_PORT,
-                mmsi: item.mmsi,
-                vessel_name: vesselName !== UNKNOWN_NAME ? vesselName : null,
-                current_speed_kn: item.sog_kn,
-                recommended_speed_kn: jit.recommended_speed_kn ?? item.sog_kn,
-                eta: jit.eta ?? fallbackTarget,
-                target_eta: jit.target_eta ?? item.target_eta ?? fallbackTarget,
-                distance_nm: item.distance_to_port_nm,
-                fuel_saved_t: fuelSaved,
-                co2_saved_t: co2Saved,
-              });
-            }}
+            onConfirm={handleSend}
             className="w-105"
           />
         </div>
