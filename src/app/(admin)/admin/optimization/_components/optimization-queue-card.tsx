@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, Chip, ChevronLeftIcon, ChevronRightIcon, type ChipTone } from "@/shared/ui";
 import { cn } from "@/shared/lib/cn";
 import { ApiError } from "@/shared/api/client";
+import type { DemoJitItem } from "@/shared/api/demo-jit";
 import { aisQueries, toShipNameMap } from "@/app/(admin)/admin/_api/ais";
 import { mvpQueries, type MvpVessel } from "@/app/(admin)/admin/_api/mvp";
 import { CardMessage } from "@/app/(admin)/admin/_components/card-message";
@@ -52,6 +53,7 @@ const ACCEPTANCE_TONE: Record<Acceptance, ChipTone> = {
 };
 
 interface Row {
+  demoStatus?: DemoJitItem["status"];
   order: number;
   mmsi: number;
   name: string;
@@ -93,11 +95,18 @@ const COLUMNS = [
 ] as const;
 
 export interface OptimizationQueueCardProps {
+  demoItems: DemoJitItem[];
+  demoSelected: boolean;
   selectedMmsi: number | null;
-  onSelectMmsi: (mmsi: number) => void;
+  onSelectMmsi: (mmsi: number, isDemo: boolean) => void;
 }
 
-export function OptimizationQueueCard({ selectedMmsi, onSelectMmsi }: OptimizationQueueCardProps) {
+export function OptimizationQueueCard({
+  demoItems,
+  demoSelected,
+  selectedMmsi,
+  onSelectMmsi,
+}: OptimizationQueueCardProps) {
   const vesselsQuery = useQuery(mvpQueries.vessels());
   // 선명은 보조 정보라 실패해도 목록은 MMSI 로 보여 줍니다.
   const { data: ais } = useQuery(aisQueries.positions());
@@ -120,7 +129,7 @@ export function OptimizationQueueCard({ selectedMmsi, onSelectMmsi }: Optimizati
   }, [data]);
 
   // 대기열 전체(거리순)를 보여주되, 선석 배정이 계산된 상위 몇 척만 ETA·선석·수용 상태를 채웁니다.
-  const rows: Row[] = sortedVessels.map((vessel, index) => {
+  const liveRows: Row[] = sortedVessels.map((vessel, index) => {
     const call = callByMmsi.get(vessel.mmsi);
     return {
       order: index + 1,
@@ -139,6 +148,20 @@ export function OptimizationQueueCard({ selectedMmsi, onSelectMmsi }: Optimizati
       jitEligible: isJitEligible(vessel),
     };
   });
+  const demoRows: Row[] = demoItems.map((item, index) => ({
+    order: index + 1,
+    mmsi: item.mmsi,
+    name: item.vessel_name,
+    speedKn: item.sog_kn,
+    eta: formatTime(item.jit.eta),
+    targetEta: formatTime(item.jit.target_eta),
+    berth: null,
+    wait: null,
+    acceptance: null,
+    jitEligible: true,
+    demoStatus: item.status,
+  }));
+  const rows = [...demoRows, ...liveRows];
 
   const assignedCount = rows.filter((row) => row.acceptance !== null).length;
   const pending = vesselsQuery.isPending;
@@ -152,9 +175,7 @@ export function OptimizationQueueCard({ selectedMmsi, onSelectMmsi }: Optimizati
     <Card variant="flat" className="gap-2">
       <PanelHeader
         title="입항 순서"
-        meta={
-          vesselsQuery.data ? `전체 ${rows.length}척 · 선석 배정 ${assignedCount}척` : undefined
-        }
+        meta={`실제 ${liveRows.length}척 · 선석 배정 ${assignedCount}척 · 모의 ${demoRows.length}척`}
         aside={
           <p className="text-caption-md whitespace-nowrap text-tertiary">
             VSR 기준 {VSR_LIMIT_KN} kn
@@ -176,7 +197,7 @@ export function OptimizationQueueCard({ selectedMmsi, onSelectMmsi }: Optimizati
         <>
           {planError && (
             <p className="text-caption-md text-warning">
-              선석 배정 시뮬레이션 계산에 실패했어요. 선박 목록은 실제 데이터입니다.
+              실제 선박의 선석 배정 시뮬레이션을 계산하지 못했어요.
             </p>
           )}
           <table className="w-full table-fixed">
@@ -204,14 +225,18 @@ export function OptimizationQueueCard({ selectedMmsi, onSelectMmsi }: Optimizati
                 const vsrOk = row.speedKn <= VSR_LIMIT_KN;
                 return (
                   <tr
-                    key={row.mmsi}
-                    onClick={() => onSelectMmsi(row.mmsi)}
+                    key={`${row.demoStatus ? "demo" : "live"}-${row.mmsi}`}
+                    onClick={() => onSelectMmsi(row.mmsi, !!row.demoStatus)}
                     className={cn(
                       "cursor-pointer border-b border-default hover:bg-page",
-                      row.mmsi === selectedMmsi && "bg-brand-subtle hover:bg-brand-subtle",
+                      row.mmsi === selectedMmsi &&
+                        demoSelected === !!row.demoStatus &&
+                        "bg-brand-subtle hover:bg-brand-subtle",
                     )}
                   >
-                    <td className="h-14 pl-2 text-body-sm text-tertiary">{row.order}</td>
+                    <td className="h-14 pl-2 text-body-sm text-tertiary">
+                      {row.demoStatus ? `모의 ${row.order}` : row.order}
+                    </td>
                     <td className="h-14 pr-2">
                       <div className="flex min-w-0 flex-col gap-0.5 whitespace-nowrap">
                         <p className="truncate text-label-md text-primary">{row.name}</p>
@@ -249,7 +274,11 @@ export function OptimizationQueueCard({ selectedMmsi, onSelectMmsi }: Optimizati
                         <Chip
                           variant="status"
                           tone="success"
-                          title="항해 중 + 최근 관측 + 3kn 이상 — 계산 시도 대상이며, 실제 계산은 실패할 수 있어요"
+                          title={
+                            row.demoStatus
+                              ? "모의 JIT 계산 결과"
+                              : "항해 중 + 최근 관측 + 3kn 이상 — 계산 시도 대상이며, 실제 계산은 실패할 수 있어요"
+                          }
                         >
                           대상
                         </Chip>
@@ -258,7 +287,18 @@ export function OptimizationQueueCard({ selectedMmsi, onSelectMmsi }: Optimizati
                       )}
                     </td>
                     <td className="h-14 pr-2">
-                      {row.acceptance ? (
+                      {row.demoStatus ? (
+                        <span className="text-caption-md">
+                          {
+                            {
+                              ready: "승인 가능",
+                              pending: "응답 대기",
+                              accepted: "수용",
+                              rejected: "거절",
+                            }[row.demoStatus]
+                          }
+                        </span>
+                      ) : row.acceptance ? (
                         <Chip variant="status" tone={ACCEPTANCE_TONE[row.acceptance]}>
                           {row.acceptance}
                         </Chip>
