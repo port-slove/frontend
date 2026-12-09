@@ -6,7 +6,15 @@ import { authQueries } from "@/shared/api/auth";
 import { ApiError } from "@/shared/api/client";
 import { demoJitApi, demoJitQueries } from "@/shared/api/demo-jit";
 import { Button, Card, CardDescription, CardTitle } from "@/shared/ui";
-import { DemoArrivalDetails } from "@/shared/ui/demo-arrival-details";
+
+import { comparisonRows, RecommendationComparison } from "./recommendation-comparison";
+
+const kstTime = new Intl.DateTimeFormat("ko-KR", {
+  timeZone: "Asia/Seoul",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
 
 export function DemoArrivalCard() {
   const { data: user } = useQuery(authQueries.me());
@@ -32,13 +40,25 @@ function CaptainInbox({ userId }: { userId: number }) {
     ) : null;
   }
 
+  const { jit } = item;
+  const delta = jit.recommended_speed_kn - item.sog_kn;
+  const rows = comparisonRows({
+    current_speed: `${item.sog_kn.toFixed(1)} kn`,
+    recommended_speed: `${jit.recommended_speed_kn.toFixed(1)} kn`,
+    speed_delta: `${delta >= 0 ? "+" : ""}${delta.toFixed(1)} kn`,
+    current_eta: kstTime.format(new Date(jit.eta)),
+    target_eta: kstTime.format(new Date(jit.target_eta)),
+    fuel_saved: `${jit.fuel_saved_t.toFixed(1)} t`,
+    co2_saved: `${jit.co2_saved_t.toFixed(1)} t`,
+  });
+
   return (
     <Card variant="outlined">
       <CardTitle>응답 대기 · 입항 권고</CardTitle>
       <CardDescription>
-        {item.vessel_name} · MMSI {item.mmsi} · 합성 선박 시연 전용 (실제 운항에 반영되지 않음)
+        {item.vessel_name} · MMSI {item.mmsi} · 시뮬레이션 (실제 운항에 반영되지 않음) · KST 기준
       </CardDescription>
-      <DemoArrivalDetails item={item} />
+      <RecommendationComparison rows={rows} />
       <div className="flex gap-2">
         <Button size="md" disabled={respond.isPending} onClick={() => respond.mutate("accept")}>
           권고 수용

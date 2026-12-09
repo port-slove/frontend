@@ -18,6 +18,7 @@ import {
 } from "@/shared/ui";
 
 import { MetaList, Panel, PanelHeader, toneTextClass } from "./panel";
+import { RecommendationComparison } from "./recommendation-comparison";
 import type {
   CaptainResponse,
   ReceiveHistoryItem,
@@ -103,28 +104,7 @@ function RecommendationPanel({ recommendation }: { recommendation: Recommendatio
 
       <p className="text-body-sm text-secondary">{recommendation.summary}</p>
 
-      <table className="w-full table-fixed border-b border-default">
-        <thead>
-          <tr className="h-10 text-label-sm text-secondary [&>th]:bg-page">
-            <th className="rounded-l-md px-4 text-left">항목</th>
-            <th className="px-4 text-right">현재 속도 유지</th>
-            <th className="px-4 text-right">권고 수용 시</th>
-            <th className="rounded-r-md px-4 text-right">차이</th>
-          </tr>
-        </thead>
-        <tbody>
-          {recommendation.compare.map((row) => (
-            <tr key={row.label} className="h-11 border-t border-default first:border-t-0">
-              <td className="px-4 text-body-sm text-secondary">{row.label}</td>
-              <td className="px-4 text-right text-label-md text-primary">{row.current}</td>
-              <td className="px-4 text-right text-label-md text-primary">{row.recommended}</td>
-              <td className={cn("px-4 text-right text-label-md", toneTextClass[row.diffTone])}>
-                {row.diff}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <RecommendationComparison rows={recommendation.compare} />
 
       <p className="flex items-center gap-2 text-caption-md whitespace-nowrap">
         <span className="text-tertiary">반영된 기상</span>

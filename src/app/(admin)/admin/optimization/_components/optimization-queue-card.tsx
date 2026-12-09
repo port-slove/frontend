@@ -288,7 +288,7 @@ export function OptimizationQueueCard({
                     </td>
                     <td className="h-14 pr-2">
                       {row.demoStatus ? (
-                        <span className="text-caption-md">
+                        <Chip variant="status" tone={row.demoStatus === "rejected" ? "error" : row.demoStatus === "accepted" ? "success" : "warning"}>
                           {
                             {
                               ready: "승인 가능",
@@ -297,7 +297,7 @@ export function OptimizationQueueCard({
                               rejected: "거절",
                             }[row.demoStatus]
                           }
-                        </span>
+                        </Chip>
                       ) : row.acceptance ? (
                         <Chip variant="status" tone={ACCEPTANCE_TONE[row.acceptance]}>
                           {row.acceptance}

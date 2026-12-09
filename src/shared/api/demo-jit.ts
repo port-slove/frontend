@@ -10,6 +10,11 @@ export interface DemoJitItem {
     recommended_speed_kn: number;
     eta: string;
     target_eta: string;
+    current_wait_hours: number;
+    recommended_wait_hours: number;
+    current_fuel_t: number;
+    recommended_fuel_t: number;
+    inputs: { co2_t_per_fuel_t: number };
     fuel_saved_t: number;
     co2_saved_t: number;
   };

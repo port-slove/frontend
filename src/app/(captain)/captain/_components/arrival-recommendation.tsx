@@ -6,6 +6,7 @@ import { useState } from "react";
 import { type CaptainRecommendationDto, opsApi, opsQueries } from "@/shared/api/ops";
 import { Card } from "@/shared/ui";
 
+import { comparisonRows } from "./recommendation-comparison";
 import { RecommendationReceived } from "./recommendation-received";
 import { ResponseComplete } from "./response-complete";
 import type { CaptainResponse, ReceiveHistoryItem, Recommendation, ResponseResult } from "./types";
@@ -19,29 +20,7 @@ function toRecommendationView(dto: CaptainRecommendationDto): Recommendation {
     currentSpeedKn: dto.current_speed,
     recommendedSpeedKn: dto.recommended_speed,
     summary: `${dto.berth} 선석 가용 시각(${dto.target_eta})에 맞춰 ${dto.recommended_speed}로 감속 권고가 도착했습니다.`,
-    compare: [
-      {
-        label: "권고 속도",
-        current: dto.current_speed,
-        recommended: dto.recommended_speed,
-        diff: dto.speed_delta,
-        diffTone: "success",
-      },
-      {
-        label: "예상 도착(ETA)",
-        current: dto.current_eta,
-        recommended: dto.target_eta,
-        diff: "선석 동기화",
-        diffTone: "default",
-      },
-      {
-        label: "연료 절감",
-        current: "기준 소모",
-        recommended: dto.fuel_saved,
-        diff: `CO₂ ${dto.co2_saved} 감축`,
-        diffTone: "success",
-      },
-    ],
+    compare: comparisonRows(dto),
     weather: [`인천항 접근 ${dto.distance_nm}`, `배정 선석 ${dto.berth}`],
     facts: [
       { label: "대상 선박", value: `${dto.vessel_name} (${dto.imo})` },
