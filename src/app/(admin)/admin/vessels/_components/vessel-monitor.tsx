@@ -1,10 +1,12 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { Sparkles, X } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 
-import { Button, Card, ChevronDownIcon, CloseIcon, PageTitle, Tab } from "@/shared/ui";
+import { llmApi, type VesselFilterResponse, type VesselFilterStatus } from "@/shared/api/llm";
+import { Button, Card, ChevronDownIcon, CloseIcon, PageTitle, Tab, TextField } from "@/shared/ui";
 import { downloadCsv } from "@/shared/lib/csv";
 
 import { aiAnalysisQueries, toAiAnalysisMap } from "@/app/(admin)/admin/_api/ai-analysis";
@@ -16,6 +18,13 @@ import { toVesselDetail, toVesselRow } from "./mappers";
 import { VESSEL_ZONE_FILTERS, type VesselZoneFilter } from "./types";
 import { VesselDetailPanel } from "./vessel-detail-panel";
 import { VesselTable } from "./vessel-table";
+
+const ZONE_BY_STATUS: Record<VesselFilterStatus, VesselZoneFilter> = {
+  all: "전체",
+  under_way: "항해 중",
+  stationary: "묘박",
+  verification_required: "검증 필요",
+};
 
 export function VesselMonitor() {
   const router = useRouter();
@@ -29,6 +38,17 @@ export function VesselMonitor() {
 
   const [zone, setZone] = useState<VesselZoneFilter>("전체");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [nlInput, setNlInput] = useState("");
+  const [aiFilter, setAiFilter] = useState<VesselFilterResponse | null>(null);
+
+  const filterMutation = useMutation({
+    mutationFn: (q: string) => llmApi.vesselFilter(q),
+    onSuccess: (res) => {
+      setAiFilter(res);
+      setZone(ZONE_BY_STATUS[res.status]);
+      setSelectedId(null);
+    },
+  });
 
   const names = useMemo(() => (ais ? toShipNameMap(ais) : new Map<number, string>()), [ais]);
   const analyses = useMemo(() => toAiAnalysisMap(aiData), [aiData]);
@@ -43,11 +63,22 @@ export function VesselMonitor() {
     [data, names, analyses],
   );
   const needle = query.toLowerCase();
-  const visibleRows = rows.filter(
-    (row) =>
-      (zone === "전체" || row.zone === zone) &&
-      (!needle || row.name.toLowerCase().includes(needle) || row.id.includes(needle)),
-  );
+  const aiNeedle = aiFilter?.keyword.trim().toLowerCase() ?? "";
+  const visibleRows = rows.filter((row) => {
+    if (zone !== "전체" && row.zone !== zone) return false;
+    if (needle && !row.name.toLowerCase().includes(needle) && !row.id.includes(needle))
+      return false;
+    if (aiNeedle && !row.name.toLowerCase().includes(aiNeedle) && !row.id.includes(aiNeedle))
+      return false;
+    if (aiFilter) {
+      const score = Number.parseInt(row.trust.label, 10);
+      if (aiFilter.max_score !== null && (!Number.isFinite(score) || score > aiFilter.max_score))
+        return false;
+      if (aiFilter.min_score !== null && (!Number.isFinite(score) || score < aiFilter.min_score))
+        return false;
+    }
+    return true;
+  });
 
   const clearQuery = () => {
     const params = new URLSearchParams(searchParams);
@@ -108,6 +139,42 @@ export function VesselMonitor() {
   return (
     <div className="flex flex-1 flex-col gap-5">
       <PageTitle title="선박 모니터링" subtitle={summary} />
+
+      <form
+        className="flex flex-wrap items-center gap-2 rounded-xl bg-surface p-3"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const trimmed = nlInput.trim();
+          if (trimmed) filterMutation.mutate(trimmed);
+        }}
+      >
+        <Sparkles className="size-4 shrink-0 text-brand" />
+        <TextField
+          value={nlInput}
+          onChange={(e) => setNlInput(e.target.value)}
+          placeholder='AI 자연어 검색 (예: "신뢰도 40점 미만 검증 필요 선박 보여줘")'
+          aria-label="AI 자연어 선박 필터"
+          className="min-w-60 flex-1"
+        />
+        <Button type="submit" variant="primary" size="sm" disabled={filterMutation.isPending}>
+          {filterMutation.isPending ? "분석 중..." : "AI 필터"}
+        </Button>
+        {aiFilter && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setAiFilter(null);
+              setNlInput("");
+              setZone("전체");
+            }}
+          >
+            <X className="size-3.5" />
+            초기화
+          </Button>
+        )}
+      </form>
 
       <div className="flex items-end gap-4">
         <div role="tablist" className="flex flex-1 gap-6 border-b border-default">

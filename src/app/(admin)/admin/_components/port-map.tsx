@@ -8,6 +8,7 @@ import { cn } from "@/shared/lib/cn";
 
 import type { MapBounds } from "./dashboard/mappers";
 import type { VesselMapPoint } from "./dashboard/types";
+import type { ConfidenceCircle } from "./port-map-leaflet";
 
 const PortMapLeaflet = dynamic(
   () => import("./port-map-leaflet").then((mod) => mod.PortMapLeaflet),
@@ -31,6 +32,7 @@ export interface PortMapCanvasProps {
   markerSize?: MapMarkerProps["size"];
   selectedId?: string | null;
   onSelect?: (id: string) => void;
+  confidenceCircle?: ConfidenceCircle;
   zoomControl?: boolean;
   defaultZoom?: number;
   /** 지도 위에 겹쳐 그릴 추가 요소 */
@@ -43,6 +45,7 @@ export function PortMapCanvas({
   markerSize = "sm",
   selectedId,
   onSelect,
+  confidenceCircle,
   zoomControl = true,
   defaultZoom = 11,
   children,
@@ -55,6 +58,7 @@ export function PortMapCanvas({
         markerSize={markerSize}
         selectedId={selectedId}
         onSelect={onSelect}
+        confidenceCircle={confidenceCircle}
         zoomControl={zoomControl}
         defaultZoom={defaultZoom}
         className="size-full"

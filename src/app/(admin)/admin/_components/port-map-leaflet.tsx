@@ -72,11 +72,19 @@ function createVesselIcon(
   });
 }
 
+export interface ConfidenceCircle {
+  centerLat: number;
+  centerLon: number;
+  radiusM: number;
+  outside: boolean;
+}
+
 export interface PortMapLeafletProps {
   points: VesselMapPoint[];
   markerSize?: MapMarkerProps["size"];
   selectedId?: string | null;
   onSelect?: (id: string) => void;
+  confidenceCircle?: ConfidenceCircle;
   zoomControl?: boolean;
   defaultZoom?: number;
   className?: string;
@@ -87,6 +95,7 @@ export function PortMapLeaflet({
   markerSize = "sm",
   selectedId,
   onSelect,
+  confidenceCircle,
   zoomControl = true,
   defaultZoom = 11,
   className,
@@ -178,10 +187,24 @@ export function PortMapLeaflet({
       }
     }
 
+    if (confidenceCircle) {
+      const color = confidenceCircle.outside ? "#f04452" : "#2d7bf3";
+      L.circle([confidenceCircle.centerLat, confidenceCircle.centerLon], {
+        radius: Math.max(40, confidenceCircle.radiusM),
+        color,
+        fillColor: color,
+        fillOpacity: 0.14,
+        weight: 2,
+        dashArray: "6 4",
+      })
+        .bindTooltip(`AI 95% 정상 예측 범위 (반경 ${Math.round(confidenceCircle.radiusM)}m)`)
+        .addTo(layerGroup);
+    }
+
     if (selectedCoords) {
       map.panTo(selectedCoords, { animate: true });
     }
-  }, [points, markerSize, selectedId]);
+  }, [points, markerSize, selectedId, confidenceCircle]);
 
   return (
     <>

@@ -1,7 +1,10 @@
 "use client";
 
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { Send, Sparkles } from "lucide-react";
 import { type ReactNode, useState } from "react";
 
+import { llmApi } from "@/shared/api/llm";
 import { cn } from "@/shared/lib/cn";
 import {
   AlertIcon,
@@ -11,6 +14,7 @@ import {
   ClockIcon,
   type IconProps,
   PageTitle,
+  TextField,
 } from "@/shared/ui";
 
 import { MetaList, Panel, PanelHeader, toneTextClass } from "./panel";
@@ -56,6 +60,7 @@ export function RecommendationReceived({
       <div className="flex items-stretch gap-5">
         <div className="flex min-w-0 flex-1 flex-col gap-5">
           <RecommendationPanel recommendation={recommendation} />
+          <CaptainCopilotPanel recommendation={recommendation} />
           <ReceiveHistoryPanel items={history} />
         </div>
         <ResponsePanel
@@ -129,6 +134,144 @@ function RecommendationPanel({ recommendation }: { recommendation: Recommendatio
           </span>
         ))}
       </p>
+    </Panel>
+  );
+}
+
+function CaptainCopilotPanel({ recommendation }: { recommendation: Recommendation }) {
+  const [question, setQuestion] = useState("");
+  const [proposedSpeed, setProposedSpeed] = useState("");
+  const [customAnswer, setCustomAnswer] = useState<string | null>(null);
+
+  const { data: initialBriefing, isPending: initialPending } = useQuery({
+    queryKey: [
+      "llm",
+      "captain-copilot",
+      "init",
+      recommendation.currentSpeedKn,
+      recommendation.recommendedSpeedKn,
+    ],
+    queryFn: () =>
+      llmApi.captainCopilot({
+        dispatch_id: null,
+        question: `${recommendation.currentSpeedKn}kn에서 ${recommendation.recommendedSpeedKn}kn로 감속해야 하는 이유를 선장 관점에서 요약해 주세요.`,
+        proposed_speed_kn: Number(recommendation.recommendedSpeedKn) || null,
+      }),
+  });
+
+  const askMutation = useMutation({
+    mutationFn: (vars: { q: string; speed: number | null }) =>
+      llmApi.captainCopilot({
+        dispatch_id: null,
+        question: vars.q,
+        proposed_speed_kn: vars.speed,
+      }),
+    onSuccess: (res) => {
+      setCustomAnswer(res.answer);
+    },
+  });
+
+  const handleAsk = (qText?: string, speedOverride?: number | null) => {
+    const q = (qText ?? question).trim();
+    if (!q) return;
+    const parsedSpeed =
+      speedOverride !== undefined
+        ? speedOverride
+        : proposedSpeed.trim()
+          ? Number(proposedSpeed)
+          : null;
+    askMutation.mutate({
+      q,
+      speed: parsedSpeed !== null && Number.isFinite(parsedSpeed) ? parsedSpeed : null,
+    });
+  };
+
+  return (
+    <Panel className="gap-4 border border-brand/20 bg-brand-subtle/30">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <Sparkles className="size-4 text-brand" />
+          <h2 className="text-h4 text-primary">AI 운항 코파일럿</h2>
+        </div>
+        <span className="text-caption-md text-tertiary">JIT 속도·연료 Q&amp;A</span>
+      </div>
+
+      <div className="rounded-lg bg-surface p-3.5 text-body-sm text-secondary">
+        {askMutation.isPending ? (
+          <p className="text-tertiary">AI 코파일럿이 시뮬레이션 답변을 생성 중입니다...</p>
+        ) : customAnswer ? (
+          <p className="whitespace-pre-line">{customAnswer}</p>
+        ) : initialPending ? (
+          <p className="text-tertiary">권고 배경을 분석하고 있습니다...</p>
+        ) : initialBriefing ? (
+          <p className="whitespace-pre-line">{initialBriefing.answer}</p>
+        ) : (
+          <p className="text-tertiary">AI 응답을 불러오지 못했습니다.</p>
+        )}
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={askMutation.isPending}
+          onClick={() => handleAsk("연료 절감과 묘박 대기 시간 감소 근거가 무엇인가요?", null)}
+        >
+          연료 절감 근거
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={askMutation.isPending}
+          onClick={() => {
+            setProposedSpeed("12.5");
+            handleAsk("12.5노트로 항해할 경우 예상 도착 시각과 연료 변화는 어떻게 되나요?", 12.5);
+          }}
+        >
+          12.5kn 시뮬레이션
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={askMutation.isPending}
+          onClick={() =>
+            handleAsk("현재 항로 기상 조건이 감속 권고에 미친 영향은 무엇인가요?", null)
+          }
+        >
+          기상 영향
+        </Button>
+      </div>
+
+      <form
+        className="flex flex-col gap-2 sm:flex-row sm:items-center"
+        onSubmit={(e) => {
+          e.preventDefault();
+          handleAsk();
+        }}
+      >
+        <TextField
+          value={question}
+          onChange={(e) => setQuestion(e.target.value)}
+          placeholder="선박 운항·속도 조정에 대해 질문하세요"
+          aria-label="코파일럿 질문"
+          className="flex-1"
+        />
+        <TextField
+          type="number"
+          step="0.1"
+          min="1"
+          max="30"
+          value={proposedSpeed}
+          onChange={(e) => setProposedSpeed(e.target.value)}
+          placeholder="가정 속도 (kn)"
+          aria-label="가정 속도"
+          className="w-full sm:w-32"
+        />
+        <Button type="submit" variant="primary" size="sm" disabled={askMutation.isPending}>
+          <Send className="size-3.5" />
+          질문하기
+        </Button>
+      </form>
     </Panel>
   );
 }
