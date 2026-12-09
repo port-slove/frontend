@@ -94,6 +94,35 @@ export interface CaptainRespondResult {
   note: string;
 }
 
+export interface DispatchRecommendationPayload {
+  /** 멱등키. 매 전송 시도마다 새로 발급(crypto.randomUUID()) */
+  request_id: string;
+  source_mode: "live";
+  port: "incheon" | "busan";
+  mmsi: number;
+  vessel_name?: string | null;
+  imo?: string | null;
+  berth?: string | null;
+  current_speed_kn: number;
+  recommended_speed_kn: number;
+  /** ISO 8601, 타임존 포함 */
+  eta: string;
+  /** ISO 8601, 타임존 포함 */
+  target_eta: string;
+  distance_nm: number;
+  fuel_saved_t: number;
+  co2_saved_t: number;
+  note?: string | null;
+}
+
+export interface DispatchReceipt {
+  id: number;
+  mmsi: number;
+  status: string;
+  sent_at_utc: string;
+  target_eta_utc: string;
+}
+
 export const opsApi = {
   berthTimeline: () =>
     apiClient.get<BerthTimelineResponse>("/v1/ops/berth-timeline").then((r) => r.data),
@@ -109,6 +138,8 @@ export const opsApi = {
     apiClient
       .post<CaptainRespondResult>(`/v1/ops/captain/recommendations/${dispatchId}/respond`, payload)
       .then((r) => r.data),
+  dispatchRecommendation: (payload: DispatchRecommendationPayload) =>
+    apiClient.post<DispatchReceipt>("/v1/ops/recommendations", payload).then((r) => r.data),
 };
 
 export const opsQueries = {
