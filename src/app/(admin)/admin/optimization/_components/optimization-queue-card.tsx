@@ -75,7 +75,12 @@ const COLUMNS = [
   { key: "acceptance", label: "수용 상태", className: "w-20" },
 ] as const;
 
-export function OptimizationQueueCard() {
+export interface OptimizationQueueCardProps {
+  selectedMmsi: number | null;
+  onSelectMmsi: (mmsi: number) => void;
+}
+
+export function OptimizationQueueCard({ selectedMmsi, onSelectMmsi }: OptimizationQueueCardProps) {
   const vesselsQuery = useQuery(mvpQueries.vessels());
   // 선명은 보조 정보라 실패해도 목록은 MMSI 로 보여 줍니다.
   const { data: ais } = useQuery(aisQueries.positions());
@@ -180,7 +185,14 @@ export function OptimizationQueueCard() {
             {rows.map((row) => {
               const vsrOk = row.speedKn !== null && row.speedKn <= VSR_LIMIT_KN;
               return (
-                <tr key={row.mmsi} className="border-b border-default">
+                <tr
+                  key={row.mmsi}
+                  onClick={() => onSelectMmsi(row.mmsi)}
+                  className={cn(
+                    "cursor-pointer border-b border-default hover:bg-page",
+                    row.mmsi === selectedMmsi && "bg-brand-subtle hover:bg-brand-subtle",
+                  )}
+                >
                   <td className="h-14 pl-2 text-body-sm text-tertiary">{row.order}</td>
                   <td className="h-14 pr-2">
                     <div className="flex min-w-0 flex-col gap-0.5 whitespace-nowrap">
