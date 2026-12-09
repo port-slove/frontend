@@ -41,8 +41,14 @@ export function HistoryTable() {
   const [berthFilter, setBerthFilter] = useState("전체");
   const [search, setSearch] = useState("");
 
-  const todayIso = useMemo(() => kstDateDot.format(new Date()), []);
-  const todayLabel = todayIso.replaceAll("-", ".");
+  const [todayIso, setTodayIso] = useState("");
+  const todayLabel = todayIso ? todayIso.replaceAll("-", ".") : "";
+  const handleDateModeChange = (mode: "all" | "today") => {
+    if (mode === "today" && !todayIso) {
+      setTodayIso(kstDateDot.format(new Date()));
+    }
+    setDateMode(mode);
+  };
 
   const berthOptions = useMemo(() => {
     const set = new Set<string>();
@@ -77,7 +83,7 @@ export function HistoryTable() {
     <>
       <HistoryFilters
         dateMode={dateMode}
-        onDateModeChange={setDateMode}
+        onDateModeChange={handleDateModeChange}
         todayLabel={todayLabel}
         result={resultFilter}
         onResultChange={setResultFilter}
