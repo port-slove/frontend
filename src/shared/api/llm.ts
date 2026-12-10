@@ -91,7 +91,7 @@ export interface VesselFilterResponse {
 }
 
 // Allow both gateway attempts to finish before the browser cancels the request.
-const draftRequestConfig = { timeout: 25_000 };
+const gatewayRequestConfig = { timeout: 25_000 };
 
 export const llmApi = {
   vesselXai: (mmsi: number) =>
@@ -101,12 +101,12 @@ export const llmApi = {
       .post<ReliabilityBriefingResponse>(
         "/v1/llm/reliability-briefing",
         { mmsi },
-        draftRequestConfig,
+        gatewayRequestConfig,
       )
       .then((r) => r.data),
   actionDraft: (mmsi: number, action_type: ActionDraftType) =>
     apiClient
-      .post<ActionDraftResponse>("/v1/llm/action-draft", { mmsi, action_type }, draftRequestConfig)
+      .post<ActionDraftResponse>("/v1/llm/action-draft", { mmsi, action_type }, gatewayRequestConfig)
       .then((r) => r.data),
   captainCopilot: (payload: CaptainCopilotPayload) =>
     apiClient.post<CaptainCopilotResponse>("/v1/llm/captain-copilot", payload).then((r) => r.data),
@@ -115,7 +115,9 @@ export const llmApi = {
       .post<ShiftReportResponse>("/v1/llm/shift-report", { shift_label })
       .then((r) => r.data),
   vesselFilter: (query: string) =>
-    apiClient.post<VesselFilterResponse>("/v1/llm/vessel-filter", { query }).then((r) => r.data),
+    apiClient
+      .post<VesselFilterResponse>("/v1/llm/vessel-filter", { query }, gatewayRequestConfig)
+      .then((r) => r.data),
 };
 
 export const llmQueries = {
