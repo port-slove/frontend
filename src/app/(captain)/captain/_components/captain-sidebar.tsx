@@ -16,12 +16,12 @@ import {
 import { useSidebarCollapsed } from "@/shared/lib/use-sidebar-collapsed";
 
 // TODO: 항해 현황(/captain/voyage)·수신 이력(/captain/history) 화면이 생기면 메뉴에 추가합니다.
-const NAV_ITEMS: readonly SidebarItem[] = [
+export const CAPTAIN_NAV_ITEMS: readonly SidebarItem[] = [
   { label: "도착 권고", href: "/captain", icon: <SendIcon /> },
 ];
 
 function activeHrefFromPathname(pathname: string) {
-  const match = NAV_ITEMS.filter((item) => item.href !== "/captain").find((item) =>
+  const match = CAPTAIN_NAV_ITEMS.filter((item) => item.href !== "/captain").find((item) =>
     pathname.startsWith(item.href),
   );
   return match?.href ?? "/captain";
@@ -46,7 +46,7 @@ export function CaptainSidebar({ userName, userSubtitle }: CaptainSidebarProps) 
       <Sidebar
         collapsed={collapsed}
         onCollapsedChange={setCollapsed}
-        items={NAV_ITEMS}
+        items={CAPTAIN_NAV_ITEMS}
         activeHref={activeHrefFromPathname(pathname)}
         showSearch={false}
         userName={resolvedUserName}

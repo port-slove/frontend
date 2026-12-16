@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { Card, ChevronLeftIcon, LogoIcon } from "@/shared/ui";
+import { Card, ChevronLeftIcon, PopoMark } from "@/shared/ui";
 
 export interface AuthShellProps {
   title: string;
@@ -26,9 +26,7 @@ export function AuthShell({ title, subtitle, children }: AuthShellProps) {
         <Card variant="elevated" className="gap-6 p-8 shadow-md">
           <div className="flex flex-col gap-3">
             <div className="flex items-center gap-2.5">
-              <div className="flex size-9 items-center justify-center rounded-lg bg-brand text-on-brand shadow-xs">
-                <LogoIcon className="size-5" />
-              </div>
+              <PopoMark className="size-9" />
               <span className="text-h4 text-primary">POPO</span>
             </div>
             <div className="flex flex-col gap-1">

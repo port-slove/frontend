@@ -22,7 +22,7 @@ import { useSidebarCollapsed } from "@/shared/lib/use-sidebar-collapsed";
 
 import { useDismiss, useNotificationMenu } from "./notification-menu";
 
-const NAV_ITEMS: readonly SidebarItem[] = [
+export const ADMIN_NAV_ITEMS: readonly SidebarItem[] = [
   { label: "운영 현황", href: "/admin", icon: <TargetIcon /> },
   { label: "선박 모니터링", href: "/admin/vessels", icon: <LogoIcon /> },
   { label: "선석 스케줄", href: "/admin/berths", icon: <CalendarIcon /> },
@@ -32,7 +32,7 @@ const NAV_ITEMS: readonly SidebarItem[] = [
 ];
 
 function activeHrefFromPathname(pathname: string) {
-  const match = NAV_ITEMS.filter((item) => item.href !== "/admin").find((item) =>
+  const match = ADMIN_NAV_ITEMS.filter((item) => item.href !== "/admin").find((item) =>
     pathname.startsWith(item.href),
   );
   return match?.href ?? "/admin";
@@ -57,7 +57,7 @@ export function AdminSidebar({ userName }: AdminSidebarProps) {
       <Sidebar
         collapsed={collapsed}
         onCollapsedChange={setCollapsed}
-        items={NAV_ITEMS}
+        items={ADMIN_NAV_ITEMS}
         activeHref={activeHrefFromPathname(pathname)}
         onSearchSubmit={(query) =>
           router.push(query ? `/admin/vessels?q=${encodeURIComponent(query)}` : "/admin/vessels")

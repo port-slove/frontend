@@ -71,6 +71,8 @@
   --color-brand-sub: var(--color-blue-200); /* brand/sub */
   --color-brand-pressed: var(--color-blue-700); /* brand/pressed */
   --color-brand-subtle: var(--color-blue-50); /* brand/subtle */
+  --color-brand-light: #8fbcfa;
+  --color-brand-pill: #6aa3f7;
 
   --color-error: var(--color-red-500); /* state/error */
   --color-error-subtle: var(--color-red-50);
@@ -203,6 +205,16 @@
     from {
       opacity: 0;
       transform: translateY(8px);
+    }
+  }
+
+  --animate-marquee: marquee 48s linear infinite;
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
     }
   }
 

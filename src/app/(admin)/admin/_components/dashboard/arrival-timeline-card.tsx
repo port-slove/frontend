@@ -111,8 +111,52 @@ export function ArrivalTimelineCard() {
     [timelineQuery.data, names],
   );
   const total = vesselsQuery.data?.vessels.length ?? items.length;
-
   const nowMs = useNow();
+
+  return (
+    <ArrivalTimelineView
+      items={items}
+      berths={berths}
+      nowMs={nowMs}
+      status={
+        <>
+          {vesselsQuery.isPending && <span>불러오는 중</span>}
+          {vesselsQuery.isError && <span className="text-error">갱신 실패</span>}
+          {!vesselsQuery.isPending && !vesselsQuery.isError && (
+            <span>
+              {total}척 중 {items.length}척
+            </span>
+          )}
+        </>
+      }
+      error={
+        vesselsQuery.isError ? (
+          <CardMessage
+            message="데이터를 불러오지 못했어요"
+            onRetry={() => vesselsQuery.refetch()}
+          />
+        ) : null
+      }
+    />
+  );
+}
+
+export interface ArrivalTimelineViewProps {
+  items: ArrivalQueueItem[];
+  berths: BerthStatus[];
+  /** null이면 지금 표시선을 그리지 않습니다. */
+  nowMs: number | null;
+  status?: ReactNode;
+  error?: ReactNode;
+}
+
+export function ArrivalTimelineView({
+  items,
+  berths,
+  nowMs,
+  status,
+  error,
+}: ArrivalTimelineViewProps) {
   const { start, end } = timeWindow(items, berths);
   const span = end - start;
   const pct = (time: string) =>
@@ -128,13 +172,7 @@ export function ArrivalTimelineCard() {
         <h2 className="text-h4 whitespace-nowrap text-primary">입항 순서</h2>
         <p className="flex gap-2 text-body-sm whitespace-nowrap text-tertiary">
           <span>선석 현황과 함께</span>
-          {vesselsQuery.isPending && <span>불러오는 중</span>}
-          {vesselsQuery.isError && <span className="text-error">갱신 실패</span>}
-          {!vesselsQuery.isPending && !vesselsQuery.isError && (
-            <span>
-              {total}척 중 {items.length}척
-            </span>
-          )}
+          {status}
         </p>
         <span className="flex-1" />
         <Link
@@ -151,11 +189,9 @@ export function ArrivalTimelineCard() {
         </Link>
       </div>
 
-      {vesselsQuery.isError && (
-        <CardMessage message="데이터를 불러오지 못했어요" onRetry={() => vesselsQuery.refetch()} />
-      )}
+      {error}
 
-      {!vesselsQuery.isError && (
+      {!error && (
         <>
           <div className="relative">
             {/* 시간 축 */}
