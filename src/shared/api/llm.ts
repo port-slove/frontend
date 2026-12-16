@@ -138,4 +138,20 @@ export const llmQueries = {
       queryFn: () => llmApi.reliabilityBriefing(mmsi),
       enabled: Number.isFinite(mmsi) && mmsi > 0,
     }),
+  captainBriefing: (currentSpeedKn: string, recommendedSpeedKn: string) =>
+    queryOptions({
+      queryKey: [
+        ...llmQueries.all(),
+        "captain-copilot",
+        "init",
+        currentSpeedKn,
+        recommendedSpeedKn,
+      ],
+      queryFn: () =>
+        llmApi.captainCopilot({
+          dispatch_id: null,
+          question: `${currentSpeedKn}kn에서 ${recommendedSpeedKn}kn로 감속해야 하는 이유를 선장 관점에서 요약해 주세요.`,
+          proposed_speed_kn: Number(recommendedSpeedKn) || null,
+        }),
+    }),
 };

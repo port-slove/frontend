@@ -31,7 +31,10 @@ import {
   type ReviewActionId,
   type ReviewActionRecord,
 } from "@/app/(admin)/admin/_lib/review-actions";
-import { type IncidentTarget, recordIncident } from "../_api/incident-record";
+import {
+  type IncidentTarget,
+  recordIncident,
+} from "@/app/(admin)/admin/reliability/_api/incident-record";
 
 const ACTION_DRAFT_MAP: Record<ReviewActionId, ActionDraftType> = {
   vts: "vts_radio",

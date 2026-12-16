@@ -22,7 +22,10 @@ import { ADMIN_PORT } from "@/app/(admin)/admin/_api/mvp";
 import { CardMessage } from "@/app/(admin)/admin/_components/card-message";
 import { formatHoursAsMinutes, formatKstTime } from "@/app/(admin)/admin/_lib/format";
 import { useShipNames } from "@/app/(admin)/admin/_lib/use-ship-names";
-import { jitRecommendationQueries, type JitRecommendationItem } from "../_api/jit-recommendations";
+import {
+  jitRecommendationQueries,
+  type JitRecommendationItem,
+} from "@/app/(admin)/admin/optimization/_api/jit-recommendations";
 import { HoldToast } from "./hold-toast";
 import { JitCompareTable, type JitCompareValues } from "./jit-compare-table";
 import { PanelHeader } from "./panel-header";

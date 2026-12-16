@@ -17,8 +17,8 @@ import {
 } from "@/shared/ui";
 
 import { CardMessage } from "@/app/(admin)/admin/_components/card-message";
-import { berthQueries } from "../_api/berth-simulation";
-import { SCENARIO_PIERS } from "../_api/scenario";
+import { berthQueries } from "@/app/(admin)/admin/berths/_api/berth-simulation";
+import { SCENARIO_PIERS } from "@/app/(admin)/admin/berths/_api/scenario";
 import { AssignmentDrawer } from "./assignment-drawer";
 import { BerthGantt } from "./berth-gantt";
 import {

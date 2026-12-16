@@ -1,6 +1,6 @@
 import type { ChipTone } from "@/shared/ui";
 
-import type { MvpMapState, ReliabilityReasonCode } from "../_api/mvp";
+import type { MvpMapState, ReliabilityReasonCode } from "@/app/(admin)/admin/_api/mvp";
 
 export const REASON_LABELS: Record<ReliabilityReasonCode, string> = {
   position_unavailable: "위치 정보 없음",

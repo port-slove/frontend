@@ -1,6 +1,6 @@
 import type { ScheduleBlockStatus } from "@/shared/ui";
 
-import type { Pier } from "../_components/types";
+import type { Pier } from "@/app/(admin)/admin/berths/_components/types";
 
 // /v1/simulation/berth-* 입력용 시나리오. 시각은 요청 시점 기준 분 단위 오프셋이며 Figma(14:35 기준)에서 옮겼습니다.
 // TODO: 선석 일정 API 가 생기면 교체합니다.

@@ -9,7 +9,7 @@ import { formatKstTime } from "@/app/(admin)/admin/_lib/format";
 import {
   recommendationRecordQueries,
   type RecommendationEvent,
-} from "../_api/recommendation-record";
+} from "@/app/(admin)/admin/optimization/_api/recommendation-record";
 import { PanelHeader } from "./panel-header";
 
 type StepState = "done" | "current" | "upcoming";

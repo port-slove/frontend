@@ -1,12 +1,16 @@
 import type { ScheduleBlockStatus } from "@/shared/ui";
 
-import type { BerthReasonCode, BerthResult, TimelineResult } from "../_api/berth-simulation";
+import type {
+  BerthReasonCode,
+  BerthResult,
+  TimelineResult,
+} from "@/app/(admin)/admin/berths/_api/berth-simulation";
 import {
   berthLabel,
   SCENARIO_ASSIGNMENT,
   SCENARIO_SEGMENTS,
   type SegmentKind,
-} from "../_api/scenario";
+} from "@/app/(admin)/admin/berths/_api/scenario";
 import type { AssignmentDraft, BerthStatusFilter, GanttRange, ScheduleItem } from "./types";
 
 const HOUR_MS = 60 * 60 * 1000;

@@ -10,7 +10,7 @@ import {
   pickDemoVessel,
   realVesselQueries,
   type RealVessel,
-} from "../_api/live-vessel-jit";
+} from "@/app/(admin)/admin/optimization/_api/live-vessel-jit";
 import { JitCompareTable } from "./jit-compare-table";
 import { PanelHeader } from "./panel-header";
 

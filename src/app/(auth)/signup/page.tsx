@@ -9,7 +9,7 @@ import { authApi, authQueries } from "@/shared/api/auth";
 import { ApiError } from "@/shared/api/client";
 import { Button, TextField } from "@/shared/ui";
 
-import { AuthShell } from "../_components/auth-shell";
+import { AuthShell } from "@/app/(auth)/_components/auth-shell";
 
 export default function SignupPage() {
   const router = useRouter();

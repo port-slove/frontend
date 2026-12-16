@@ -16,8 +16,8 @@ import {
   arrivalOrderQueries,
   MAX_SIMULATED_VESSELS,
   type PlannedCall,
-} from "../_api/arrival-order";
-import { isJitEligible } from "../_api/live-vessel-jit";
+} from "@/app/(admin)/admin/optimization/_api/arrival-order";
+import { isJitEligible } from "@/app/(admin)/admin/optimization/_api/live-vessel-jit";
 import { PanelHeader } from "./panel-header";
 import { VSR_LIMIT_KN } from "./vsr";
 
