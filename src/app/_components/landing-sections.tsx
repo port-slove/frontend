@@ -153,7 +153,7 @@ export function JitSection() {
               감속 운항 12시간
             </div>
           </div>
-          <div className="border-primary/40 absolute top-0 right-2 bottom-0 border-r-2 border-dashed" />
+          <div className="absolute top-0 right-2 bottom-0 border-r-2 border-dashed border-gray-400" />
         </div>
 
         <div className="flex justify-between pr-2 text-caption-md text-tertiary tabular-nums">
