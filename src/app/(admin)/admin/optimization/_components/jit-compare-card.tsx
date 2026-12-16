@@ -20,27 +20,13 @@ import { opsApi, opsQueries } from "@/shared/api/ops";
 import { UNKNOWN_SHIP_NAME } from "@/app/(admin)/admin/_api/ais";
 import { ADMIN_PORT } from "@/app/(admin)/admin/_api/mvp";
 import { CardMessage } from "@/app/(admin)/admin/_components/card-message";
+import { formatHoursAsMinutes, formatKstTime } from "@/app/(admin)/admin/_lib/format";
 import { useShipNames } from "@/app/(admin)/admin/_lib/use-ship-names";
 import { jitRecommendationQueries, type JitRecommendationItem } from "../_api/jit-recommendations";
 import { HoldToast } from "./hold-toast";
 import { JitCompareTable, type JitCompareValues } from "./jit-compare-table";
 import { PanelHeader } from "./panel-header";
 import { VSR_LIMIT_KN } from "./vsr";
-
-function formatTime(iso: string | null) {
-  if (!iso) return "—";
-  return new Intl.DateTimeFormat("ko-KR", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-    timeZone: "Asia/Seoul",
-  }).format(new Date(iso));
-}
-
-function formatMinutes(hours: number | null) {
-  if (hours === null) return "—";
-  return `${Math.round(hours * 60)}분`;
-}
 
 function signed(value: number, digits = 1) {
   const fixed = Math.abs(value).toFixed(digits);
@@ -100,8 +86,8 @@ export function JitCompareCard({ selectedMmsi = null, onClearSelection }: JitCom
     jit && item && jit.current_fuel_t !== null
       ? {
           speed: item.sog_kn.toFixed(1),
-          arrival: formatTime(jit.eta),
-          wait: formatMinutes(jit.current_wait_hours),
+          arrival: formatKstTime(jit.eta),
+          wait: formatHoursAsMinutes(jit.current_wait_hours),
           fuel: `${jit.current_fuel_t.toFixed(1)} t`,
           co2: `${(jit.current_fuel_t * jit.inputs.co2_t_per_fuel_t).toFixed(1)} tCO₂`,
         }
@@ -111,8 +97,8 @@ export function JitCompareCard({ selectedMmsi = null, onClearSelection }: JitCom
     jit && jit.recommended_speed_kn !== null && jit.recommended_fuel_t !== null
       ? {
           speed: jit.recommended_speed_kn.toFixed(1),
-          arrival: formatTime(jit.target_eta),
-          wait: formatMinutes(jit.recommended_wait_hours),
+          arrival: formatKstTime(jit.target_eta),
+          wait: formatHoursAsMinutes(jit.recommended_wait_hours),
           fuel: `${jit.recommended_fuel_t.toFixed(1)} t`,
           co2: `${(jit.recommended_fuel_t * jit.inputs.co2_t_per_fuel_t).toFixed(1)} tCO₂`,
         }
@@ -202,7 +188,7 @@ export function JitCompareCard({ selectedMmsi = null, onClearSelection }: JitCom
         <p className="flex flex-wrap gap-x-2.5 text-caption-md text-tertiary">
           <span>MMSI {item.mmsi}</span>
           <span>항만까지 {item.distance_to_port_nm.toFixed(2)}nm</span>
-          <span>Target ETA {item.target_eta ? formatTime(item.target_eta) : "계산 중"}</span>
+          <span>Target ETA {item.target_eta ? formatKstTime(item.target_eta) : "계산 중"}</span>
         </p>
       )}
 

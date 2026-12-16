@@ -10,6 +10,7 @@ import type { DemoJitItem } from "@/shared/api/demo-jit";
 import { UNKNOWN_SHIP_NAME } from "@/app/(admin)/admin/_api/ais";
 import { mvpQueries, type MvpVessel } from "@/app/(admin)/admin/_api/mvp";
 import { CardMessage } from "@/app/(admin)/admin/_components/card-message";
+import { formatKstTime } from "@/app/(admin)/admin/_lib/format";
 import { useShipNames } from "@/app/(admin)/admin/_lib/use-ship-names";
 import {
   arrivalOrderQueries,
@@ -22,15 +23,6 @@ import { VSR_LIMIT_KN } from "./vsr";
 
 function byDistanceToPort(a: MvpVessel, b: MvpVessel) {
   return a.distance_to_port_nm - b.distance_to_port_nm;
-}
-
-function formatTime(iso: string) {
-  return new Intl.DateTimeFormat("ko-KR", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-    timeZone: "Asia/Seoul",
-  }).format(new Date(iso));
 }
 
 function formatBerth(berthId: string) {
@@ -133,8 +125,8 @@ export function OptimizationQueueCard({
       order: index + 1,
       mmsi: vessel.mmsi,
       name: names.get(vessel.mmsi) ?? UNKNOWN_SHIP_NAME,
-      eta: call ? formatTime(call.eta) : null,
-      targetEta: call ? formatTime(call.starts_at) : null,
+      eta: call ? formatKstTime(call.eta) : null,
+      targetEta: call ? formatKstTime(call.starts_at) : null,
       berth: call ? formatBerth(call.berth_id) : null,
       wait: call ? formatWait(call.wait_hours) : null,
       speedKn: vessel.sog_kn,
@@ -151,8 +143,8 @@ export function OptimizationQueueCard({
     mmsi: item.mmsi,
     name: item.vessel_name,
     speedKn: item.sog_kn,
-    eta: formatTime(item.jit.eta),
-    targetEta: formatTime(item.jit.target_eta),
+    eta: formatKstTime(item.jit.eta),
+    targetEta: formatKstTime(item.jit.target_eta),
     berth: null,
     wait: null,
     acceptance: null,

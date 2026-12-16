@@ -7,7 +7,7 @@ import { NotificationPanel, type NotificationGroup } from "@/shared/ui";
 import { useLocalStorage } from "@/shared/lib/use-local-storage";
 import { useNow } from "@/shared/lib/use-now";
 
-import { formatKstTimeFrom } from "@/app/(admin)/admin/_lib/format";
+import { formatKstTimeFrom, kstDateKey } from "@/app/(admin)/admin/_lib/format";
 import { aiSummary, ruleSummary, type ReviewItem } from "@/app/(admin)/admin/_lib/review";
 import { resolvingRecord, useReviewActions } from "@/app/(admin)/admin/_lib/review-actions";
 import { useReviewItems } from "@/app/(admin)/admin/_lib/use-review-items";
@@ -18,8 +18,6 @@ type NotificationTab = (typeof TABS)[number];
 const MAX_ITEMS = 50;
 const READ_KEY = "popo.admin.read-notifications";
 const EMPTY_READ: string[] = [];
-
-const kstDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" });
 
 function notificationId(item: ReviewItem) {
   return `${item.mmsi}@${item.signature}`;
@@ -70,7 +68,7 @@ export function useNotificationMenu(): NotificationMenuState {
 
   const groups = useMemo<NotificationGroup[]>(() => {
     const now = nowMs === null ? undefined : new Date(nowMs).toISOString();
-    const today = nowMs === null ? null : kstDate.format(new Date(nowMs));
+    const today = nowMs === null ? null : kstDateKey(nowMs);
     const visible = pending.filter((item) => matchesTab(item, tab));
     const toEntry = (item: ReviewItem) => {
       const id = notificationId(item);
@@ -88,8 +86,7 @@ export function useNotificationMenu(): NotificationMenuState {
         },
       };
     };
-    const isToday = (item: ReviewItem) =>
-      today === null || kstDate.format(new Date(item.latestAt)) === today;
+    const isToday = (item: ReviewItem) => today === null || kstDateKey(item.latestAt) === today;
     const todayItems = visible.filter(isToday);
     const earlier = visible.filter((item) => !isToday(item));
     return [
