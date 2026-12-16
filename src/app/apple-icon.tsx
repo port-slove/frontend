@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-/* iOS 홈 화면 아이콘. 흰 배경 위에 PopoMark(`src/shared/ui/icons.tsx`)와 같은 도형을 그립니다. */
+/* iOS 홈 화면 아이콘. 모서리는 iOS가 둥글게 자르므로 `src/app/icon.svg`의 도형을 꽉 채운 배경 위에 그립니다. */
 
 export const size = { width: 180, height: 180 };
 export const contentType = "image/png";
@@ -14,13 +14,26 @@ export default function AppleIcon() {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: "#ffffff",
+        background: "#2d7bf3",
       }}
     >
-      <svg width="112" height="112" viewBox="1 1 20 20">
-        <rect x="1.5" y="3" width="3" height="16" rx="0.75" fill="#16181e" />
-        <path d="M4.5 3H6.5A5 5 0 0 1 6.5 13H4.5Z" fill="#16181e" />
-        <circle cx="16" cy="13.5" r="4.5" fill="#2d7bf3" />
+      <svg width="180" height="180" viewBox="120 120 400 400" fill="none">
+        <circle cx="320" cy="320" r="112" stroke="#ffffff" strokeOpacity="0.45" strokeWidth="12" />
+        <path
+          d="M320 170L356 284L470 320L356 356L320 470L284 356L170 320L284 284Z"
+          fill="#ffffff"
+          stroke="#ffffff"
+          strokeWidth="11"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M320 170L356 284L320 320L284 284Z"
+          fill="#9cc2fa"
+          stroke="#9cc2fa"
+          strokeWidth="11"
+          strokeLinejoin="round"
+        />
+        <circle cx="320" cy="320" r="14" fill="#2d7bf3" />
       </svg>
     </div>,
     size,

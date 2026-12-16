@@ -132,10 +132,24 @@ export function ChevronRightIcon(props: IconProps) {
 /** POPO 로고 마크: 세로 막대+반원(P)과 파란 원(O)만 남긴 모노그램. `src/app/icon.svg`와 같은 도형입니다. */
 export function PopoMark(props: ComponentProps<"svg">) {
   return (
-    <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden {...props}>
-      <rect x="1.5" y="3" width="3" height="16" rx="0.75" fill="currentColor" />
-      <path d="M4.5 3H6.5A5 5 0 0 1 6.5 13H4.5Z" fill="currentColor" />
-      <circle cx="16" cy="13.5" r="4.5" className="text-brand" fill="currentColor" />
+    <svg width="22" height="22" viewBox="120 120 400 400" fill="none" aria-hidden {...props}>
+      <rect x="120" y="120" width="400" height="400" rx="96" fill="#2d7bf3" />
+      <circle cx="320" cy="320" r="112" stroke="#ffffff" strokeOpacity="0.45" strokeWidth="12" />
+      <path
+        d="M320 170L356 284L470 320L356 356L320 470L284 356L170 320L284 284Z"
+        fill="#ffffff"
+        stroke="#ffffff"
+        strokeWidth="11"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M320 170L356 284L320 320L284 284Z"
+        fill="#9cc2fa"
+        stroke="#9cc2fa"
+        strokeWidth="11"
+        strokeLinejoin="round"
+      />
+      <circle cx="320" cy="320" r="14" fill="#2d7bf3" />
     </svg>
   );
 }
