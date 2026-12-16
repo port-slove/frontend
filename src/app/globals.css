@@ -206,6 +206,17 @@
     }
   }
 
+  /* 같은 내용을 두 번 이어 붙인 트랙을 절반만큼 밀어 끊김 없이 반복합니다. */
+  --animate-marquee: marquee 48s linear infinite;
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
   /* ── Glass (backdrop-blur-glass) ─────────────────── */
   --blur-glass: 24px;
 }
