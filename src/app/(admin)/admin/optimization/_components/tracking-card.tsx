@@ -5,20 +5,12 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, Chip } from "@/shared/ui";
 import { cn } from "@/shared/lib/cn";
 import { ApiError } from "@/shared/api/client";
+import { formatKstTime } from "@/app/(admin)/admin/_lib/format";
 import {
   recommendationRecordQueries,
   type RecommendationEvent,
 } from "../_api/recommendation-record";
 import { PanelHeader } from "./panel-header";
-
-function formatTime(iso: string) {
-  return new Intl.DateTimeFormat("ko-KR", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-    timeZone: "Asia/Seoul",
-  }).format(new Date(iso));
-}
 
 type StepState = "done" | "current" | "upcoming";
 
@@ -54,7 +46,7 @@ function eventStep(
   return {
     label,
     state: "done",
-    values: [{ text: formatTime(event.occurred_at) }, ...(extra ? [extra] : [])],
+    values: [{ text: formatKstTime(event.occurred_at) }, ...(extra ? [extra] : [])],
   };
 }
 

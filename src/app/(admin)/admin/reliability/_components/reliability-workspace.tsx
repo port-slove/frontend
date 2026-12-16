@@ -7,6 +7,7 @@ import { Button, PageTitle } from "@/shared/ui";
 import { cn } from "@/shared/lib/cn";
 
 import { CardMessage } from "@/app/(admin)/admin/_components/card-message";
+import { kstDateKey } from "@/app/(admin)/admin/_lib/format";
 import { vesselLabel } from "@/app/(admin)/admin/_lib/review";
 import { resolvingRecord, useReviewActions } from "@/app/(admin)/admin/_lib/review-actions";
 import { useReviewItems } from "@/app/(admin)/admin/_lib/use-review-items";
@@ -22,10 +23,8 @@ function parseMmsi(value: string | null) {
   return Number(value);
 }
 
-const kstDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" });
-
 function isToday(iso: string) {
-  return kstDate.format(new Date(iso)) === kstDate.format(new Date());
+  return kstDateKey(iso) === kstDateKey(Date.now());
 }
 
 export function ReliabilityWorkspace() {
