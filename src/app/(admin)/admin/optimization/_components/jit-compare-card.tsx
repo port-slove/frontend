@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import {
@@ -17,16 +17,15 @@ import {
 } from "@/shared/ui";
 import { ApiError } from "@/shared/api/client";
 import { opsApi, opsQueries } from "@/shared/api/ops";
-import { aisQueries, toShipNameMap } from "@/app/(admin)/admin/_api/ais";
+import { UNKNOWN_SHIP_NAME } from "@/app/(admin)/admin/_api/ais";
 import { ADMIN_PORT } from "@/app/(admin)/admin/_api/mvp";
 import { CardMessage } from "@/app/(admin)/admin/_components/card-message";
+import { useShipNames } from "@/app/(admin)/admin/_lib/use-ship-names";
 import { jitRecommendationQueries, type JitRecommendationItem } from "../_api/jit-recommendations";
 import { HoldToast } from "./hold-toast";
 import { JitCompareTable, type JitCompareValues } from "./jit-compare-table";
 import { PanelHeader } from "./panel-header";
 import { VSR_LIMIT_KN } from "./vsr";
-
-const UNKNOWN_NAME = "선명 미수신";
 
 function formatTime(iso: string | null) {
   if (!iso) return "—";
@@ -82,8 +81,7 @@ export function JitCompareCard({ selectedMmsi = null, onClearSelection }: JitCom
   // 적격 선박 목록 + 선박별 JIT 계산 결과를 한 번에 받아옵니다(거리순 정렬).
   const recommendationsQuery = useQuery(jitRecommendationQueries.list());
   // 선명은 보조 정보라 실패해도 카드는 MMSI 로 보여 줍니다.
-  const { data: ais } = useQuery(aisQueries.positions());
-  const names = useMemo(() => (ais ? toShipNameMap(ais) : new Map<number, string>()), [ais]);
+  const names = useShipNames();
 
   const items = recommendationsQuery.data?.items ?? [];
   const selectedItem: JitRecommendationItem | null =
@@ -93,7 +91,7 @@ export function JitCompareCard({ selectedMmsi = null, onClearSelection }: JitCom
   const item: JitRecommendationItem | null =
     selectedMmsi != null ? selectedItem : (items[0] ?? null);
 
-  const vesselName = item ? (names.get(item.mmsi) ?? UNKNOWN_NAME) : null;
+  const vesselName = item ? (names.get(item.mmsi) ?? UNKNOWN_SHIP_NAME) : null;
   const jit = item?.jit ?? null;
   const effectiveStatus = jit?.status ?? item?.status ?? null;
   const effectiveReason = jit?.reason ?? item?.reason ?? null;

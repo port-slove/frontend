@@ -2,19 +2,19 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 
 import { AlertIcon, CloseIcon, Toast, ToastStack } from "@/shared/ui";
-import { aisQueries, toShipNameMap } from "@/app/(admin)/admin/_api/ais";
 import { mvpQueries } from "@/app/(admin)/admin/_api/mvp";
+import { vesselLabel } from "@/app/(admin)/admin/_lib/review";
+import { useShipNames } from "@/app/(admin)/admin/_lib/use-ship-names";
 
 export function HoldToast() {
   const [dismissedMmsi, setDismissedMmsi] = useState<number | null>(null);
   const router = useRouter();
 
   const { data } = useQuery(mvpQueries.vessels());
-  const { data: ais } = useQuery(aisQueries.positions());
-  const names = useMemo(() => (ais ? toShipNameMap(ais) : new Map<number, string>()), [ais]);
+  const names = useShipNames();
 
   const heldVessel = data?.vessels.find(
     (v) =>
@@ -23,7 +23,7 @@ export function HoldToast() {
 
   if (!heldVessel || dismissedMmsi === heldVessel.mmsi) return null;
 
-  const vesselName = names.get(heldVessel.mmsi) ?? `MMSI ${heldVessel.mmsi}`;
+  const vesselName = vesselLabel(heldVessel.mmsi, names);
 
   return (
     <ToastStack>

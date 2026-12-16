@@ -58,3 +58,5 @@ export function toShipNameMap(response: LiveAisResponse) {
   }
   return names;
 }
+
+export const UNKNOWN_SHIP_NAME = "선명 미수신";
