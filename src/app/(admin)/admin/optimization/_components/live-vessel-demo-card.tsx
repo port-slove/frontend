@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { Card, Chip } from "@/shared/ui";
 import { ApiError } from "@/shared/api/client";
+import { formatHoursAsMinutes, formatKstTime } from "@/app/(admin)/admin/_lib/format";
 import {
   liveVesselJitQueries,
   pickDemoVessel,
@@ -33,21 +34,6 @@ const PLACEHOLDER_VESSEL: RealVessel = {
     rule_version: "n/a",
   },
 };
-
-function formatTime(iso: string | null) {
-  if (!iso) return "—";
-  return new Intl.DateTimeFormat("ko-KR", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-    timeZone: "Asia/Seoul",
-  }).format(new Date(iso));
-}
-
-function formatMinutes(hours: number | null) {
-  if (hours === null) return "—";
-  return `${Math.round(hours * 60)}분`;
-}
 
 export function LiveVesselDemoCard() {
   const vesselsQuery = useQuery(realVesselQueries.incheon());
@@ -112,15 +98,15 @@ export function LiveVesselDemoCard() {
                 className="max-w-180"
                 current={{
                   speed: vessel.sog_kn.toFixed(1),
-                  arrival: formatTime(jitQuery.data.eta),
-                  wait: formatMinutes(jitQuery.data.current_wait_hours),
+                  arrival: formatKstTime(jitQuery.data.eta),
+                  wait: formatHoursAsMinutes(jitQuery.data.current_wait_hours),
                   fuel: `${jitQuery.data.current_fuel_t.toFixed(1)} t`,
                   co2: `${(jitQuery.data.current_fuel_t * 3.114).toFixed(1)} tCO₂`,
                 }}
                 recommended={{
                   speed: jitQuery.data.recommended_speed_kn.toFixed(1),
-                  arrival: formatTime(jitQuery.data.target_eta),
-                  wait: formatMinutes(jitQuery.data.recommended_wait_hours),
+                  arrival: formatKstTime(jitQuery.data.target_eta),
+                  wait: formatHoursAsMinutes(jitQuery.data.recommended_wait_hours),
                   fuel: `${(jitQuery.data.recommended_fuel_t ?? 0).toFixed(1)} t`,
                   co2: `${((jitQuery.data.recommended_fuel_t ?? 0) * 3.114).toFixed(1)} tCO₂`,
                 }}
