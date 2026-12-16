@@ -8,6 +8,15 @@ import { buttonClassName, PopoMark } from "@/shared/ui";
 import { ADMIN_PREVIEW_SIZE, AdminPreview } from "./admin-preview";
 import { CAPTAIN_PREVIEW_SIZE, CaptainPreview } from "./captain-preview";
 import { LandingAuthNav } from "./landing-auth-nav";
+import {
+  ClosingSection,
+  EffectsSection,
+  JitSection,
+  PrinciplesSection,
+  ProblemSection,
+  SectionIntro,
+  XaiSection,
+} from "./landing-sections";
 import { BrowserFrame, type Callout, Callouts } from "./preview-frame";
 import { ScaledPreview } from "./scaled-preview";
 
@@ -71,13 +80,13 @@ const ADMIN_CALLOUTS: Callout[] = [
 const CAPTAIN_CALLOUTS: Callout[] = [
   {
     title: "권고 속도 수신",
-    description: "선석 가용시각에 맞춘 속도와 절감량 비교",
+    description: "감속 이유와 연료·CO₂ 절감량을 함께 확인",
     position: "lg:-top-7 lg:-right-6",
   },
   {
     title: "한 번에 응답",
     description: "수용 · 조정 · 불가를 관제실로 바로 전송",
-    position: "lg:-bottom-8 lg:left-[12%]",
+    position: "lg:-right-6 lg:-bottom-8",
   },
 ];
 
@@ -105,13 +114,13 @@ function KeywordMarquee() {
   return (
     <div
       aria-hidden
-      className="group flex flex-col gap-3 overflow-hidden mask-x-from-85% mask-x-to-100% md:gap-5"
+      className="flex flex-col gap-3 overflow-hidden mask-x-from-85% mask-x-to-100% md:gap-5"
     >
       {KEYWORD_ROWS.map((row, rowIndex) => (
         <div
           key={rowIndex}
           className={cn(
-            "flex w-max animate-marquee group-hover:[animation-play-state:paused] motion-reduce:animate-none",
+            "flex w-max animate-marquee motion-reduce:animate-none",
             row.reverse && "[animation-direction:reverse]",
           )}
         >
@@ -181,7 +190,11 @@ export function LandingShowcase() {
           <KeywordMarquee />
         </section>
 
-        <section className="mx-auto grid w-full max-w-300 items-center gap-12 px-6 pt-12 pb-24 md:pt-16 md:pb-32 lg:grid-cols-12 lg:gap-8">
+        <ProblemSection />
+        <JitSection />
+        <XaiSection />
+
+        <section className="mx-auto grid w-full max-w-300 items-center gap-12 border-t border-default px-6 py-20 md:py-28 lg:grid-cols-12 lg:gap-8">
           <div className="relative lg:order-2 lg:col-span-7">
             <BrowserFrame label="선장 포털 도착 권고 화면 예시">
               <ScaledPreview {...CAPTAIN_PREVIEW_SIZE}>
@@ -190,21 +203,25 @@ export function LandingShowcase() {
             </BrowserFrame>
             <Callouts items={CAPTAIN_CALLOUTS} start={4} />
           </div>
-          <div className="flex flex-col gap-6 lg:order-1 lg:col-span-5">
-            <div className="flex flex-col gap-4">
-              <p className="text-h3 text-brand">선장 포털</p>
-              <h2 className="text-display-md text-primary">
-                권고는 브리지로,
-                <br />
-                응답은 관제실로
-              </h2>
-            </div>
-            <p className="text-body-lg text-secondary">
-              관제실이 정한 목표 도착시각과 권고 속도를 선장이 바로 받아 보고, 절감 효과를 확인한 뒤
-              수용 여부를 회신합니다.
-            </p>
+          <div className="lg:order-1 lg:col-span-5">
+            <SectionIntro
+              label="선장 포털"
+              title={
+                <>
+                  지시가 아닌
+                  <br />
+                  근거 있는 제안으로
+                </>
+              }
+            >
+              선장은 권고 속도와 함께 왜 이 속도인지 설명을 받습니다. 기관 사정으로 감속이 어렵다면
+              조건을 말하고, 다시 계산된 결과를 보고 응답합니다.
+            </SectionIntro>
           </div>
         </section>
+        <PrinciplesSection />
+        <EffectsSection />
+        <ClosingSection />
       </main>
 
       <footer className="border-t border-default">

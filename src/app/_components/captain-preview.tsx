@@ -1,3 +1,5 @@
+import { Sparkles } from "lucide-react";
+
 import {
   Button,
   Card,
@@ -14,7 +16,7 @@ import {
  * 공개 페이지라 API 대신 고정된 예시 값을 넣습니다.
  */
 
-export const CAPTAIN_PREVIEW_SIZE = { width: 1040, height: 560 } as const;
+export const CAPTAIN_PREVIEW_SIZE = { width: 1040, height: 790 } as const;
 
 const FACTS = [
   ["대상 선박", "SEOHAE STAR"],
@@ -47,7 +49,7 @@ export function CaptainPreview() {
             <Chip tone="warning">응답 대기</Chip>
           </div>
           <p className="text-body-sm text-secondary">
-            부산항 VTS · 14:36 수신 · 3부두 B2 선석 가용 시각(16:05)에 맞춘 감속 권고입니다.
+            부산항 VTS · 14:36 수신 · 3부두 B2 접안 예정 시각(16:30)에 맞춘 감속 권고입니다.
           </p>
         </div>
         <div className="flex flex-wrap justify-end gap-2">
@@ -60,27 +62,27 @@ export function CaptainPreview() {
       <div className="grid grid-cols-[1fr_1fr_24rem] gap-4">
         <CompareCard
           title="현재 속도 유지"
-          speed="13.5"
-          arrival="15:10"
-          wait="55분"
-          fuel="6.8 t"
-          co2="21.2 tCO₂"
+          speed="13.6"
+          arrival="16:03"
+          wait="27분"
+          fuel="기준"
+          co2="기준"
         />
         <CompareCard
           recommended
           title="권고 수용 시"
-          speed="9.8"
-          arrival="16:05"
+          speed="10.2"
+          arrival="16:30"
           wait="없음"
-          fuel="5.4 t"
-          co2="16.8 tCO₂"
+          fuel="−8.0 t"
+          co2="−24.9 tCO₂"
         />
         <Card variant="outlined" className="gap-4">
           <CardHeader title="응답 선택" />
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between rounded-xl border-[1.5px] border-brand bg-brand-subtle px-4 py-3.5">
               <span className="text-label-md text-brand">권고 수용</span>
-              <span className="text-caption-md text-brand">9.8 kn 적용</span>
+              <span className="text-caption-md text-brand">10.2 kn 적용</span>
             </div>
             <div className="flex items-center justify-between rounded-xl border border-default px-4 py-3.5">
               <span className="text-label-md text-primary">속도 조정 요청</span>
@@ -95,6 +97,25 @@ export function CaptainPreview() {
             관제실로 응답 전송
             <SendIcon />
           </Button>
+        </Card>
+
+        <Card variant="outlined" className="col-span-2 gap-4">
+          <div className="flex items-center gap-2">
+            <Sparkles className="size-4 text-brand" aria-hidden />
+            <p className="text-label-lg text-primary">왜 이 속도인가요?</p>
+          </div>
+          <p className="text-body-sm text-secondary">
+            3부두 B2 하역 지연으로 16:30 접안이 예상됩니다. 현재 13.6 kn을 유지하면 항만 앞에서 27분
+            묘박 대기가 생기므로, 10.2 kn으로 감속하면 연료 8.0 t(CO₂ 24.9 t)를 절감할 수 있습니다.
+          </p>
+          <div className="flex flex-col gap-2 border-t border-default pt-4">
+            <p className="self-end rounded-2xl rounded-br-xs bg-inverse px-4 py-2.5 text-body-sm text-on-brand">
+              기관 안전상 11.2 kn까지만 감속 가능하면 어떻게 되나요?
+            </p>
+            <p className="self-start rounded-2xl rounded-bl-xs bg-page px-4 py-2.5 text-body-sm text-primary">
+              11.2 kn 기준으로 도착 시각 · 묘박 대기 · 연료/CO₂ 절감량을 다시 계산했습니다.
+            </p>
+          </div>
         </Card>
       </div>
     </div>
