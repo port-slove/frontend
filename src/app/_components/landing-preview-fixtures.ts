@@ -11,23 +11,14 @@ import type {
 } from "@/app/(admin)/admin/_components/dashboard/types";
 import type { ReceiveHistoryItem } from "@/app/(captain)/captain/_components/types";
 
-/*
- * 랜딩 화면 예시에 넣는 고정 값입니다. 실제 화면 컴포넌트에 그대로 넘기므로
- * 실제 API 응답·화면 타입을 따릅니다. 수치는 발표 자료의 시연 시나리오를 기준으로 합니다.
- * 랜딩(공개 페이지) 전용이며 실제 화면의 데이터 경로에서는 쓰지 않습니다.
- */
+// 랜딩 화면 예시 전용 값입니다. 실제 화면의 데이터 경로에서는 쓰지 않습니다.
 
-/**
- * 화면 예시를 실제 크기로 그릴 캔버스 크기(px).
- * 서버 컴포넌트(랜딩)에서 읽으므로 "use client" 파일이 아닌 이곳에 둡니다.
- */
+// "use client" 파일에서 export하면 서버 컴포넌트에서 undefined가 되므로 여기에 둡니다.
 export const ADMIN_PREVIEW_SIZE = { width: 1440, height: 980 } as const;
 export const CAPTAIN_PREVIEW_SIZE = { width: 1440, height: 940 } as const;
 
-/** 예시 화면의 "지금" (KST 14:35) */
+// KST 14:35
 export const PREVIEW_NOW_MS = Date.parse("2026-12-16T05:35:00Z");
-
-// ── 항만관리자 운영 현황 ───────────────────────────────
 
 export const previewKpis: DashboardKpi[] = [
   { id: "approaching", label: "접근 선박", value: "18", unit: "척", sub: "항만 30해리 이내" },
@@ -144,8 +135,6 @@ export const previewSeaState: SeaState = {
   ],
 };
 
-// ── 선장 도착 권고 (발표 자료 37번 장표 시나리오) ─────────────
-
 export const previewCaptainRecommendation: CaptainRecommendationDto = {
   id: 1,
   vessel_name: "SEOHAE STAR",
@@ -173,8 +162,6 @@ export const previewCaptainHistory: ReceiveHistoryItem[] = [
 
 export const previewCopilotAnswer =
   "3부두 B2 하역 지연으로 16:30 접안이 예상됩니다. 현재 13.6 kn을 유지하면 항만 앞에서 27분 묘박 대기가 생기므로, 10.2 kn으로 감속하면 연료 8.0 t(CO₂ 24.9 t)를 절감할 수 있습니다.";
-
-// ── 신뢰도 검사 XAI (발표 자료 36번 장표 시나리오) ─────────────
 
 const SPIKE_STEP = 28;
 

@@ -14,11 +14,6 @@ import {
   previewCopilotAnswer,
 } from "./landing-preview-fixtures";
 
-/*
- * 선장 도착 권고(/captain) 화면 예시.
- * 실제 화면 컴포넌트를 그대로 쓰고, AI 코파일럿 답변과 권고 데이터만 고정 예시 값을 넘깁니다.
- */
-
 const noop = () => {};
 
 export function CaptainPreview() {
@@ -40,7 +35,6 @@ export function CaptainPreview() {
         }
       />
 
-      {/* src/app/(captain)/captain/layout.tsx 의 main 과 같은 여백 */}
       <main className="flex min-w-0 flex-1 flex-col gap-5 px-10 pt-8 pb-12">
         <RecommendationReceived
           recommendation={toRecommendationView(previewCaptainRecommendation)}

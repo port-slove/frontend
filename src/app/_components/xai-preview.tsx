@@ -2,10 +2,6 @@ import { VesselXaiView } from "@/app/(admin)/admin/reliability/_components/vesse
 
 import { previewBriefing, previewXai } from "./landing-preview-fixtures";
 
-/*
- * 신뢰도 검사(/admin/reliability) 화면의 XAI 패널 예시.
- * 실제 패널 컴포넌트를 그대로 쓰고, 데이터만 고정 예시 값을 넘깁니다.
- */
 export function XaiPreview() {
   return (
     <figure

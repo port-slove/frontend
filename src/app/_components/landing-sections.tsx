@@ -7,11 +7,6 @@ import { buttonClassName } from "@/shared/ui";
 import { VoyageArt } from "./voyage-art";
 import { XaiPreview } from "./xai-preview";
 
-/*
- * 발표 자료(문제 정의 · 해결 방향 · 설명 가능한 AI · 기대 효과)에서 가져온 랜딩 섹션입니다.
- * 수치는 모두 자료에 적힌 출처의 값이며, 출처를 화면에 함께 표기합니다.
- */
-
 const ADBI_SOURCE = "Hadland & Elhan-Kayalar, ADBI Working Paper 1479 (2024)";
 
 export function SectionIntro({
@@ -276,10 +271,8 @@ export function ClosingSection() {
   return (
     <section className="relative overflow-hidden bg-linear-to-br from-brand to-brand-light">
       <div className="relative mx-auto flex w-full max-w-300 flex-col items-start gap-8 px-6 py-20 md:flex-row md:items-end md:justify-between md:py-24">
-        {/* 문구와 버튼 사이 빈 공간에만 그려 버튼과 겹치지 않게 합니다. */}
         <VoyageArt className="pointer-events-none absolute inset-y-0 right-1/4 left-2/5 hidden h-full md:block" />
         <div className="relative z-10">
-          {/* 높이를 늘리지 않도록 위쪽 여백 안에 띄워 둡니다. */}
           <span className="absolute -top-8 left-0 h-1 w-16 rounded-full bg-white" />
           <p className="text-display-md text-on-brand">
             신뢰할 수 있는 데이터에서

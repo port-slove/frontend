@@ -36,7 +36,6 @@ export interface VesselXaiViewProps {
   briefingPending?: boolean;
 }
 
-/** 데이터를 받아 그리기만 하는 XAI 패널 (랜딩 화면 예시에서도 씁니다) */
 export function VesselXaiView({
   xai,
   xaiPending = false,

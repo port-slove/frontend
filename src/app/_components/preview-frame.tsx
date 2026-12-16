@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 
 import { cn } from "@/shared/lib/cn";
 
-/** 실제 화면 예시를 감싸는 브라우저 창 */
 export function BrowserFrame({ label, children }: { label: string; children: ReactNode }) {
   return (
     <figure
@@ -23,14 +22,9 @@ export function BrowserFrame({ label, children }: { label: string; children: Rea
 export interface Callout {
   title: string;
   description: string;
-  /** lg 이상에서 창 위에 띄울 위치 */
   position: string;
 }
 
-/**
- * 화면 위에 겹쳐 띄우는 번호 설명 카드입니다.
- * 넓은 화면에서는 창 위에 절대 위치로, 좁은 화면에서는 창 아래 목록으로 놓입니다.
- */
 export function Callouts({ items, start = 1 }: { items: Callout[]; start?: number }) {
   return (
     <ol className="mt-6 grid gap-3 sm:grid-cols-3 lg:pointer-events-none lg:absolute lg:inset-0 lg:mt-0 lg:block">

@@ -144,15 +144,12 @@ export function ArrivalTimelineCard() {
 export interface ArrivalTimelineViewProps {
   items: ArrivalQueueItem[];
   berths: BerthStatus[];
-  /** 지금 시각(ms). null 이면 지금 표시선을 그리지 않습니다. */
+  /** null이면 지금 표시선을 그리지 않습니다. */
   nowMs: number | null;
-  /** 제목 옆 "선석 현황과 함께" 뒤에 붙는 상태 문구 */
   status?: ReactNode;
-  /** 있으면 타임라인 대신 보여 줍니다. */
   error?: ReactNode;
 }
 
-/** 데이터를 받아 그리기만 하는 입항 순서 타임라인 (랜딩 화면 예시에서도 씁니다) */
 export function ArrivalTimelineView({
   items,
   berths,

@@ -31,7 +31,7 @@ export interface RecommendationReceivedProps {
   history: readonly ReceiveHistoryItem[];
   initialResponse?: CaptainResponse;
   onRespond: (response: CaptainResponse) => void;
-  /** AI 코파일럿 자리. 비우면 실제 API 를 부르는 코파일럿 패널을 그립니다. */
+  /** 비우면 API를 호출하는 기본 코파일럿 패널을 그립니다. */
   copilot?: ReactNode;
 }
 
@@ -196,7 +196,6 @@ function CaptainCopilotPanel({ recommendation }: { recommendation: Recommendatio
 }
 
 export interface CopilotPanelViewProps {
-  /** 답변 영역 내용 */
   answer: ReactNode;
   busy?: boolean;
   question: string;
@@ -206,7 +205,6 @@ export interface CopilotPanelViewProps {
   onAsk: (question?: string, speedOverride?: number | null) => void;
 }
 
-/** 데이터를 받아 그리기만 하는 AI 운항 코파일럿 패널 (랜딩 화면 예시에서도 씁니다) */
 export function CopilotPanelView({
   answer,
   busy = false,

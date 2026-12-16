@@ -25,11 +25,6 @@ import {
   previewSeaState,
 } from "./landing-preview-fixtures";
 
-/*
- * 항만관리자 운영 현황(/admin) 화면 예시.
- * 레이아웃과 카드는 실제 화면 컴포넌트를 그대로 쓰고, 데이터만 고정 예시 값을 넘깁니다.
- */
-
 const noop = () => {};
 
 export function AdminPreview() {
@@ -52,7 +47,6 @@ export function AdminPreview() {
         }
       />
 
-      {/* src/app/(admin)/admin/layout.tsx 의 main 과 같은 여백 */}
       <main className="flex min-w-0 flex-1 flex-col gap-7 px-10 pt-8 pb-10">
         <div className="flex items-start justify-between gap-4">
           <PageTitle title="항만 운항 현황" subtitle={["마지막 갱신 14:35", "5분마다 자동 갱신"]} />

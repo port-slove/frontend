@@ -25,7 +25,6 @@ type KeywordItem =
   | { kind: "pill"; label: string; filled?: boolean }
   | { kind: "icon"; icon: ReactNode; label: string };
 
-/** 줄마다 방향을 엇갈려 가로로 흐르는 키워드 띠입니다. */
 const KEYWORD_ROWS: { reverse?: boolean; items: KeywordItem[] }[] = [
   {
     items: [
@@ -60,7 +59,6 @@ const KEYWORD_ROWS: { reverse?: boolean; items: KeywordItem[] }[] = [
   },
 ];
 
-/** 서비스 화면 링크는 랜딩에서 이동하지 않도록 막아 둡니다 (disabled). */
 const FOOTER_LINKS: readonly {
   title: string;
   links: readonly { label: string; href: string; disabled?: boolean }[];
@@ -148,7 +146,7 @@ function KeywordMarquee() {
             row.reverse && "[animation-direction:reverse]",
           )}
         >
-          {/* 트랙을 두 벌 이어 붙여야 -50% 지점에서 처음과 같은 모습이 됩니다. 넓은 화면을 채우려고 한 벌에 두 번 넣습니다. */}
+          {/* -50% 이동에서 이음매가 없도록 트랙을 두 벌 둡니다. */}
           {[0, 1].map((copy) => (
             <div key={copy} className="flex shrink-0 items-center gap-3 pr-3 md:gap-5 md:pr-5">
               {[...row.items, ...row.items].map((item, index) => (
