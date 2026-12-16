@@ -87,6 +87,8 @@ const semantic = [
   ["brand/sub", "bg-brand-sub"],
   ["brand/pressed", "bg-brand-pressed"],
   ["brand/subtle", "bg-brand-subtle"],
+  ["brand/gradient", "bg-linear-to-r from-brand to-brand-light"],
+  ["brand/gradient-pill", "bg-linear-to-b from-brand to-brand-pill"],
   ["bg/page", "bg-page"],
   ["bg/surface", "bg-surface"],
   ["bg/surface-muted", "bg-surface-muted"],

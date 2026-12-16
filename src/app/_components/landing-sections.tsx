@@ -155,7 +155,7 @@ export function JitSection() {
           </div>
           <div className="flex flex-col gap-2">
             <span className="text-label-md text-brand">JIT 운항</span>
-            <div className="flex h-12 items-center rounded-xl bg-brand px-4 text-label-md text-on-brand">
+            <div className="flex h-12 items-center rounded-xl bg-linear-to-r from-brand to-brand-light px-4 text-label-md text-on-brand">
               감속 운항 12시간
             </div>
           </div>
@@ -275,7 +275,7 @@ export function EffectsSection() {
 
 export function ClosingSection() {
   return (
-    <section className="bg-brand">
+    <section className="bg-linear-to-br from-brand to-brand-light">
       <div className="mx-auto flex w-full max-w-300 flex-col items-start gap-8 px-6 py-20 md:flex-row md:items-end md:justify-between md:py-24">
         <p className="text-display-md text-on-brand">
           신뢰할 수 있는 데이터에서

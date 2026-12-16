@@ -50,7 +50,10 @@ export function XaiPreview() {
             <span className="w-28 shrink-0 text-caption-md text-secondary">{item.label}</span>
             <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface-muted">
               <div
-                className={cn("h-full rounded-full", index === 0 ? "bg-brand" : "bg-blue-200")}
+                className={cn(
+                  "h-full rounded-full",
+                  index === 0 ? "bg-linear-to-r from-brand to-brand-light" : "bg-blue-200",
+                )}
                 style={{ width: `${item.pct}%` }}
               />
             </div>

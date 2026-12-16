@@ -102,7 +102,9 @@ function Keyword({ item }: { item: KeywordItem }) {
     <span
       className={cn(
         "inline-flex h-12 shrink-0 items-center rounded-full px-6 text-h4 whitespace-nowrap md:h-20 md:px-10 md:text-h1",
-        item.filled ? "bg-brand text-on-brand" : "border border-blue-400 bg-surface text-brand",
+        item.filled
+          ? "bg-linear-to-b from-brand to-brand-pill text-on-brand"
+          : "border border-blue-400 bg-surface text-brand",
       )}
     >
       {item.label}

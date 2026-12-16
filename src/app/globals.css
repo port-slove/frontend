@@ -71,6 +71,10 @@
   --color-brand-sub: var(--color-blue-200); /* brand/sub */
   --color-brand-pressed: var(--color-blue-700); /* brand/pressed */
   --color-brand-subtle: var(--color-blue-50); /* brand/subtle */
+  /* brand/gradient: bg-linear-to-* from-brand to-brand-light 로 씁니다 (#2D7BF3 → #8FBCFA) */
+  --color-brand-light: #8fbcfa;
+  /* 알약(키워드 띠) 전용 그라디언트 끝 색: bg-linear-to-b from-brand to-brand-pill */
+  --color-brand-pill: #6aa3f7;
 
   --color-error: var(--color-red-500); /* state/error */
   --color-error-subtle: var(--color-red-50);
