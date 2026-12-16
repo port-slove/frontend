@@ -17,7 +17,6 @@ import {
 import { llmQueries } from "@/shared/api/llm";
 import { cn } from "@/shared/lib/cn";
 
-import { aisQueries, toShipNameMap } from "@/app/(admin)/admin/_api/ais";
 import { type MvpVessel, mvpQueries } from "@/app/(admin)/admin/_api/mvp";
 import { CardMessage } from "@/app/(admin)/admin/_components/card-message";
 import { toMapPoints } from "@/app/(admin)/admin/_components/dashboard/mappers";
@@ -26,11 +25,10 @@ import { StatusDot, type StatusDotTone } from "@/app/(admin)/admin/_components/s
 import { formatKstTime } from "@/app/(admin)/admin/_lib/format";
 import { MAP_STATE_LABELS, REASON_LABELS, trustTone } from "@/app/(admin)/admin/_lib/reliability";
 import { vesselLabel } from "@/app/(admin)/admin/_lib/review";
+import { useShipNames } from "@/app/(admin)/admin/_lib/use-ship-names";
 
 // API 가 내려주는 지도 상태만 레이어로 켜고 끕니다. (대기 예상은 아직 판정하지 않음)
 const LAYER_STATUSES = Object.values(MAP_STATE_LABELS) as MapMarkerStatus[];
-
-const EMPTY_NAMES = new Map<number, string>();
 
 const STATE_TONE: Record<MvpVessel["map_state"], StatusDotTone> = {
   under_way: "default",
@@ -47,8 +45,7 @@ export function MapControl() {
   const selectedId = searchParams.get("vessel");
 
   const { data, isPending, refetch } = useQuery(mvpQueries.vessels());
-  const { data: ais } = useQuery(aisQueries.positions());
-  const names = useMemo(() => (ais ? toShipNameMap(ais) : EMPTY_NAMES), [ais]);
+  const names = useShipNames();
   const [hidden, setHidden] = useState<Set<MapMarkerStatus>>(() => new Set());
 
   const allPoints = useMemo(

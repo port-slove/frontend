@@ -7,10 +7,11 @@ import { Card, Chip, ChevronLeftIcon, ChevronRightIcon, type ChipTone } from "@/
 import { cn } from "@/shared/lib/cn";
 import { ApiError } from "@/shared/api/client";
 import type { DemoJitItem } from "@/shared/api/demo-jit";
-import { aisQueries, toShipNameMap } from "@/app/(admin)/admin/_api/ais";
+import { UNKNOWN_SHIP_NAME } from "@/app/(admin)/admin/_api/ais";
 import { mvpQueries, type MvpVessel } from "@/app/(admin)/admin/_api/mvp";
 import { CardMessage } from "@/app/(admin)/admin/_components/card-message";
 import { formatKstTime } from "@/app/(admin)/admin/_lib/format";
+import { useShipNames } from "@/app/(admin)/admin/_lib/use-ship-names";
 import {
   arrivalOrderQueries,
   MAX_SIMULATED_VESSELS,
@@ -19,8 +20,6 @@ import {
 import { isJitEligible } from "../_api/live-vessel-jit";
 import { PanelHeader } from "./panel-header";
 import { VSR_LIMIT_KN } from "./vsr";
-
-const UNKNOWN_NAME = "선명 미수신";
 
 function byDistanceToPort(a: MvpVessel, b: MvpVessel) {
   return a.distance_to_port_nm - b.distance_to_port_nm;
@@ -101,8 +100,7 @@ export function OptimizationQueueCard({
 }: OptimizationQueueCardProps) {
   const vesselsQuery = useQuery(mvpQueries.vessels());
   // 선명은 보조 정보라 실패해도 목록은 MMSI 로 보여 줍니다.
-  const { data: ais } = useQuery(aisQueries.positions());
-  const names = useMemo(() => (ais ? toShipNameMap(ais) : new Map<number, string>()), [ais]);
+  const names = useShipNames();
   const [page, setPage] = useState(1);
 
   const sortedVessels = useMemo(
@@ -126,7 +124,7 @@ export function OptimizationQueueCard({
     return {
       order: index + 1,
       mmsi: vessel.mmsi,
-      name: names.get(vessel.mmsi) ?? UNKNOWN_NAME,
+      name: names.get(vessel.mmsi) ?? UNKNOWN_SHIP_NAME,
       eta: call ? formatKstTime(call.eta) : null,
       targetEta: call ? formatKstTime(call.starts_at) : null,
       berth: call ? formatBerth(call.berth_id) : null,

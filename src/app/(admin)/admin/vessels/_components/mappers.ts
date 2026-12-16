@@ -5,11 +5,10 @@ import {
   aiReasonLabel,
 } from "@/app/(admin)/admin/_api/ai-analysis";
 import type { MvpVessel } from "@/app/(admin)/admin/_api/mvp";
+import { UNKNOWN_SHIP_NAME } from "@/app/(admin)/admin/_api/ais";
 import { EMPTY_VALUE, formatKstTimeFrom } from "@/app/(admin)/admin/_lib/format";
 import { MAP_STATE_LABELS, REASON_LABELS, trustTone } from "@/app/(admin)/admin/_lib/reliability";
 import type { VesselDetail, VesselRow } from "./types";
-
-const UNKNOWN_NAME = "선명 미수신";
 
 function formatCog(deg: number) {
   return `${String(Math.round(deg) % 360).padStart(3, "0")}°`;
@@ -30,7 +29,7 @@ export function toVesselRow(
   const { score } = vessel.reliability;
   return {
     id: String(vessel.mmsi),
-    name: names.get(vessel.mmsi) ?? UNKNOWN_NAME,
+    name: names.get(vessel.mmsi) ?? UNKNOWN_SHIP_NAME,
     identifier: `MMSI ${vessel.mmsi}`,
     zone: MAP_STATE_LABELS[vessel.map_state],
     distance: `${vessel.distance_to_port_nm.toFixed(1)} NM`,
@@ -57,7 +56,7 @@ export function toVesselDetail(
 
   return {
     id: String(vessel.mmsi),
-    name: names.get(vessel.mmsi) ?? UNKNOWN_NAME,
+    name: names.get(vessel.mmsi) ?? UNKNOWN_SHIP_NAME,
     identifiers: `MMSI ${vessel.mmsi}`,
     warning: isAlert
       ? {

@@ -10,13 +10,12 @@ import { opsQueries } from "@/shared/api/ops";
 import { cn } from "@/shared/lib/cn";
 import { useNow } from "@/shared/lib/use-now";
 
-import { aisQueries, toShipNameMap } from "@/app/(admin)/admin/_api/ais";
+import { UNKNOWN_SHIP_NAME } from "@/app/(admin)/admin/_api/ais";
 import { mvpQueries } from "@/app/(admin)/admin/_api/mvp";
 import { CardMessage } from "@/app/(admin)/admin/_components/card-message";
 import { StatusDot, type StatusDotTone } from "@/app/(admin)/admin/_components/status-dot";
+import { useShipNames } from "@/app/(admin)/admin/_lib/use-ship-names";
 import type { ArrivalQueueItem, BerthStatus } from "./types";
-
-const UNKNOWN_NAME = "선명 미수신";
 
 const kstClock = new Intl.DateTimeFormat("en-GB", {
   hour: "2-digit",
@@ -73,8 +72,7 @@ export function ArrivalTimelineCard() {
   const vesselsQuery = useQuery(mvpQueries.vessels());
   const timelineQuery = useQuery(opsQueries.berthTimeline());
   // 선명은 보조 정보라 실패해도 목록은 MMSI 로 보여 줍니다.
-  const { data: ais } = useQuery(aisQueries.positions());
-  const names = useMemo(() => (ais ? toShipNameMap(ais) : new Map<number, string>()), [ais]);
+  const names = useShipNames();
 
   const berths: BerthStatus[] = useMemo(
     () =>
@@ -98,7 +96,7 @@ export function ArrivalTimelineCard() {
         return [
           {
             order: entry.vessel.order,
-            vesselName: liveName ?? entry.vessel.vessel_name ?? UNKNOWN_NAME,
+            vesselName: liveName ?? entry.vessel.vessel_name ?? UNKNOWN_SHIP_NAME,
             imo: `MMSI ${entry.vessel.mmsi}`,
             eta: entry.vessel.eta,
             targetEta: entry.vessel.target_eta,
