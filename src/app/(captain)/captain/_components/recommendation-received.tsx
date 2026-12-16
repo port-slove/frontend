@@ -4,7 +4,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { Send, Sparkles } from "lucide-react";
 import { type ReactNode, useState } from "react";
 
-import { llmApi } from "@/shared/api/llm";
+import { llmApi, llmQueries } from "@/shared/api/llm";
 import { cn } from "@/shared/lib/cn";
 import {
   AlertIcon,
@@ -124,23 +124,10 @@ function RecommendationPanel({ recommendation }: { recommendation: Recommendatio
 function CaptainCopilotPanel({ recommendation }: { recommendation: Recommendation }) {
   const [question, setQuestion] = useState("");
   const [proposedSpeed, setProposedSpeed] = useState("");
-  const [customAnswer, setCustomAnswer] = useState<string | null>(null);
 
-  const { data: initialBriefing, isPending: initialPending } = useQuery({
-    queryKey: [
-      "llm",
-      "captain-copilot",
-      "init",
-      recommendation.currentSpeedKn,
-      recommendation.recommendedSpeedKn,
-    ],
-    queryFn: () =>
-      llmApi.captainCopilot({
-        dispatch_id: null,
-        question: `${recommendation.currentSpeedKn}kn에서 ${recommendation.recommendedSpeedKn}kn로 감속해야 하는 이유를 선장 관점에서 요약해 주세요.`,
-        proposed_speed_kn: Number(recommendation.recommendedSpeedKn) || null,
-      }),
-  });
+  const { data: initialBriefing, isPending: initialPending } = useQuery(
+    llmQueries.captainBriefing(recommendation.currentSpeedKn, recommendation.recommendedSpeedKn),
+  );
 
   const askMutation = useMutation({
     mutationFn: (vars: { q: string; speed: number | null }) =>
@@ -149,10 +136,8 @@ function CaptainCopilotPanel({ recommendation }: { recommendation: Recommendatio
         question: vars.q,
         proposed_speed_kn: vars.speed,
       }),
-    onSuccess: (res) => {
-      setCustomAnswer(res.answer);
-    },
   });
+  const customAnswer = askMutation.data?.answer;
 
   const handleAsk = (qText?: string, speedOverride?: number | null) => {
     const q = (qText ?? question).trim();

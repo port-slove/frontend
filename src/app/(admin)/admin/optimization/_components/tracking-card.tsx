@@ -8,7 +8,7 @@ import { ApiError } from "@/shared/api/client";
 import {
   recommendationRecordQueries,
   type RecommendationEvent,
-} from "../_api/recommendation-record";
+} from "@/app/(admin)/admin/optimization/_api/recommendation-record";
 import { PanelHeader } from "./panel-header";
 
 function formatTime(iso: string) {

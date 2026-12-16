@@ -20,7 +20,10 @@ import { opsApi, opsQueries } from "@/shared/api/ops";
 import { aisQueries, toShipNameMap } from "@/app/(admin)/admin/_api/ais";
 import { ADMIN_PORT } from "@/app/(admin)/admin/_api/mvp";
 import { CardMessage } from "@/app/(admin)/admin/_components/card-message";
-import { jitRecommendationQueries, type JitRecommendationItem } from "../_api/jit-recommendations";
+import {
+  jitRecommendationQueries,
+  type JitRecommendationItem,
+} from "@/app/(admin)/admin/optimization/_api/jit-recommendations";
 import { HoldToast } from "./hold-toast";
 import { JitCompareTable, type JitCompareValues } from "./jit-compare-table";
 import { PanelHeader } from "./panel-header";

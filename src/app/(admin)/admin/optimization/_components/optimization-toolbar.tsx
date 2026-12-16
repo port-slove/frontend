@@ -5,10 +5,10 @@ import { useIsFetching, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button, PageTitle } from "@/shared/ui";
 
 import { formatKstTime } from "@/app/(admin)/admin/_lib/format";
-import { arrivalOrderQueries } from "../_api/arrival-order";
-import { jitQueries } from "../_api/jit";
-import { realVesselQueries } from "../_api/live-vessel-jit";
-import { recommendationRecordQueries } from "../_api/recommendation-record";
+import { arrivalOrderQueries } from "@/app/(admin)/admin/optimization/_api/arrival-order";
+import { jitQueries } from "@/app/(admin)/admin/optimization/_api/jit";
+import { realVesselQueries } from "@/app/(admin)/admin/optimization/_api/live-vessel-jit";
+import { recommendationRecordQueries } from "@/app/(admin)/admin/optimization/_api/recommendation-record";
 
 const OPTIMIZATION_KEYS = [
   jitQueries.all(),
