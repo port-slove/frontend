@@ -10,9 +10,9 @@ import { Button, Card, ChevronDownIcon, CloseIcon, PageTitle, Tab, TextField } f
 import { downloadCsv } from "@/shared/lib/csv";
 
 import { aiAnalysisQueries, toAiAnalysisMap } from "@/app/(admin)/admin/_api/ai-analysis";
-import { aisQueries, toShipNameMap } from "@/app/(admin)/admin/_api/ais";
 import { mvpQueries } from "@/app/(admin)/admin/_api/mvp";
 import { formatKstTime } from "@/app/(admin)/admin/_lib/format";
+import { useShipNames } from "@/app/(admin)/admin/_lib/use-ship-names";
 import { CardMessage } from "@/app/(admin)/admin/_components/card-message";
 import { toVesselDetail, toVesselRow } from "./mappers";
 import { VESSEL_ZONE_FILTERS, type VesselZoneFilter } from "./types";
@@ -33,7 +33,6 @@ export function VesselMonitor() {
   const query = searchParams.get("q")?.trim() ?? "";
 
   const vesselsQuery = useQuery(mvpQueries.vessels());
-  const { data: ais } = useQuery(aisQueries.positions());
   const { data: aiData } = useQuery(aiAnalysisQueries.latest());
 
   const [zone, setZone] = useState<VesselZoneFilter>("전체");
@@ -50,7 +49,7 @@ export function VesselMonitor() {
     },
   });
 
-  const names = useMemo(() => (ais ? toShipNameMap(ais) : new Map<number, string>()), [ais]);
+  const names = useShipNames();
   const analyses = useMemo(() => toAiAnalysisMap(aiData), [aiData]);
   const data = vesselsQuery.data;
   const rows = useMemo(
