@@ -60,6 +60,27 @@ const KEYWORD_ROWS: { reverse?: boolean; items: KeywordItem[] }[] = [
   },
 ];
 
+/** 서비스 화면 링크는 랜딩에서 이동하지 않도록 막아 둡니다 (disabled). */
+const FOOTER_LINKS: readonly {
+  title: string;
+  links: readonly { label: string; href: string; disabled?: boolean }[];
+}[] = [
+  {
+    title: "서비스",
+    links: [
+      { label: "항만관리자 포털", href: "/admin", disabled: true },
+      { label: "선장 포털", href: "/captain", disabled: true },
+    ],
+  },
+  {
+    title: "계정",
+    links: [
+      { label: "로그인", href: "/login" },
+      { label: "회원가입", href: "/signup" },
+    ],
+  },
+];
+
 const ADMIN_CALLOUTS: Callout[] = [
   {
     title: "신뢰도 검증",
@@ -170,10 +191,22 @@ export function LandingShowcase() {
               화면에서 결정하도록 돕습니다.
             </p>
             <div className="flex flex-wrap gap-2">
-              <Link href="/admin" className={buttonClassName({ variant: "primary", size: "md" })}>
+              <Link
+                href="/admin"
+                className={buttonClassName({
+                  variant: "primary",
+                  size: "md",
+                })}
+              >
                 항만관리자로 시작
               </Link>
-              <Link href="/captain" className={buttonClassName({ variant: "outline", size: "md" })}>
+              <Link
+                href="/captain"
+                className={buttonClassName({
+                  variant: "outline",
+                  size: "md",
+                })}
+              >
                 선장으로 시작
               </Link>
             </div>
@@ -227,9 +260,53 @@ export function LandingShowcase() {
         <ClosingSection />
       </main>
 
-      <footer className="border-t border-default">
-        <div className="mx-auto max-w-300 px-6 py-6">
-          <span className="text-caption-md text-tertiary">POPO · 항만 입항 관리 플랫폼</span>
+      <footer className="bg-page">
+        <div className="mx-auto flex max-w-300 flex-col gap-10 px-6 pt-12 pb-8">
+          <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
+            <div className="flex flex-col gap-3">
+              <Link href="/" className="flex items-center gap-2 text-primary">
+                <PopoMark className="size-6" />
+                <span className="text-h4">POPO</span>
+              </Link>
+              <p className="text-body-sm text-secondary">
+                선박 데이터 검증부터 도착 권고까지,
+                <br />
+                항만 입항을 한 화면에서 관리합니다.
+              </p>
+            </div>
+            <nav aria-label="바로가기" className="flex gap-12">
+              {FOOTER_LINKS.map((group) => (
+                <div key={group.title} className="flex flex-col gap-3">
+                  <p className="text-label-sm text-tertiary">{group.title}</p>
+                  <ul className="flex flex-col gap-2">
+                    {group.links.map((link) => (
+                      <li key={link.href}>
+                        {link.disabled ? (
+                          <span
+                            aria-disabled="true"
+                            className="cursor-not-allowed text-body-sm text-secondary"
+                          >
+                            {link.label}
+                          </span>
+                        ) : (
+                          <Link
+                            href={link.href}
+                            className="text-body-sm text-secondary hover:text-primary"
+                          >
+                            {link.label}
+                          </Link>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </nav>
+          </div>
+          <div className="flex flex-col gap-1 border-t border-default pt-6 text-caption-md text-tertiary md:flex-row md:justify-between">
+            <span>© POPO · 항만 입항 관리 플랫폼</span>
+            <span>지도 © OpenStreetMap · OpenSeaMap · 기상 정보 기상청</span>
+          </div>
         </div>
       </footer>
     </div>
