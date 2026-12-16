@@ -3,7 +3,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { Activity, AlertTriangle, CheckCircle2, Crosshair, Eye, Sparkles } from "lucide-react";
 
-import { llmQueries } from "@/shared/api/llm";
+import {
+  llmQueries,
+  type ReliabilityBriefingResponse,
+  type VesselXaiResponse,
+} from "@/shared/api/llm";
 import { cn } from "@/shared/lib/cn";
 import { Card, Chip } from "@/shared/ui";
 
@@ -15,6 +19,30 @@ export function VesselXaiPanel({ mmsi }: VesselXaiPanelProps) {
   const { data: xai, isPending: xaiPending } = useQuery(llmQueries.xai(mmsi));
   const { data: briefing, isPending: briefingPending } = useQuery(llmQueries.briefing(mmsi));
 
+  return (
+    <VesselXaiView
+      xai={xai}
+      xaiPending={xaiPending}
+      briefing={briefing}
+      briefingPending={briefingPending}
+    />
+  );
+}
+
+export interface VesselXaiViewProps {
+  xai?: VesselXaiResponse;
+  xaiPending?: boolean;
+  briefing?: ReliabilityBriefingResponse;
+  briefingPending?: boolean;
+}
+
+/** 데이터를 받아 그리기만 하는 XAI 패널 (랜딩 화면 예시에서도 씁니다) */
+export function VesselXaiView({
+  xai,
+  xaiPending = false,
+  briefing,
+  briefingPending = false,
+}: VesselXaiViewProps) {
   return (
     <div className="flex flex-col gap-4">
       <Card variant="flat" className="gap-3 border border-brand/20 bg-brand-subtle/40">

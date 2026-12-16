@@ -19,14 +19,14 @@ export function SectionIntro({
   title,
   children,
 }: {
-  label: string;
+  label?: string;
   title: ReactNode;
   children?: ReactNode;
 }) {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-4">
-        <p className="text-h3 text-brand">{label}</p>
+        {label && <p className="text-h3 text-brand">{label}</p>}
         <h2 className="text-display-md text-primary">{title}</h2>
       </div>
       {children && <p className="text-body-lg text-secondary">{children}</p>}
@@ -52,7 +52,6 @@ export function ProblemSection() {
     <section className={sectionClass}>
       <div className="lg:col-span-5">
         <SectionIntro
-          label="문제"
           title={
             <>
               평균으로는 보이지 않는
@@ -124,7 +123,6 @@ export function JitSection() {
     <section className={cn(sectionClass, "border-t border-default")}>
       <div className="lg:col-span-5">
         <SectionIntro
-          label="해결 방향"
           title={
             <>
               기다릴 시간을
@@ -191,8 +189,8 @@ export function XaiSection() {
             </>
           }
         >
-          근거 없는 점수로는 조치를 정할 수 없습니다. POPO는 어떤 항적 특성이 판정을 끌어올렸는지
-          보여 주고, 우선할 조치와 VHF 교신·해경 통보 초안까지 함께 제시합니다.
+          근거 없는 점수로는 조치를 정할 수 없습니다. POPO는 어떤 항적 특성이 판정을 끌어올렸는지,
+          언제 급변했고 예측 범위를 얼마나 벗어났는지 보여 주고, 우선할 조치를 함께 제시합니다.
         </SectionIntro>
       </div>
       <div className="lg:col-span-5 lg:col-start-1 lg:row-start-1">

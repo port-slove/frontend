@@ -5,8 +5,9 @@ import type { ReactNode } from "react";
 import { cn } from "@/shared/lib/cn";
 import { buttonClassName, PopoMark } from "@/shared/ui";
 
-import { ADMIN_PREVIEW_SIZE, AdminPreview } from "./admin-preview";
-import { CAPTAIN_PREVIEW_SIZE, CaptainPreview } from "./captain-preview";
+import { AdminPreview } from "./admin-preview";
+import { CaptainPreview } from "./captain-preview";
+import { ADMIN_PREVIEW_SIZE, CAPTAIN_PREVIEW_SIZE } from "./landing-preview-fixtures";
 import { LandingAuthNav } from "./landing-auth-nav";
 import {
   ClosingSection,
@@ -63,7 +64,7 @@ const ADMIN_CALLOUTS: Callout[] = [
   {
     title: "신뢰도 검증",
     description: "AIS 위치 오류·이상 항적을 자동으로 탐지",
-    position: "lg:top-[40%] lg:-left-10",
+    position: "lg:top-[26%] lg:-left-10",
   },
   {
     title: "도착시간 예측",

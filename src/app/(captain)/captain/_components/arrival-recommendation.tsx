@@ -11,7 +11,7 @@ import { RecommendationReceived } from "./recommendation-received";
 import { ResponseComplete } from "./response-complete";
 import type { CaptainResponse, ReceiveHistoryItem, Recommendation, ResponseResult } from "./types";
 
-function toRecommendationView(dto: CaptainRecommendationDto): Recommendation {
+export function toRecommendationView(dto: CaptainRecommendationDto): Recommendation {
   return {
     sender: { org: dto.sender.org, operator: dto.sender.person },
     receivedAt: dto.received_at,

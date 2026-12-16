@@ -31,6 +31,8 @@ export interface RecommendationReceivedProps {
   history: readonly ReceiveHistoryItem[];
   initialResponse?: CaptainResponse;
   onRespond: (response: CaptainResponse) => void;
+  /** AI 코파일럿 자리. 비우면 실제 API 를 부르는 코파일럿 패널을 그립니다. */
+  copilot?: ReactNode;
 }
 
 export function RecommendationReceived({
@@ -38,6 +40,7 @@ export function RecommendationReceived({
   history,
   initialResponse,
   onRespond,
+  copilot,
 }: RecommendationReceivedProps) {
   return (
     <>
@@ -61,7 +64,7 @@ export function RecommendationReceived({
       <div className="flex items-stretch gap-5">
         <div className="flex min-w-0 flex-1 flex-col gap-5">
           <RecommendationPanel recommendation={recommendation} />
-          <CaptainCopilotPanel recommendation={recommendation} />
+          {copilot ?? <CaptainCopilotPanel recommendation={recommendation} />}
           <ReceiveHistoryPanel items={history} />
         </div>
         <ResponsePanel
@@ -166,6 +169,53 @@ function CaptainCopilotPanel({ recommendation }: { recommendation: Recommendatio
     });
   };
 
+  let answer: ReactNode;
+  if (askMutation.isPending) {
+    answer = <p className="text-tertiary">AI 코파일럿이 시뮬레이션 답변을 생성 중입니다...</p>;
+  } else if (customAnswer) {
+    answer = <p className="whitespace-pre-line">{customAnswer}</p>;
+  } else if (initialPending) {
+    answer = <p className="text-tertiary">권고 배경을 분석하고 있습니다...</p>;
+  } else if (initialBriefing) {
+    answer = <p className="whitespace-pre-line">{initialBriefing.answer}</p>;
+  } else {
+    answer = <p className="text-tertiary">AI 응답을 불러오지 못했습니다.</p>;
+  }
+
+  return (
+    <CopilotPanelView
+      answer={answer}
+      busy={askMutation.isPending}
+      question={question}
+      onQuestionChange={setQuestion}
+      proposedSpeed={proposedSpeed}
+      onProposedSpeedChange={setProposedSpeed}
+      onAsk={handleAsk}
+    />
+  );
+}
+
+export interface CopilotPanelViewProps {
+  /** 답변 영역 내용 */
+  answer: ReactNode;
+  busy?: boolean;
+  question: string;
+  onQuestionChange: (value: string) => void;
+  proposedSpeed: string;
+  onProposedSpeedChange: (value: string) => void;
+  onAsk: (question?: string, speedOverride?: number | null) => void;
+}
+
+/** 데이터를 받아 그리기만 하는 AI 운항 코파일럿 패널 (랜딩 화면 예시에서도 씁니다) */
+export function CopilotPanelView({
+  answer,
+  busy = false,
+  question,
+  onQuestionChange,
+  proposedSpeed,
+  onProposedSpeedChange,
+  onAsk,
+}: CopilotPanelViewProps) {
   return (
     <Panel className="gap-4 border border-brand/20 bg-brand-subtle/30">
       <div className="flex items-center justify-between gap-2">
@@ -176,36 +226,24 @@ function CaptainCopilotPanel({ recommendation }: { recommendation: Recommendatio
         <span className="text-caption-md text-tertiary">JIT 속도·연료 Q&amp;A</span>
       </div>
 
-      <div className="rounded-lg bg-surface p-3.5 text-body-sm text-secondary">
-        {askMutation.isPending ? (
-          <p className="text-tertiary">AI 코파일럿이 시뮬레이션 답변을 생성 중입니다...</p>
-        ) : customAnswer ? (
-          <p className="whitespace-pre-line">{customAnswer}</p>
-        ) : initialPending ? (
-          <p className="text-tertiary">권고 배경을 분석하고 있습니다...</p>
-        ) : initialBriefing ? (
-          <p className="whitespace-pre-line">{initialBriefing.answer}</p>
-        ) : (
-          <p className="text-tertiary">AI 응답을 불러오지 못했습니다.</p>
-        )}
-      </div>
+      <div className="rounded-lg bg-surface p-3.5 text-body-sm text-secondary">{answer}</div>
 
       <div className="flex flex-wrap gap-2">
         <Button
           variant="outline"
           size="sm"
-          disabled={askMutation.isPending}
-          onClick={() => handleAsk("연료 절감과 묘박 대기 시간 감소 근거가 무엇인가요?", null)}
+          disabled={busy}
+          onClick={() => onAsk("연료 절감과 묘박 대기 시간 감소 근거가 무엇인가요?", null)}
         >
           연료 절감 근거
         </Button>
         <Button
           variant="outline"
           size="sm"
-          disabled={askMutation.isPending}
+          disabled={busy}
           onClick={() => {
-            setProposedSpeed("12.5");
-            handleAsk("12.5노트로 항해할 경우 예상 도착 시각과 연료 변화는 어떻게 되나요?", 12.5);
+            onProposedSpeedChange("12.5");
+            onAsk("12.5노트로 항해할 경우 예상 도착 시각과 연료 변화는 어떻게 되나요?", 12.5);
           }}
         >
           12.5kn 시뮬레이션
@@ -213,10 +251,8 @@ function CaptainCopilotPanel({ recommendation }: { recommendation: Recommendatio
         <Button
           variant="outline"
           size="sm"
-          disabled={askMutation.isPending}
-          onClick={() =>
-            handleAsk("현재 항로 기상 조건이 감속 권고에 미친 영향은 무엇인가요?", null)
-          }
+          disabled={busy}
+          onClick={() => onAsk("현재 항로 기상 조건이 감속 권고에 미친 영향은 무엇인가요?", null)}
         >
           기상 영향
         </Button>
@@ -226,12 +262,12 @@ function CaptainCopilotPanel({ recommendation }: { recommendation: Recommendatio
         className="flex flex-col gap-2 sm:flex-row sm:items-center"
         onSubmit={(e) => {
           e.preventDefault();
-          handleAsk();
+          onAsk();
         }}
       >
         <TextField
           value={question}
-          onChange={(e) => setQuestion(e.target.value)}
+          onChange={(e) => onQuestionChange(e.target.value)}
           placeholder="선박 운항·속도 조정에 대해 질문하세요"
           aria-label="코파일럿 질문"
           className="flex-1"
@@ -242,12 +278,12 @@ function CaptainCopilotPanel({ recommendation }: { recommendation: Recommendatio
           min="1"
           max="30"
           value={proposedSpeed}
-          onChange={(e) => setProposedSpeed(e.target.value)}
+          onChange={(e) => onProposedSpeedChange(e.target.value)}
           placeholder="가정 속도 (kn)"
           aria-label="가정 속도"
           className="w-full sm:w-32"
         />
-        <Button type="submit" variant="primary" size="sm" disabled={askMutation.isPending}>
+        <Button type="submit" variant="primary" size="sm" disabled={busy}>
           <Send className="size-3.5" />
           질문하기
         </Button>
