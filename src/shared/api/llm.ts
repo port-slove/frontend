@@ -106,7 +106,11 @@ export const llmApi = {
       .then((r) => r.data),
   actionDraft: (mmsi: number, action_type: ActionDraftType) =>
     apiClient
-      .post<ActionDraftResponse>("/v1/llm/action-draft", { mmsi, action_type }, gatewayRequestConfig)
+      .post<ActionDraftResponse>(
+        "/v1/llm/action-draft",
+        { mmsi, action_type },
+        gatewayRequestConfig,
+      )
       .then((r) => r.data),
   captainCopilot: (payload: CaptainCopilotPayload) =>
     apiClient.post<CaptainCopilotResponse>("/v1/llm/captain-copilot", payload).then((r) => r.data),

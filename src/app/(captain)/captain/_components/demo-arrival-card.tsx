@@ -63,11 +63,22 @@ function CaptainInbox({ userId }: { userId: number }) {
         <Button size="md" disabled={respond.isPending} onClick={() => respond.mutate("accept")}>
           권고 수용
         </Button>
-        <Button size="md" variant="outline" disabled={respond.isPending} onClick={() => respond.mutate("reject")}>
+        <Button
+          size="md"
+          variant="outline"
+          disabled={respond.isPending}
+          onClick={() => respond.mutate("reject")}
+        >
           권고 거절
         </Button>
       </div>
-      {respond.isError && <p role="alert" className="text-body-sm text-error">{respond.error instanceof ApiError ? respond.error.message : "응답을 저장하지 못했습니다."}</p>}
+      {respond.isError && (
+        <p role="alert" className="text-body-sm text-error">
+          {respond.error instanceof ApiError
+            ? respond.error.message
+            : "응답을 저장하지 못했습니다."}
+        </p>
+      )}
     </Card>
   );
 }

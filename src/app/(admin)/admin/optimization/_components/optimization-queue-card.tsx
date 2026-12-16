@@ -288,7 +288,16 @@ export function OptimizationQueueCard({
                     </td>
                     <td className="h-14 pr-2">
                       {row.demoStatus ? (
-                        <Chip variant="status" tone={row.demoStatus === "rejected" ? "error" : row.demoStatus === "accepted" ? "success" : "warning"}>
+                        <Chip
+                          variant="status"
+                          tone={
+                            row.demoStatus === "rejected"
+                              ? "error"
+                              : row.demoStatus === "accepted"
+                                ? "success"
+                                : "warning"
+                          }
+                        >
                           {
                             {
                               ready: "승인 가능",
