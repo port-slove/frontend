@@ -1,0 +1,87 @@
+name: Deploy
+
+# main에 push되어 CI가 모두 통과하면 standalone 빌드를 만들어 운영 서버에 배포한다.
+# GitHub Actions 화면의 "Run workflow"로 main을 다시 배포할 수도 있다.
+# 서버 쪽은 배포 키의 강제 명령(백엔드 저장소 scripts/deploy/popo-deploy.sh)만 실행하며,
+# 헬스체크가 실패하면 이전 릴리스로 되돌린다.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-frontend
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push')
+    name: Build & deploy
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 20
+    env:
+      DEPLOY_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      # rewrites 목적지가 빌드 시점에 고정되므로 운영 주소로 빌드한다
+      NEXT_PUBLIC_API_BASE_URL: ${{ vars.NEXT_PUBLIC_API_BASE_URL }}
+    steps:
+      - name: Check configuration
+        run: |
+          if [ -z "$NEXT_PUBLIC_API_BASE_URL" ]; then
+            echo "::error::production 환경 변수 NEXT_PUBLIC_API_BASE_URL이 없습니다."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.DEPLOY_SHA }}
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm build
+
+      - name: Package standalone output
+        run: |
+          grep -rlE '\.flex[[:space:]]*\{' .next/static --include='*.css' > /dev/null || {
+            echo "::error::Tailwind 스타일이 생성되지 않았습니다."
+            exit 1
+          }
+          cp -a public .next/standalone/
+          cp -a .next/static .next/standalone/.next/
+          test -f .next/standalone/server.js
+          tar -C .next/standalone -czf "$RUNNER_TEMP/frontend.tar.gz" .
+          du -h "$RUNNER_TEMP/frontend.tar.gz"
+
+      - name: Prepare SSH key and host key
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/deploy_key ~/.ssh/known_hosts
+
+      - name: Deploy to server
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          ssh -i ~/.ssh/deploy_key -o UserKnownHostsFile=~/.ssh/known_hosts -o StrictHostKeyChecking=yes \
+            -o BatchMode=yes -o ServerAliveInterval=30 \
+            "root@$DEPLOY_HOST" "frontend $DEPLOY_SHA" < "$RUNNER_TEMP/frontend.tar.gz"
